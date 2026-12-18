@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
+const { DATA_DIR } = require('../../config/app/constants');
 const { listTagCatalog: listLegacyTagCatalog } = require('../../config/settings/store');
 
 // DB core helpers
@@ -22,7 +23,6 @@ const createApiKeysApi = require('../auth/apiKeys');
 const createUsersApi = require('../auth/users');
 const createSessionsApi = require('../auth/sessions');
 
-const DATA_DIR = path.resolve(__dirname, '..', '..', '..', 'data');
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
@@ -64,6 +64,9 @@ async function createDatabaseBackup(targetPath) {
 }
 
 module.exports = {
+  // For plugins, see services/system/plugin.js
+  connection: db,
+
   // Counter and tag APIs
   ...countersApi,
   ...tagsApi,

@@ -31,6 +31,7 @@ function registerCounterCreateRoutes(app, deps) {
 
     // Counter writes
     createCounter,
+    checkNewCounters,
     getBaseUrl
   } = deps;
 
@@ -70,6 +71,16 @@ function registerCounterCreateRoutes(app, deps) {
       if (!auth || (auth.type !== 'admin' && auth.type !== 'user')) {
         return res.status(401).json({ error: 'unauthorized' });
       }
+    }
+
+    const refused = checkNewCounters({
+      auth: authenticateRequest(req),
+      adding: 1
+    });
+    if (refused) {
+      return res
+        .status(refused.status)
+        .json({ error: refused.error, message: refused.message });
     }
 
     // IPv6 counts per network

@@ -28,6 +28,8 @@ function registerCounterImportExportRoutes(app, deps) {
     importDailyActivity,
     importDailyActivityFor,
     seedLastHitsFromDaily,
+    checkNewCounters,
+    getCounter,
 
     // Ownership checks
     isKnownOwner
@@ -166,6 +168,19 @@ function registerCounterImportExportRoutes(app, deps) {
 
     if (!payload) {
       return res.status(400).json({ error: 'invalid_backup_format' });
+    }
+    // replace deletes the old ones first, so then they all count as new
+    const ids = new Set(payload.map((entry) => String(entry?.id || '').trim()));
+    ids.delete('');
+    const refused = checkNewCounters({
+      auth,
+      replacing: Boolean(replace),
+      adding: [...ids].filter((id) => replace || !getCounter(id)).length
+    });
+    if (refused) {
+      return res
+        .status(refused.status)
+        .json({ error: refused.error, message: refused.message });
     }
     if (incomingTags) {
       if (auth?.type === 'user') {

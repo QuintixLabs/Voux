@@ -44,6 +44,8 @@ const createCounterCreationLimiter = require('./services/limits/creation');
 const createBackupService = require('./services/system/backups');
 const createAvatarService = require('./services/system/avatars');
 const createHtmlService = require('./services/system/html');
+const loadPlugin = require('./services/system/plugin');
+const { checkPassword } = require('./services/auth/passwords');
 const { FOOTER_LINKS } = require('./config/app/footer');
 const createPermissionsService = require('./services/auth/permissions');
 const createCounterRequestService = require('./services/counters/request');
@@ -153,6 +155,8 @@ if (!IS_DEV && !builtAssets) {
   );
 }
 
+const plugin = loadPlugin();
+
 const isSignedIn = (req) => {
   const auth = requireAdmin.authenticateRequest(req);
   return Boolean(auth && auth.type !== 'key');
@@ -166,7 +170,8 @@ const { htmlCache, serveHtml } = createHtmlService({
   getConfig,
   getAppVersion: runtime.getAppVersion,
   isSignedIn,
-  footerLinks: FOOTER_LINKS
+  footerLinks: FOOTER_LINKS,
+  getPage: plugin.getPage
 });
 
 /* -------------------------------------------------------------------------- */
@@ -191,9 +196,20 @@ const routeDeps = buildRouteDeps({
     creationLimiter.record(ip, now),
   resolveAvatarUrl,
   backupService,
-  htmlCache
+  htmlCache,
+  checkNewCounters: plugin.checkNewCounters
 });
 
+plugin.register(app, {
+  ...routeDeps,
+  express,
+  database: db.connection,
+  hashPassword: db.hashPassword,
+  checkPassword,
+  isSignedIn,
+  serveHtml,
+  isDev: IS_DEV
+});
 registerAllRoutes(app, routeDeps);
 
 registerPageRoutes(app, serveHtml, {

@@ -111,6 +111,7 @@ function buildRouteDeps(input) {
     parseRequestedMode: input.parseRequestedMode,
     isModeAllowed: input.isModeAllowed,
     createCounter: input.createCounter,
+    checkNewCounters: input.checkNewCounters,
     recordCreationAttempt: input.recordCreationAttempt,
     getBaseUrl: input.getBaseUrl,
     serializeCounter: input.serializeCounter,

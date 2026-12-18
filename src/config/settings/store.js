@@ -9,6 +9,7 @@
 /* -------------------------------------------------------------------------- */
 const fs = require('fs');
 const path = require('path');
+const { DATA_DIR } = require('../app/constants');
 const {
   sanitizeTheme,
   normalizeAllowedModes,
@@ -23,7 +24,6 @@ const {
 /* -------------------------------------------------------------------------- */
 /* Paths + defaults                                                           */
 /* -------------------------------------------------------------------------- */
-const DATA_DIR = path.resolve(__dirname, '..', '..', '..', 'data');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 
 const defaultConfig = {

@@ -112,7 +112,7 @@ function createManualBackup(deps) {
       await assertSession(res);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to restore backup');
+        throw new Error(err.message || err.error || 'Failed to restore backup');
       }
 
       const result = await res.json();

@@ -27,7 +27,9 @@ const IS_DEV =
 const ROOT_DIR = path.join(__dirname, '..', '..', '..');
 // Web-served static root
 const STATIC_DIR = path.join(ROOT_DIR, 'public');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.VOUX_DATA_DIR
+  ? path.resolve(process.env.VOUX_DATA_DIR)
+  : path.join(ROOT_DIR, 'data');
 // User-uploaded files root
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const AVATAR_UPLOADS_DIR = path.join(UPLOADS_DIR, 'avatars');

@@ -17,7 +17,8 @@ function createHtmlService(deps) {
     getConfig,
     getAppVersion,
     isSignedIn,
-    footerLinks
+    footerLinks,
+    getPage
   } = deps;
   const htmlCache = new Map();
 
@@ -68,7 +69,7 @@ function createHtmlService(deps) {
     }
     try {
       const filePath = path.join(staticDir, filename);
-      const raw = fs.readFileSync(filePath, 'utf8');
+      const raw = getPage(filename, () => fs.readFileSync(filePath, 'utf8'));
       const compiled = inlineIcons(
         injectFooterLinks(injectTheme(injectVersion(raw)))
       );
