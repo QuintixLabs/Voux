@@ -97,7 +97,7 @@ jobs:
 
           previous="$(git tag --list 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
           # The commit that changes the version means nothing to users.
-          commits="$(git log --no-merges --invert-grep --grep='^bump version to ' --pretty='%s' ${previous:+"$previous..HEAD"})"
+          commits="$(git log --no-merges --invert-grep --grep='^chore: release ' --grep='^bump version to ' --pretty='%s' ${previous:+"$previous..HEAD"})"
           # What comes after the type, like (settings) or !, up to the colon.
           rest='(\([^)]*\))?!?:'
 

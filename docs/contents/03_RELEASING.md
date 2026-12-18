@@ -102,7 +102,7 @@ docker run --rm -p 8787:8787 voux-test
 
    ```sh
    git add package.json package-lock.json
-   git commit -m "bump version to 2.5.0"
+   git commit -m "chore: release 2.5.0"
    git push origin dev
    git push origin dev:master
    ```
