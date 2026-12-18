@@ -74,6 +74,15 @@ const parseAlign = (raw) => {
   return 'left';
 };
 
+// About how wide a text is, a bit too wide so it never gets cut off
+const measure = (text, size) =>
+  [...text].reduce((total, char) => {
+    if (/[\s.,:;!'|ijl]/.test(char)) return total + 0.4;
+    if (/[mwMW@%]/.test(char)) return total + 1.02;
+    if (/[A-Z]/.test(char)) return total + 0.8;
+    return total + (char > '\u024f' ? 1.4 : 0.72);
+  }, 0) * size;
+
 /* -------------------------------------------------------------------------- */
 /* Counter image                                                              */
 /* -------------------------------------------------------------------------- */
@@ -93,7 +102,7 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
   const showLabel = parseBool(queryValue('label'), true);
   const inlineLabel = parseBool(queryValue('inline'), false);
   const wrapEnabled = parseBool(queryValue('wrap'), inlineLabel ? false : true);
-  const align = parseAlign(queryValue('align'));
+  let align = parseAlign(queryValue('align'));
   const baseColor = parseHexColor(queryValue('color'), '#8A8F98');
   const valueColor = parseHexColor(queryValue('valueColor'), baseColor);
   const labelColor = parseHexColor(queryValue('labelColor'), baseColor);
@@ -123,8 +132,6 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
     4,
     Math.min(64, Math.round(Number(queryValue('padY')) || 8))
   );
-  const anchor =
-    align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
 
   const hasLabel = Boolean(label) && showLabel;
   const inlineLabelText = label;
@@ -190,10 +197,18 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
     ...valueLines.map((line) => line.length),
     inlineText.length
   );
-  const width = Math.max(
-    160,
-    Math.min(maxWidth, padX * 2 + Math.round(longestLine * valueCharWidth))
-  );
+  // on one line the box fits the text
+  const width =
+    inlineLabel && !inlineSplit
+      ? Math.ceil(
+          padX * 2 +
+            (hasLabel ? measure(`${labelRaw} `, labelFontSize) : 0) +
+            measure(valueFormatted, valueSize)
+        )
+      : Math.max(
+          160,
+          Math.min(maxWidth, padX * 2 + Math.round(longestLine * valueCharWidth))
+        );
   const labelBlockHeight = labelLines.length
     ? labelLines.length * labelLineHeight + 6
     : 0;
@@ -201,6 +216,12 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
   const height = padY * 2 + labelBlockHeight + valueBlockHeight;
   const labelY = padY + labelFontSize;
   const valueY = padY + labelBlockHeight + valueSize;
+  // even space on both sides, fonts are not all as wide
+  if (inlineLabel && !inlineSplit && bgColor !== 'transparent') {
+    if (!queryValue('align')) align = 'center';
+  }
+  const anchor =
+    align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
   const textX =
     align === 'center'
       ? Math.round(width / 2)
