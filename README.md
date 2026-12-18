@@ -96,7 +96,17 @@ Run Voux via Docker:
 docker run -d \
   --name voux \
   -p 8787:8787 \
-  # -e PUBLIC_BASE_URL=https://your-domain.com \
+  -v $(pwd)/data:/app/data \
+  ghcr.io/quintixlabs/voux:latest
+```
+
+On a public domain, use this one with your own URL:
+
+```bash
+docker run -d \
+  --name voux \
+  -p 8787:8787 \
+  -e PUBLIC_BASE_URL=https://your-domain.com \
   -v $(pwd)/data:/app/data \
   ghcr.io/quintixlabs/voux:latest
 ```
@@ -108,7 +118,7 @@ docker compose up -d
 ```
 
 > [!IMPORTANT]
-> - If deploying on a public domain, set `PUBLIC_BASE_URL` to your full site URL (for example, <a href="https://your-domain.com" target="_blank">https://your-domain.com</a>).
+> - If deploying on a public domain with **Docker Compose**, set `PUBLIC_BASE_URL` in `docker-compose.yml` to your full site URL (for example, <a href="https://your-domain.com" target="_blank">https://your-domain.com</a>).
 > - A **reverse proxy** or **tunnel** (for example `Nginx`, `Caddy`, `Cloudflare Tunnel`, etc.) works without extra settings. Only if there are **two** in front of **Voux** (like Cloudflare + your own Nginx), set: `TRUST_PROXY=2`
 
 For more settings check [Documentation](https://voux-docs.vercel.app/docs/configuration/environment-variables)
