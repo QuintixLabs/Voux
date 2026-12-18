@@ -588,6 +588,13 @@ const {
   prependCreatedCounter
 } = dataManager;
 
+// For plugins that add their own buttons to the dashboard
+window.VouxDashboard = {
+  getSelectedIds: () => [...state.selectedIds],
+  clearSelection,
+  refresh: () => refreshCounters(state.page)
+};
+
 /* -------------------------------------------------------------------------- */
 /* Dashboard bootstrap                                                       */
 /* -------------------------------------------------------------------------- */
