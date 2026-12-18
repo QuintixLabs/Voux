@@ -4,7 +4,14 @@ This page is for maintainers. If you're contributing, you don't need any of this
 
 ## How it works
 
-Everything happens on `master`. Pushing to it doesn't make a release, but people who run Voux from source get whatever is on it when they `git pull`, so only push things that work.
+| Branch | For |
+|---|---|
+| `dev` | Work in progress, tested online first |
+| `master` | Finished work |
+
+Pushing to either one doesn't make a release. But people who run Voux from source get whatever is on `master` when they `git pull`, so only put things there that work.
+
+`dev` is public too, so don't commit anything private to it.
 
 A release only starts when the version in `package.json` changes on `master`. The **Release** workflow (`.github/workflows/release.yml`) then:
 
@@ -14,6 +21,49 @@ A release only starts when the version in `package.json` changes on `master`. Th
 People on `latest` get nothing yet. When you click **Publish release**, GitHub creates the tag and the workflow points `latest` at that image. It isn't built again, so this is quick.
 
 Never make a version tag by hand. Publishing a release creates it.
+
+## Working on dev
+
+Do all your work on `dev`, docs changes too. Never commit straight to `master`.
+
+```sh
+git switch dev
+git add -A
+git commit -m "fix: the thing"
+git push origin dev
+```
+
+To test it online, run the `dev` branch on another PC or server:
+
+```sh
+git clone -b dev https://github.com/QuintixLabs/Voux.git voux-dev
+cd voux-dev
+npm install
+npm run dev
+```
+
+After that, `git pull` there is enough. Run `npm install` again when `package.json` changed.
+
+## Moving dev to master
+
+When it works, make `master` the same as `dev`:
+
+```sh
+git push origin dev:master
+```
+
+If Git answers **rejected (non-fast-forward)**, `master` has a commit that `dev` doesn't, for example a pull request that was merged there. Nothing was changed. Bring it into `dev` first, then push again:
+
+```sh
+git switch dev
+git pull
+git fetch origin
+git merge origin/master -m "chore: merge master into dev"
+git push origin dev
+git push origin dev:master
+```
+
+Never use `--force` here: it would throw away whatever is only on `master`.
 
 ## Before a release
 
@@ -34,10 +84,10 @@ docker run --rm -p 8787:8787 voux-test
 
 ## Publishing a release
 
-1. Make sure you have the latest `master` and nothing left to commit:
+1. Make sure you have the latest `dev` and nothing left to commit:
 
    ```sh
-   git switch master
+   git switch dev
    git pull
    git status
    ```
@@ -48,12 +98,13 @@ docker run --rm -p 8787:8787 voux-test
    npm version 2.5.0 --no-git-tag-version
    ```
 
-3. Commit and push it. Keep this message as it is, the notes leave it out:
+3. Commit it, then make `master` the same as `dev`. Keep this message as it is, the notes leave it out:
 
    ```sh
    git add package.json package-lock.json
    git commit -m "bump version to 2.5.0"
-   git push origin master
+   git push origin dev
+   git push origin dev:master
    ```
 
 4. Open **Actions** on GitHub and wait for **Release** to finish.
@@ -91,14 +142,14 @@ The first time an image is pushed under a new name, GitHub may make the package 
 Open the failed run in **Actions** to see why. `latest` didn't change, so nothing reached users.
 
 - **GitHub or the network had a problem:** click **Re-run jobs**.
-- **Something in the code is broken:** push the fix to `master`, then open **Actions**, then **Release**, and click **Run workflow**. It builds the same version again and keeps the notes you edited.
+- **Something in the code is broken:** commit the fix on `dev`, move it to `master`, then open **Actions**, then **Release**, and click **Run workflow**. It builds the same version again and keeps the notes you edited.
 - **It failed after you clicked Publish release:** the image was probably still building. Wait for it to finish, then click **Re-run jobs** on the failed run.
 
 ## Published releases
 
 Never move or delete a tag that was already released. If a release is broken, fix it and publish a new version.
 
-Publishing always moves `latest`, so don't release a fix for an older version: everyone on `latest` would go back to it. Put the fix on `master` and release that.
+Publishing always moves `latest`, so don't release a fix for an older version: everyone on `latest` would go back to it. Put the fix on `dev` and release it as a new version.
 
 ## Version numbers
 
