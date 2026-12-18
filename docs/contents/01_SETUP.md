@@ -56,7 +56,7 @@ Create your env:
 cp .env.example .env
 ```
 > [!IMPORTANT]  
-> Set `DEV_MODE=development` in `.env` so **HTML/JS/CSS** are served with no cache and changes show on reload.
+> `npm run dev` serves the original **HTML/JS/CSS** from `public/` with no cache, so changes show on reload. `npm start` serves the built files from `dist/`.
 
 Start dev server:
 ```bash

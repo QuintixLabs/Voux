@@ -67,7 +67,7 @@ cp .env.example .env
 > [!IMPORTANT]
 > - Open `.env` and set your settings.
 > - If you run **Voux** on a public domain, set `PUBLIC_BASE_URL` to your full URL (for example, [https://your-domain.com](https://your-domain.com)) <!-- so embeds and previews use the correct **HTTPS** address. -->
-> - If **Voux** is behind a **reverse proxy** or **tunnel** (for example `Nginx`, `Caddy`, `Cloudflare Tunnel`, etc.), also set: `TRUST_PROXY=1`
+> - A **reverse proxy** or **tunnel** (for example `Nginx`, `Caddy`, `Cloudflare Tunnel`, etc.) works without extra settings. Only if there are **two** in front of **Voux** (like Cloudflare + your own Nginx), set: `TRUST_PROXY=2`
 
 For more settings check [Documentation](https://voux-docs.vercel.app/docs/configuration/environment-variables)
 
@@ -84,7 +84,7 @@ npm start
 
 By default, both commands run at: [http://localhost:8787](http://localhost:8787). You can change this by setting the **PORT** value in `.env`.
 
-During development, set `NODE_ENV=development` in your `.env` to serve HTML/JS/CSS with `no-store` caching.
+`npm run dev` serves the original HTML/JS/CSS with `no-store` caching. `npm start` builds minified files into `dist/` first, so you don't need to purge your CDN cache after updating.
 
 #
 
@@ -97,9 +97,8 @@ docker run -d \
   --name voux \
   -p 8787:8787 \
   # -e PUBLIC_BASE_URL=https://your-domain.com \
-  # -e TRUST_PROXY=1 \
   -v $(pwd)/data:/app/data \
-  ghcr.io/quintixlabs/voux/voux:latest
+  ghcr.io/quintixlabs/voux:latest
 ```
 
 Or use our [docker-compose.yml](https://github.com/QuintixLabs/Voux/blob/master/docker-compose.yml), which is simpler. Just run:
@@ -110,7 +109,7 @@ docker compose up -d
 
 > [!IMPORTANT]
 > - If deploying on a public domain, set `PUBLIC_BASE_URL` to your full site URL (for example, <a href="https://your-domain.com" target="_blank">https://your-domain.com</a>).
-> - If **Voux** is behind a **reverse proxy** or **tunnel** (for example `Nginx`, `Caddy`, `Cloudflare Tunnel`, etc.), also set: `TRUST_PROXY=1`
+> - A **reverse proxy** or **tunnel** (for example `Nginx`, `Caddy`, `Cloudflare Tunnel`, etc.) works without extra settings. Only if there are **two** in front of **Voux** (like Cloudflare + your own Nginx), set: `TRUST_PROXY=2`
 
 For more settings check [Documentation](https://voux-docs.vercel.app/docs/configuration/environment-variables)
 
@@ -153,6 +152,7 @@ SQLite lives in `data/counters.db`. Back it up occasionally if you care about th
 - `POST /api/logout` – clear the current session.
 - `POST /api/counters` – create a counter (admin login required when private mode is on). Body at minimum: `{ "label": "Views:", "startValue": 0, "mode": "unique" }`. Add `"tags": ["tag_id_here"]` to auto-assign colored tags.
 - `GET /api/counters?page=1&pageSize=20&mode=unique&tags=tagA&tags=tagB&sort=views` – paginated list of counters (requires login). Filter by counting mode and/or by one or more tag IDs.
+- `GET /api/counters/ids` – the IDs of every counter that matches, on all pages (requires login). Takes the same filters as the list.
 - `GET /api/counters/:id` – fetch a single counter plus its embed snippet (public; notes are omitted).
 - `GET /embed/:id.js` – the script you drop into your site.
 - `DELETE /api/counters/:id` – delete a single counter (requires login).
@@ -164,7 +164,8 @@ SQLite lives in `data/counters.db`. Back it up occasionally if you care about th
 - `GET /api/counters/export` – download every counter plus its 30-day activity summary and the tag catalog as JSON (admin only).
 - `POST /api/counters/import` – restore counters (and optional activity data/tag catalog) from a JSON backup (admin only).
 - `POST /api/counters/export-selected` – body `{ "ids": ["abc123", "def456"] }` returns just those counters plus their daily stats (admin only). Includes the current tag catalog so you can restore the colors elsewhere.
-- `POST /api/counters/bulk-delete` – body `{ "ids": [...] }` removes the specified counters (admin only).
+- `POST /api/counters/bulk-delete` – body `{ "ids": [...] }` removes the specified counters (requires login).
+- `POST /api/counters/bulk-tags` – body `{ "ids": [...], "tags": ["tag_id_here"] }` replaces the tags of those counters (requires login). Add `"mode": "add"` to keep the tags they already have and only add these, or `"mode": "remove"` to take only these off. Returns the old tags in `previous`.
 - `GET /api/api-keys` – list owner API keys (admin only).
 - `POST /api/api-keys` – create a new key (admin only).
 - `DELETE /api/api-keys/:id` – revoke a key (admin only).
