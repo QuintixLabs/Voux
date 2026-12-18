@@ -1,0 +1,195 @@
+# When the version in package.json changes on master, makes a DRAFT GitHub Release with
+# notes built from the commits, and builds the Docker image as that version.
+# Nothing reaches users until you click "Publish release": that creates the tag and
+# points "latest" at the image.
+# Actions → Release → Run workflow builds an unpublished version again.
+# See docs/contents/03_RELEASING.md.
+
+name: Release
+
+on:
+  push:
+    branches: [master]
+    paths: [package.json]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+env:
+  IMAGE: ghcr.io/quintixlabs/voux
+  # The name before 3.0.0, still updated for people who didn't switch yet.
+  # Make it "" to stop.
+  OLD_IMAGE: ghcr.io/quintixlabs/voux/voux
+
+jobs:
+  # package.json also changes for other reasons (dependencies, scripts), so only go on
+  # when the version itself changed. "Run workflow" always goes on.
+  version:
+    # Not in forks and copies of the repo
+    if: github.repository == 'QuintixLabs/Voux' && github.event_name != 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Did the version change?
+        id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version_at() { git show "$1:package.json" 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version" 2>/dev/null; }
+          now="$(version_at HEAD)"
+          before="$(version_at "$BEFORE" || true)"
+          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ "$now" != "$before" ]; then
+            echo "Releasing $now (was ${before:-nothing})"
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "The version is still $now, so no release."
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+          fi
+
+  draft:
+    needs: version
+    if: needs.version.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # tags and history, for the notes
+
+      - name: Create the draft
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The version in package.json should look like 1.2.3, not: $version" >&2
+            exit 1
+          fi
+          tag="v$version"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+
+          # Drafts have no tag yet, so look the release up by name in the list.
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$tag\") | \"\(.id) \(.draft)\"" | head -n 1)"
+          if [ -n "$existing" ]; then
+            read -r id draft <<<"$existing"
+            if [ "$draft" != "true" ]; then
+              echo "$tag is already published. Change the version in package.json to make a new release." >&2
+              exit 1
+            fi
+            # Keep the notes, but tag the commit that is built now.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+              -f target_commitish="$GITHUB_SHA" --silent
+            echo "$tag already has a draft, building it again"
+            exit 0
+          fi
+
+          previous="$(git tag --list 'v[0-9]*' --sort=-v:refname | sed -n 1p)"
+          # The commit that changes the version means nothing to users.
+          commits="$(git log --no-merges --invert-grep --grep='^bump version to ' --pretty='%s' ${previous:+"$previous..HEAD"})"
+          # What comes after the type, like (settings) or !, up to the colon.
+          rest='(\([^)]*\))?!?:'
+
+          # The heading already says the type, so it is left out of each line. A
+          # heading with nothing under it is left out. Fix: counts the same as fix:.
+          section() {
+            local lines
+            lines="$(grep -iE "^$2$rest" <<<"$commits" | sed -E "s/^$2$rest *//I; s/^./\U&/; s/^/- /" || true)"
+            if [ -n "$lines" ]; then printf '## %s\n%s\n\n' "$1" "$lines"; fi
+          }
+
+          {
+            section "👁️ New features" feat
+            section "🐛 Fixes" fix
+            section "📚 Docs" docs
+            section "♻️ Refactors" refactor
+            section "🧪 Tests" test
+            section "🔧 Chores" chore
+
+            # Anything else keeps its whole message, since there is no heading to say what it is.
+            other="$(grep -iEv "^(feat|fix|docs|refactor|test|chore)$rest" <<<"$commits" | sed -E '/^$/d; s/^/- /' || true)"
+            if [ -n "$other" ]; then printf '## 📝 Other\n%s\n\n' "$other"; fi
+
+            if [ -n "$previous" ]; then
+              echo "## Contributors"
+              gh api --paginate "repos/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_SHA" \
+                --jq '.commits[].author.login // empty' \
+                | grep -v '\[bot\]$' | sort -u | sed 's/^/- @/'
+              echo
+              echo "**Full Changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...$tag"
+            fi
+          } >notes.md
+
+          gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="$tag" \
+            -F draft=true -F body=@notes.md --silent
+          echo "Made the draft $tag"
+
+  # One build, pushed under both names. "latest" is left alone here.
+  image:
+    needs: draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        env:
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$IMAGE:$TAG" \
+            ${OLD_IMAGE:+-t "$OLD_IMAGE:$TAG"} \
+            --push \
+            .
+
+  # "Publish release" was clicked: no new build, "latest" just points at the image.
+  latest:
+    if: github.repository == 'QuintixLabs/Voux' && github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Point latest at this version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          for name in $IMAGE $OLD_IMAGE; do
+            if ! docker buildx imagetools create -t "$name:latest" "$name:$TAG"; then
+              echo "Couldn't update $name:latest. If the image was still building, wait for it to finish, then click Re-run jobs." >&2
+              exit 1
+            fi
+          done

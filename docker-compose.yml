@@ -1,11 +1,14 @@
 services:
   voux:
-    image: ghcr.io/quintixlabs/voux/voux:latest
+    image: ghcr.io/quintixlabs/voux:latest
     container_name: voux # remove this if u wanna run more than 1 container
     ports:
       - "8787:8787"
     environment:
       # - PUBLIC_BASE_URL=https://your-domain.com
-      # - TRUST_PROXY: "1"
+      # Footer links: change them to yours, or put nothing after the = to hide one
+      - FOOTER_GITHUB=https://github.com/QuintixLabs/Voux
+      - FOOTER_KOFI=https://ko-fi.com/fr0stiwnl
+      - FOOTER_UPTIME=https://voux-instances.fr0st.xyz/history/voux-fr0st-xyz
     volumes:
       - ./data:/app/data
