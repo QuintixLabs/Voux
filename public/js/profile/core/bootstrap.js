@@ -1,5 +1,5 @@
 /*
-  public/js/profile/bootstrap.js
+  public/js/profile/core/bootstrap.js
 
   Early profile field hydration from cached session data.
 */
@@ -30,6 +30,8 @@
 
     const usernameText = document.getElementById('profileUsernameText');
     const displayText = document.getElementById('profileDisplayText');
+    const nameText = document.getElementById('profileName');
+    const handleText = document.getElementById('profileHandle');
     const roleText = document.getElementById('profileRoleText');
     const avatarPreview = document.getElementById('profileAvatarPreview');
     const avatarFallback = document.getElementById('profileAvatarFallback');
@@ -39,6 +41,14 @@
     const avatarUrl = user.avatarUrl || '';
     const fallbackText =
       (displayName || username || '?').trim().charAt(0).toUpperCase() || '?';
+
+    if (nameText) {
+      nameText.textContent = displayName || username;
+    }
+
+    if (handleText) {
+      handleText.textContent = username ? `@${username}` : '';
+    }
 
     if (usernameText) {
       usernameText.textContent = username;
@@ -58,6 +68,10 @@
             ? 'Member'
             : '';
     }
+
+    document
+      .getElementById('profileDeleteRow')
+      ?.classList.toggle('hidden', user.isOwner !== false);
 
     if (avatarPreview && avatarFallback) {
       if (avatarUrl) {

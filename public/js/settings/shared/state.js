@@ -26,7 +26,6 @@ export const apiKeyPager = {
 export const DEFAULT_BRAND_NAME = 'Voux';
 export const DEFAULT_HOME_TITLE =
   'Voux · Simple Free & Open Source Hit Counter for Blogs and Websites';
-export const DEFAULT_THROTTLE_SECONDS = 0;
 
 export const themeHelper = window.VouxTheme;
 export const ALLOWED_THEMES =
@@ -51,14 +50,4 @@ export const ADMIN_PERMISSION_ITEMS = [
     label: 'Danger actions',
     hint: 'Gives admins full control over all counters.'
   }
-];
-
-export const AUTO_BACKUP_WEEKDAYS = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday'
 ];

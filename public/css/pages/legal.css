@@ -1,0 +1,51 @@
+/*
+  public/css/pages/legal.css
+
+  About, terms, privacy and the 404 page.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Text pages: about, terms, privacy and 404                                  */
+/* -------------------------------------------------------------------------- */
+.ui-text section {
+  padding: 16px 20px;
+}
+
+.ui-text section + section {
+  border-top: 1px solid var(--line);
+}
+
+.app .ui-text section h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.ui-text p {
+  color: var(--muted);
+}
+
+.app .ui-text p strong {
+  color: var(--text-primary);
+}
+
+.app .ui-text a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.app .ui-missing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 50vh;
+  text-align: center;
+}
+
+.app main.ui-missing h1 {
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.app .ui-missing p {
+  margin: 4px 0 18px;
+}

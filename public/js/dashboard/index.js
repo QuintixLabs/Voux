@@ -7,11 +7,7 @@
 /* -------------------------------------------------------------------------- */
 /* Imports                                                                    */
 /* -------------------------------------------------------------------------- */
-import {
-  enhanceCodeSnippets,
-  bindSnippetCopyButtons
-} from '../utils/snippets.js';
-import { attachNoteMarkdownPasteBehavior } from '../utils/markdown.js';
+import { attachNoteMarkdownPasteBehavior } from '../utils/content/markdown.js';
 import {
   // Formatting helpers
   formatNumber,
@@ -20,8 +16,7 @@ import {
   slugifyFilename,
 
   // Counter helpers
-  extractTagIds,
-  resolveActivityLevel
+  extractTagIds
 } from './shared/helpers.js';
 
 import {
@@ -45,21 +40,12 @@ import {
   // Session + auth requests
   authFetch,
   fetchRuntimeConfig,
-  fetchSession,
-  login as loginRequest
+  fetchSession
 } from './shared/api.js';
 
 import {
-  // Login UI
-  loginCard,
+  // Dashboard UI
   dashboardCard,
-  adminForm,
-  loginUsernameInput,
-  loginPasswordInput,
-  loginRememberDeviceInput,
-  loginError,
-  loginStatus,
-  dashboardSubtitle,
 
   // Selection UI
   selectionToolbar,
@@ -73,14 +59,18 @@ import {
   // Counter list UI
   adminControls,
   counterListEl,
+  moreWrap,
+  moreButton,
+  moreMenu,
   deleteAllBtn,
   deleteFilteredBtn,
   paginationEl,
   prevPageBtn,
   nextPageBtn,
-  paginationInfo,
-  topPaginationInfo,
+  pageInput,
+  pageTotal,
   counterTotalValue,
+  counterTotalBottom,
 
   // Counter filter UI
   counterSearchInput,
@@ -91,7 +81,6 @@ import {
   ownerFilterWrap,
   ownerFilterToggle,
   adminCooldownSelect,
-  adminThrottleHint,
 
   // Counter creation UI
   createForm,
@@ -102,16 +91,6 @@ import {
   createTagPicker,
   createTagManageBtn,
 
-  // Embed UI
-  adminEmbedBlock,
-  adminEmbedSnippetCode,
-  adminEmbedSvgSnippetCode,
-  embedToggles,
-  embedPanels,
-  embedDescs,
-  adminPreview,
-  adminPreviewTarget,
-
   // Tag filter UI
   tagFilterControls,
   tagFilterButton,
@@ -119,7 +98,6 @@ import {
   tagFilterList,
   clearTagFilterBtn,
   tagFilterCreateBtn,
-  createTagCounterHint,
   tagFilterCountHint,
 
   // Shared UI helpers
@@ -143,26 +121,23 @@ import {
 } from './shared/state.js';
 
 // Dashboard feature modules
-import {
-  applyTagStyles,
-  buildTagBadges
-} from './features/tags/render/selectors.js';
+import { buildTagBadges } from './features/tags/render/selectors.js';
 import { createDashboardTagManager } from './features/tags/index.js';
-import { createDashboardSelection } from './features/selection.js';
-import { createDashboardActions } from './features/actions.js';
+import { createDashboardSelection } from './features/selection/select.js';
+import { createDashboardActions } from './features/actions/index.js';
 import { createDashboardCounters } from './features/counters/index.js';
-import { createDashboardAdminUi } from './features/admin-ui.js';
+import { createDashboardAdminUi } from './features/admin/admin-ui.js';
 
 // Dashboard core modules
-import { createDashboardSession } from './core/session.js';
-import { createDashboardFilters } from './core/filters.js';
-import { createDashboardData } from './core/data.js';
-import { createDashboardRender } from './core/render.js';
+import { createDashboardSession } from './core/startup/session.js';
+import { createDashboardFilters } from './core/list/filters.js';
+import { createDashboardData } from './core/list/data.js';
+import { createDashboardRender } from './core/list/render.js';
 import {
   ensurePickrLoaded,
   createDashboardBootstrapHelpers,
   initDashboardBootstrap
-} from './core/bootstrap.js';
+} from './core/startup/bootstrap.js';
 
 function setSessionEventUser(user) {
   document.dispatchEvent(
@@ -185,12 +160,7 @@ const bootstrapHelpers = createDashboardBootstrapHelpers({
   buildUnauthorizedError,
   buildForbiddenError,
   assertAuthorizedResponseUi,
-  setUserSession: (...args) => setUserSession(...args),
-
-  // Embed UI
-  embedToggles,
-  embedPanels,
-  embedDescs
+  setUserSession: (...args) => setUserSession(...args)
 });
 
 const {
@@ -202,10 +172,7 @@ const {
   canDangerOnCounter,
 
   // Counter form helpers
-  readStartValue,
-
-  // Embed controls
-  setEmbedMode
+  readStartValue
 } = bootstrapHelpers;
 
 attachNoteMarkdownPasteBehavior(createNoteInput);
@@ -226,8 +193,6 @@ const renderManager = createDashboardRender({
 
   // UI helpers
   showToast,
-  adminPreview,
-  adminPreviewTarget,
   getCounterDataOps: () => ({
     fetchCounters,
     applyCounterResponse
@@ -241,7 +206,6 @@ const {
 
   // Counter rendering
   refreshCounters,
-  renderAdminPreview,
   updateCounterMetadataRequest,
 
   // Embed actions
@@ -278,13 +242,11 @@ const tagManager = createDashboardTagManager({
   showConfirm,
 
   // Tag UI
-  applyTagStyles,
   tagFilterControls,
   tagFilterButton,
   tagFilterMenu,
   tagFilterList,
   clearTagFilterBtn,
-  createTagCounterHint,
   tagFilterCountHint
 });
 
@@ -295,7 +257,6 @@ const {
   updateTagFilterButton,
   handleTagFilterToggle,
   closeTagFilterMenu,
-  handleTagFilterLabelClick,
   handleDocumentClick,
   handleGlobalKeydown,
   clearTagFilterSelection,
@@ -335,13 +296,8 @@ const adminUiManager = createDashboardAdminUi({
   tagFilterCreateBtn,
   createTagManageBtn,
 
-  // Create + embed UI
-  adminThrottleHint,
+  // Create UI
   createCard,
-  adminEmbedBlock,
-  adminEmbedSnippetCode,
-  adminEmbedSvgSnippetCode,
-  setEmbedMode,
 
   // Shared helpers
   saveOwnerFilterPreference,
@@ -353,8 +309,7 @@ const {
   updateCreateCardVisibility,
   updateDeleteFilteredState,
   updateAdminVisibility,
-  refreshAdminModeControls,
-  renderAdminThrottleHint
+  refreshAdminModeControls
 } = adminUiManager;
 
 /* -------------------------------------------------------------------------- */
@@ -367,7 +322,6 @@ const sessionManager = createDashboardSession({
   // Session requests
   fetchRuntimeConfig,
   fetchSession,
-  loginRequest,
   setSessionEventUser,
 
   // Session persistence
@@ -377,21 +331,10 @@ const sessionManager = createDashboardSession({
 
   // Login UI
   themeHelper,
-  loginCard,
   dashboardCard,
-  adminForm,
-  loginUsernameInput,
-  loginPasswordInput,
-  loginRememberDeviceInput,
-  loginError,
-  loginStatus,
-  dashboardSubtitle,
 
   // Dashboard shell
   adminControls,
-  adminEmbedBlock,
-  adminEmbedSnippetCode,
-  adminEmbedSvgSnippetCode,
   paginationEl,
   deleteAllBtn,
 
@@ -408,18 +351,13 @@ const sessionManager = createDashboardSession({
   updateAdminVisibility,
   updateCreateCardVisibility,
   refreshAdminModeControls,
-  updateDeleteFilteredState,
-  renderAdminThrottleHint,
-  setEmbedMode
+  updateDeleteFilteredState
 });
 
 const {
   fetchConfig,
   checkSession,
-  onLoginSubmit,
-  hideLoginError,
   setUserSession,
-  setLoginPending,
   revealLoginCard
 } = sessionManager;
 
@@ -433,6 +371,7 @@ const selectionManager = createDashboardSelection({
   counterListEl,
   selectionToolbar,
   selectionCountEl,
+  selectAllBtn,
   deleteSelectedBtn,
   downloadSelectedBtn,
   addTagsSelectedBtn,
@@ -442,16 +381,16 @@ const selectionManager = createDashboardSelection({
   authFetch,
   assertAuthorizedResponse,
   refreshCounters,
-  updateCounterMetadataRequest,
+  getFilterParams: () => getFilterParams(),
 
   // Selection actions
-  extractTagIds,
   openBulkTagDialog,
   slugifyFilename,
 
   // Selection feedback
   showAlert,
   showConfirm,
+  showConfirmWithInput,
   showToast,
   showActionToast,
   normalizeAuthMessage
@@ -465,7 +404,8 @@ const {
   handleAddTagsSelected,
   handleDownloadSingle,
   handleDeleteSelected,
-  handleSelectAll
+  handleSelectAll,
+  togglePageSelection
 } = selectionManager;
 
 /* -------------------------------------------------------------------------- */
@@ -504,13 +444,6 @@ const actionsManager = createDashboardActions({
   getFirstAllowedMode,
   refreshTagSelectors,
 
-  // Embed preview UI
-  renderAdminPreview,
-  setEmbedMode,
-  adminEmbedSnippetCode,
-  adminEmbedSvgSnippetCode,
-  adminEmbedBlock,
-
   // Counter list UI
   deleteAllBtn,
   deleteFilteredBtn,
@@ -537,10 +470,8 @@ const countersManager = createDashboardCounters({
   formatNumber,
   formatLastHit,
   extractTagIds,
-  resolveActivityLevel,
 
   // Tag helpers
-  applyTagStyles,
   buildTagBadges,
   handleTagCreate,
   registerTagSelector,
@@ -563,9 +494,7 @@ const countersManager = createDashboardCounters({
   showToast,
   normalizeAuthMessage,
 
-  // Mode + range controls
-  applyAllowedModesToSelect,
-  adminCooldownSelect,
+  // Range
   getRangeLabel: getRangeStatLabel,
   getRangeValue: getRangeStatValue
 });
@@ -589,18 +518,23 @@ const filtersManager = createDashboardFilters({
 
   // Pagination UI
   paginationEl,
-  paginationInfo,
+  pageInput,
+  pageTotal,
   prevPageBtn,
   nextPageBtn,
-  topPaginationInfo,
   counterTotalValue,
+  counterTotalBottom,
+  moreWrap,
+  deleteAllBtn,
+  deleteFilteredBtn,
 
   // Filter state sync
   saveOwnerFilterPreference,
   refreshCounters,
   renderCounterList,
   updateDeleteFilteredState,
-  handleSelectAll
+  updateTagFilterButton,
+  togglePageSelection
 });
 
 const {
@@ -615,7 +549,8 @@ const {
   updatePagination,
   updateCounterTotal,
   handlePaginationHotkeys,
-  handlePageNavigation
+  handlePageNavigation,
+  bindPageInput
 } = filtersManager;
 
 /* -------------------------------------------------------------------------- */
@@ -638,6 +573,7 @@ const dataManager = createDashboardData({
   updateCounterTotal,
   updateTagCounterHints,
   updateDeleteFilteredState,
+  updateSelectionToolbar,
 
   // Dashboard shell
   adminControls,
@@ -647,6 +583,7 @@ const dataManager = createDashboardData({
 const {
   applyCounterResponse,
   fetchCounters,
+  getFilterParams,
   canInsertCreatedCounter,
   prependCreatedCounter
 } = dataManager;
@@ -660,14 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
     START_VALUE_DIGIT_LIMIT,
 
     // Login controls
-    adminForm,
-    loginCard,
-    loginUsernameInput,
-    loginPasswordInput,
     hasSessionHint,
-    onLoginSubmit,
-    hideLoginError,
-    setLoginPending,
     revealLoginCard,
 
     // Counter creation controls
@@ -675,11 +605,9 @@ document.addEventListener('DOMContentLoaded', () => {
     createStartInput,
     createTagPicker,
     createTagManageBtn,
-    embedToggles,
     handleCreateCounter,
     registerTagSelector,
     handleTagCreate,
-    setEmbedMode,
 
     // Counter filters + pagination
     prevPageBtn,
@@ -704,7 +632,11 @@ document.addEventListener('DOMContentLoaded', () => {
     updateDeleteFilteredState,
     updateActivityRangeButtons,
 
+    bindPageInput,
+
     // Bulk actions
+    moreButton,
+    moreMenu,
     deleteAllBtn,
     deleteFilteredBtn,
     selectAllBtn,
@@ -722,11 +654,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tag filter controls
     tagFilterButton,
-    tagFilterControls,
     clearTagFilterBtn,
     tagFilterCreateBtn,
     handleTagFilterToggle,
-    handleTagFilterLabelClick,
     clearTagFilterSelection,
     renderTagFilterList,
     updateTagFilterButton,
@@ -736,8 +666,6 @@ document.addEventListener('DOMContentLoaded', () => {
     handleDocumentClick,
     handleGlobalKeydown,
     fetchConfig,
-    checkSession,
-    enhanceCodeSnippets,
-    bindSnippetCopyButtons
+    checkSession
   });
 });

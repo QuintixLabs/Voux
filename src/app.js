@@ -4,17 +4,23 @@
   Express app wiring helpers.
 */
 
+const fs = require('fs');
+const path = require('path');
+const { inlineIcons } = require('./utils/build/assets');
+
 function configureApp(app, deps) {
   const {
     express,
-    resolveTrustProxySetting,
+    compression,
+    applyTrustProxy,
     createSecurityHeadersMiddleware,
     createCsrfGuard,
     getSessionToken,
     getBaseUrl
   } = deps;
 
-  app.set('trust proxy', resolveTrustProxySetting(process.env.TRUST_PROXY));
+  applyTrustProxy(app, process.env.TRUST_PROXY);
+  app.use(compression());
   app.use(express.json({ limit: '3mb' }));
   app.use(createSecurityHeadersMiddleware());
   app.use(createCsrfGuard({ getSessionToken, getBaseUrl }));
@@ -23,8 +29,21 @@ function configureApp(app, deps) {
 /* -------------------------------------------------------------------------- */
 /* Page Routes                                                                */
 /* -------------------------------------------------------------------------- */
+// Only paths on this site, so a link can't send people somewhere else
+function safeNextPath(value) {
+  const next = typeof value === 'string' ? value : '';
+  const ok =
+    next.startsWith('/') &&
+    !next.startsWith('//') &&
+    !next.startsWith('/\\') &&
+    !next.startsWith('/login') &&
+    next.length < 500 &&
+    ![...next].some((char) => char < ' '); // no line breaks or tabs
+  return ok ? next : '/dashboard';
+}
+
 function registerPageRoutes(app, serveHtml, deps = {}) {
-  const { countUsers } = deps;
+  const { countUsers, isSignedIn } = deps;
   const setupRequired = () =>
     typeof countUsers === 'function' && countUsers() === 0;
   const redirectToSetupIfNeeded = (filename) => (req, res) => {
@@ -32,6 +51,25 @@ function registerPageRoutes(app, serveHtml, deps = {}) {
       return res.redirect('/setup');
     }
     return serveHtml(filename)(req, res);
+  };
+  // Logged out: to /login first, which sends you back here afterwards
+  const loginFirst = (filename) => (req, res) => {
+    if (setupRequired()) {
+      return res.redirect('/setup');
+    }
+    if (!isSignedIn(req)) {
+      return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+    return serveHtml(filename)(req, res);
+  };
+  const loginPage = (req, res) => {
+    if (setupRequired()) {
+      return res.redirect('/setup');
+    }
+    if (isSignedIn(req)) {
+      return res.redirect(safeNextPath(req.query.next));
+    }
+    return serveHtml('login.html')(req, res);
   };
   const redirectSetupIfReady = (req, res) => {
     if (!setupRequired()) {
@@ -43,13 +81,23 @@ function registerPageRoutes(app, serveHtml, deps = {}) {
   // yay! routes! ._.
   app.get('/', redirectToSetupIfNeeded('index.html'));
   app.get('/index.html', redirectToSetupIfNeeded('index.html'));
-  app.get('/dashboard', redirectToSetupIfNeeded('dashboard.html'));
-  app.get('/settings', redirectToSetupIfNeeded('settings.html'));
-  app.get('/profile', redirectToSetupIfNeeded('profile.html'));
+  app.get('/login', loginPage);
+  app.get('/dashboard', loginFirst('dashboard.html'));
+  app.get('/settings', loginFirst('settings.html'));
+  // Each section has its own address, see public/js/settings/core/tabs.js
+  app.get(
+    ['runtime', 'branding', 'backup', 'api-keys', 'users'].map(
+      (section) => `/settings/${section}`
+    ),
+    loginFirst('settings.html')
+  );
+  app.get('/profile', loginFirst('profile.html'));
   app.get('/setup', redirectSetupIfReady);
   app.get('/about', serveHtml('about.html'));
   app.get('/privacy', serveHtml('privacy.html'));
   app.get('/terms', serveHtml('terms.html'));
+  // Loaded by footer.js, served from here so its icons get inlined too
+  app.get('/footer.html', serveHtml('shared/footer.html'));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -60,9 +108,10 @@ function registerStaticAndErrorHandlers(app, deps) {
     express,
     uploadsDir,
     staticDir,
+    distDir,
     isDev,
-    loadHtmlTemplate,
-    notFoundPage
+    hasBuild,
+    serveHtml
   } = deps;
 
   app.use(
@@ -89,39 +138,70 @@ function registerStaticAndErrorHandlers(app, deps) {
     })
   );
 
+  // Built files have a hash in their name, so they can be cached forever
   app.use(
-    express.static(staticDir, {
-      extensions: ['html'],
+    '/dist',
+    express.static(distDir, {
+      index: false,
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.js')) {
-          if (isDev) {
-            res.setHeader('Cache-Control', 'no-store');
-          } else {
-            // revalidate JS modules so nested ESM imports update after deploys
-            res.setHeader('Cache-Control', 'public, no-cache');
-          }
-        } else if (filePath.endsWith('.css')) {
-          if (isDev) {
-            res.setHeader('Cache-Control', 'no-store');
-          } else {
-            res.setHeader(
-              'Cache-Control',
-              'public, max-age=31536000, immutable'
-            );
-          }
+        if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         }
       }
     })
   );
 
+  // npm run dev serves the files from public/. Put the icons in those too, so
+  // they don't flash while they load
+  if (!hasBuild) {
+    app.get(/^\/(?:js|css)\/.+\.(?:js|css)$/, (req, res, next) => {
+      const filePath = path.join(staticDir, req.path);
+      if (!filePath.startsWith(staticDir + path.sep)) return next();
+      return fs.readFile(filePath, 'utf8', (error, source) => {
+        if (error) return next();
+        res.set('Cache-Control', isDev ? 'no-store' : 'public, no-cache');
+        return res.type(path.extname(filePath)).send(inlineIcons(source));
+      });
+    });
+  }
+
+  const serveStatic = express.static(staticDir, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.js')) {
+        if (isDev) {
+          res.setHeader('Cache-Control', 'no-store');
+        } else {
+          // revalidate JS modules so nested ESM imports update after deploys
+          res.setHeader('Cache-Control', 'public, no-cache');
+        }
+      } else if (filePath.endsWith('.css')) {
+        if (isDev) {
+          res.setHeader('Cache-Control', 'no-store');
+        } else {
+          res.setHeader(
+            'Cache-Control',
+            'public, max-age=31536000, immutable'
+          );
+        }
+      } else if (filePath.endsWith('.woff2') && !isDev) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
+      } else if (filePath.endsWith('.svg') && !isDev) {
+        // Only used when there is no build
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+    }
+  });
+
+  // the page files only open at their own addresses, like /dashboard
+  app.use((req, res, next) =>
+    req.path === '/html' || req.path.startsWith('/html/')
+      ? next()
+      : serveStatic(req, res, next)
+  );
+
   app.use((req, res, next) => {
     if (req.accepts('html')) {
-      const html = loadHtmlTemplate('404.html');
-      if (html) {
-        res.set('Cache-Control', 'no-store');
-        return res.status(404).send(html);
-      }
-      return res.status(404).sendFile(notFoundPage);
+      return serveHtml('404.html', 404)(req, res);
     }
     return next();
   });

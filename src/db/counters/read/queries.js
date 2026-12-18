@@ -31,13 +31,15 @@ function buildCounterQuery({
   limit,
   offset,
   count = false,
+  idsOnly = false,
   sort = 'newest',
   inactiveBefore = null,
   ownerId = null
 }) {
-  let sql = count
-    ? 'SELECT COUNT(*) as total FROM counters'
-    : `SELECT ${baseSelectFields} FROM counters`;
+  let fields = baseSelectFields;
+  if (count) fields = 'COUNT(*) as total';
+  else if (idsOnly) fields = 'id';
+  let sql = `SELECT ${fields} FROM counters`;
   const conditions = [];
   const params = {};
   const normalized = normalizeSearch(search);
@@ -76,7 +78,7 @@ function buildCounterQuery({
   
   if (conditions.length) sql += ` WHERE ${conditions.join(' AND ')}`;
 
-  if (!count) {
+  if (!count && !idsOnly) {
     let orderBy = 'created_at DESC';
     if (sort === 'oldest') orderBy = 'created_at ASC';
     else if (sort === 'views') orderBy = 'value DESC, created_at DESC';
@@ -141,6 +143,19 @@ function countCounters(search, mode, tags, inactiveBefore, ownerId) {
   return Number.isFinite(normalized) ? normalized : 0;
 }
 
+// Every match on every page, for "Select all"
+function listCounterIds(search, mode, tags, inactiveBefore, ownerId) {
+  const { sql, params } = buildCounterQuery({
+    search,
+    mode,
+    tags,
+    idsOnly: true,
+    inactiveBefore,
+    ownerId
+  });
+  return db.prepare(sql).pluck().all(params);
+}
+
 function getCounter(id) {
   const row = getCounterStmt.get(id);
   if (!row) return null;
@@ -159,9 +174,9 @@ function exportCounters(ownerId = null) {
 function exportCountersByIds(ids = [], ownerId = null) {
   const normalized = normalizeIdList(ids);
   if (!normalized.length) return [];
-  const placeholders = normalized.map(() => '?').join(',');
-  let sql = `SELECT ${baseSelectFields} FROM counters WHERE id IN (${placeholders})`;
-  const params = [...normalized];
+  // one JSON list instead of a "?" for each ID, SQLite limits how many fit
+  let sql = `SELECT ${baseSelectFields} FROM counters WHERE id IN (SELECT value FROM json_each(?))`;
+  const params = [JSON.stringify(normalized)];
   if (ownerId) {
     sql += ' AND owner_id = ?';
     params.push(ownerId);
@@ -177,6 +192,7 @@ return {
   listCountersForOwner,
   listCountersPage,
   countCounters,
+  listCounterIds,
   getCounter,
 
   // Counter export

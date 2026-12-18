@@ -4,6 +4,8 @@
   Handles counter creation on the home page.
 */
 
+import { formatDigitsInput } from '../../utils/forms/numberInput.js';
+
 /* -------------------------------------------------------------------------- */
 /* Create counter manager                                                     */
 /* -------------------------------------------------------------------------- */
@@ -15,7 +17,6 @@ function createHomeCreateCounterManager(deps) {
     startValueInput,
 
     // Home sections
-    builderSection,
     privateDashboardCard,
 
     // Limits
@@ -36,6 +37,7 @@ function createHomeCreateCounterManager(deps) {
   let defaultMode = 'unique';
   let allowedModes = { unique: true, unlimited: true };
   let currentThrottleSeconds = 0;
+  let creating = false;
 
   function init() {
     limitStartValueInput(startValueInput);
@@ -47,6 +49,8 @@ function createHomeCreateCounterManager(deps) {
     if (!form) return;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      // the fields stay on, turning them off makes them flash and lose focus
+      if (creating) return;
       if (isPrivateMode) {
         await showAlert(
           'Private instance is enabled. Create counters from the dashboard.',
@@ -72,7 +76,7 @@ function createHomeCreateCounterManager(deps) {
       }
 
       try {
-        setFormState(true);
+        creating = true;
         const response = await fetch('/api/counters', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -97,7 +101,7 @@ function createHomeCreateCounterManager(deps) {
           title: 'Error'
         });
       } finally {
-        setFormState(false);
+        creating = false;
       }
     });
   }
@@ -127,11 +131,9 @@ function createHomeCreateCounterManager(deps) {
 
       if (isPrivateMode) {
         form?.classList.add('hidden');
-        builderSection?.classList.add('hidden');
         privateDashboardCard?.classList.remove('hidden');
       } else {
         form?.classList.remove('hidden');
-        builderSection?.classList.remove('hidden');
         privateDashboardCard?.classList.add('hidden');
       }
 
@@ -144,24 +146,9 @@ function createHomeCreateCounterManager(deps) {
     }
   }
 
-  function setFormState(disabled) {
-    if (!form) return;
-    Array.from(form.elements).forEach((el) => {
-      el.disabled = disabled && el.type !== 'submit';
-    });
-  }
-
+  // digits only, shown with commas like 999,999
   function limitStartValueInput(input) {
-    if (!input) return;
-    const enforceDigits = () => {
-      const digitsOnly = (input.value || '').replace(/[^\d]/g, '');
-      const trimmed = digitsOnly.slice(0, START_VALUE_DIGIT_LIMIT);
-      if (trimmed !== input.value) {
-        input.value = trimmed;
-      }
-    };
-    enforceDigits();
-    input.addEventListener('input', enforceDigits);
+    formatDigitsInput(input, START_VALUE_DIGIT_LIMIT);
   }
 
   function readStartValue(input) {

@@ -27,6 +27,8 @@ function buildRouteDeps(input) {
     htmlCache: input.htmlCache,
     setUnlimitedThrottle: input.setUnlimitedThrottle,
     getVersion: input.getVersion,
+    getAppVersion: input.getAppVersion,
+    describeModeLabel: input.describeModeLabel,
 
     /* -------------------------------------------------------------------------- */
     /* Limits + Constants                                                         */
@@ -64,6 +66,7 @@ function buildRouteDeps(input) {
     /* -------------------------------------------------------------------------- */
     countCounters: input.countCounters,
     listCountersPage: input.listCountersPage,
+    listCounterIds: input.listCounterIds,
     isKnownOwner: input.isKnownOwner,
     serializeCounterWithStats: input.serializeCounterWithStats,
     exportCounters: input.exportCounters,
@@ -85,6 +88,10 @@ function buildRouteDeps(input) {
     /* -------------------------------------------------------------------------- */
     getCounter: input.getCounter,
     deleteCounter: input.deleteCounter,
+    deleteCountersByIds: input.deleteCountersByIds,
+    replaceTagsByIds: input.replaceTagsByIds,
+    addTagsByIds: input.addTagsByIds,
+    removeTagsByIds: input.removeTagsByIds,
     updateCounterValue: input.updateCounterValue,
     validateCounterValue: input.validateCounterValue,
     updateCounterMetadata: input.updateCounterMetadata,
@@ -141,6 +148,7 @@ function buildRouteDeps(input) {
     recordUserLogin: input.recordUserLogin,
     setSessionCookie: input.setSessionCookie,
     deleteSession: input.deleteSession,
+    deleteUserSessions: input.deleteUserSessions,
     getSessionToken: input.getSessionToken,
     clearSessionCookie: input.clearSessionCookie
   };

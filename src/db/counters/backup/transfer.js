@@ -182,12 +182,11 @@ function exportDailyActivityFor(ids = []) {
   const normalized = normalizeIdList(ids);
   if (!normalized.length) return [];
 
-  const placeholders = normalized.map(() => '?').join(',');
   const rows = db
     .prepare(
-      `SELECT counter_id, day, hits FROM counter_daily WHERE counter_id IN (${placeholders}) ORDER BY counter_id, day`
+      `SELECT counter_id, day, hits FROM counter_daily WHERE counter_id IN (SELECT value FROM json_each(?)) ORDER BY counter_id, day`
     )
-    .all(normalized);
+    .all(JSON.stringify(normalized));
   return rows.map((row) => ({
     counter_id: row.counter_id,
     day: typeof row.day === 'bigint' ? Number(row.day) : row.day,

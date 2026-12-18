@@ -1,0 +1,52 @@
+/*
+  public/css/pages/login.css
+
+  Log in and first-time setup.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Setup                                                                      */
+/* -------------------------------------------------------------------------- */
+/* Hidden until we know if setup is allowed from here */
+.setup-pending .setup-card {
+  visibility: hidden;
+}
+
+/* Setup and log in: names on the left, inputs on the right */
+.app .ui-rows-card .ui-row {
+  min-height: 69px;
+}
+
+.app .ui-rows-card .ui-row > .ui-input-icon {
+  flex: none;
+  width: 260px;
+}
+
+.app .ui-rows-card .modal__input-error {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--danger-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.app .ui-rows-card .modal__input-error.is-hidden {
+  margin-top: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Small screens                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .app .ui-rows-card .ui-row {
+      gap: 8px;
+    }
+
+  .app .ui-rows-card .ui-row > :is(.ui-input, .ui-input-icon) {
+      width: 100%;
+    }
+
+  .app .ui-rows-card .ui-rows-card__submit {
+      gap: 14px;
+    }
+}

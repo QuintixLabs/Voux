@@ -1,0 +1,509 @@
+/*
+  public/css/core/ui.css
+
+  Shared by every page: colors, the top bar, buttons and dropdowns.
+  Order on every page: core/theme, core/base, core/ui, core/layout,
+  components/*, then the page.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Tokens                                                                     */
+/* -------------------------------------------------------------------------- */
+.app {
+  --muted: #a3a6ad;
+  --line: var(--border-primary);
+  --line-strong: color-mix(in srgb, var(--border-primary), #fff 18%);
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --on-primary: #fff;
+  --danger-text: #fca5a5;
+}
+
+html[data-theme]:not([data-theme='default']) .app {
+  --muted: var(--text-secondary);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --on-primary: #0c0c0e;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Header + account menu                                                      */
+/* -------------------------------------------------------------------------- */
+/* Pages with and without a scrollbar keep everything in the same spot */
+@media (min-width: 820px) {
+  .app > :is(.site-nav, main) {
+    position: relative;
+    left: calc((100vw - 100%) / 2);
+  }
+}
+
+.app .site-nav {
+  width: 100%;
+  max-width: 768px;
+  height: 72px;
+  padding: 0 24px;
+  border-bottom: 0;
+  font-size: 14px;
+}
+
+.app .brand img {
+  height: 56px;
+  margin-left: -8px;
+}
+
+/* Logos can't be dragged, selected or opened as an image. The nav link still
+   works, the click goes to the link around it */
+.app :is(.brand, .ui-round) img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.app .nav-account {
+  min-height: 0;
+}
+
+.app .nav-account .nav-account__button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.app .nav-account .nav-account__button:hover {
+  opacity: 1;
+  border-color: var(--line-strong);
+}
+
+.app .nav-account__avatar--fallback {
+  font-size: 16px;
+  background: none;
+}
+
+.app .nav-account__avatar--fallback::after {
+  transform: none;
+}
+
+.app .account-menu {
+  top: calc(100% + 6px);
+  min-width: 190px;
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.app .account-menu .account-menu__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.app .account-menu .account-menu__link:hover {
+  opacity: 1;
+  background: var(--bg-tertiary);
+}
+
+.app .account-menu .icon {
+  color: var(--muted);
+}
+
+.app .account-menu hr {
+  width: calc(100% + 8px);
+  margin: 4px -4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                    */
+/* -------------------------------------------------------------------------- */
+/* Controls can't be selected like text. Field titles, counter IDs, names, embed
+   code and what you type still can */
+.app
+  :is(
+    button,
+    label,
+    summary,
+    .btn,
+    .brand,
+    .account-menu,
+    .ui-select__menu,
+    .ui-tag,
+    .activity-bar,
+    .ui-back,
+    .ui-hub,
+    .ui-savebar,
+    .ui-selectbar
+  ) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.app .btn,
+.app .modal .modal__button,
+.app .modal .tag-dialog__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  width: max-content;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.app .btn:hover,
+.app .modal .modal__button:hover,
+.app .modal .tag-dialog__actions button:hover {
+  opacity: 1;
+  filter: none;
+  background: var(--bg-tertiary);
+  border-color: var(--line-strong);
+}
+
+.app .btn.btn--primary,
+.app .modal .modal__button--primary,
+.app .modal .tag-dialog__actions .savebtn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.app .btn.btn--primary:hover,
+.app .modal .modal__button--primary:hover,
+.app .modal .tag-dialog__actions .savebtn:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.app .btn.btn--danger {
+  color: var(--danger-text);
+}
+
+.app .btn.btn--danger:hover {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.app .modal .modal__button--danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.app .modal .modal__button--danger:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Remove tags: the save button turns red */
+.app .modal .tag-dialog__actions .savebtn.modal__button--danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.app .modal .tag-dialog__actions .savebtn.modal__button--danger:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.app .btn.btn--icon {
+  width: 36px;
+  padding: 0;
+}
+
+/* Next to the title of a field */
+.app .btn.btn--small {
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.app .btn.btn--small .icon {
+  font-size: 14px;
+}
+
+.app .btn.btn--quiet {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.app .btn.btn--quiet:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* Only an icon, like the trash on the counters */
+.app .btn.btn--quiet.btn--danger {
+  color: var(--danger-text);
+}
+
+.app .btn.btn--quiet.btn--danger:hover {
+  border-color: transparent;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.app .btn.copied {
+  color: #34d399;
+}
+
+.app .btn:disabled,
+.app .modal .modal__button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.app .ui-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.app .ui-link:hover {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.app .ui-link:disabled {
+  display: none;
+}
+
+.app .ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .ui-actions--end {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .app .site-nav {
+    padding: 0 16px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dropdowns (js/utils/ui/select.js)                                             */
+/* -------------------------------------------------------------------------- */
+.ui-select__native {
+  display: none !important;
+}
+
+.app .ui-select {
+  display: inline-grid;
+  align-items: center;
+  justify-items: start;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* chevron */
+.app .ui-select::after {
+  content: '';
+  grid-area: 1 / 1;
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  margin-right: -22px;
+  background: var(--muted);
+  -webkit-mask: url('/assets/icons/ui/arrow-down.svg') center / contain no-repeat;
+  mask: url('/assets/icons/ui/arrow-down.svg') center / contain no-repeat;
+}
+
+.app .ui-select:hover {
+  opacity: 1;
+  border-color: var(--line-strong);
+}
+
+.app .ui-select[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.app .ui-select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Clicks go to the button itself. Opening the list draws these again, and then
+   the menu around it would think the click came from outside */
+.ui-select > span {
+  grid-area: 1 / 1;
+  pointer-events: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-select > span[aria-hidden] {
+  visibility: hidden;
+}
+
+.ui-select__menu {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  max-height: 226px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Slim scrollbar for lists */
+:is(.ui-select__menu, .app .ui-tag-box) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+:is(.ui-select__menu, .app .ui-tag-box)::-webkit-scrollbar {
+  width: 4px;
+}
+
+:is(.ui-select__menu, .app .ui-tag-box)::-webkit-scrollbar-track {
+  margin: 4px 0;
+  background: none;
+}
+
+:is(.ui-select__menu, .app .ui-tag-box)::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-primary), transparent 75%);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :is(.ui-select__menu, .app .ui-tag-box) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-primary), transparent 75%)
+      transparent;
+  }
+}
+
+.ui-select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* A little space between options, so two highlights never touch */
+.ui-select__option + .ui-select__option {
+  margin-top: 2px;
+}
+
+.ui-select__option.is-active {
+  background: var(--bg-tertiary);
+}
+
+.ui-select__option[aria-selected='true']::after {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  -webkit-mask: url('/assets/icons/ui/check.svg') center / contain no-repeat;
+  mask: url('/assets/icons/ui/check.svg') center / contain no-repeat;
+}
+
+.ui-select__option[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Icons that show up later                                                   */
+/* -------------------------------------------------------------------------- */
+/* Menus, popups and icons that change when you click. A browser only gets an
+   icon ready once it's on the page, so they are all here from the start, in the
+   color of the page. Otherwise they can blink the first time */
+.app::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--bg-primary);
+  pointer-events: none;
+  mask: 
+    url('/assets/icons/ui/copy.svg') center / contain no-repeat,
+    url('/assets/icons/ui/check.svg') center / contain no-repeat,
+    url('/assets/icons/ui/code-s-slash.svg') center / contain no-repeat,
+    url('/assets/icons/ui/code.svg') center / contain no-repeat,
+    url('/assets/icons/ui/vector.svg') center / contain no-repeat,
+    url('/assets/icons/ui/edit.svg') center / contain no-repeat,
+    url('/assets/icons/ui/edit-2.svg') center / contain no-repeat,
+    url('/assets/icons/ui/pencil.svg') center / contain no-repeat,
+    url('/assets/icons/ui/download.svg') center / contain no-repeat,
+    url('/assets/icons/ui/delete.svg') center / contain no-repeat,
+    url('/assets/icons/ui/close.svg') center / contain no-repeat,
+    url('/assets/icons/ui/add.svg') center / contain no-repeat,
+    url('/assets/icons/ui/restart.svg') center / contain no-repeat,
+    url('/assets/icons/ui/price-tag.svg') center / contain no-repeat,
+    url('/assets/icons/ui/arrow-down.svg') center / contain no-repeat,
+    url('/assets/icons/ui/user.svg') center / contain no-repeat,
+    url('/assets/icons/ui/dashboard-eye.svg') center / contain no-repeat,
+    url('/assets/icons/ui/settings.svg') center / contain no-repeat,
+    url('/assets/icons/ui/logout.svg') center / contain no-repeat,
+    url('/assets/icons/ui/eye.svg') center / contain no-repeat,
+    url('/assets/icons/ui/eye-off.svg') center / contain no-repeat,
+    url('/assets/icons/ui/time.svg') center / contain no-repeat,
+    url('/assets/icons/ui/loop-right-fill.svg') center / contain no-repeat,
+    url('/assets/icons/ui/checkbox-circle-fill.svg') center / contain no-repeat,
+    url('/assets/icons/ui/error-warning-fill.svg') center / contain no-repeat;
+}

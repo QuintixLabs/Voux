@@ -4,6 +4,8 @@
   First-run setup flow for creating the initial admin account.
 */
 
+import { attachPasswordMeter } from '../utils/forms/passwordMeter.js';
+
 /* -------------------------------------------------------------------------- */
 /* Setup form elements                                                        */
 /* -------------------------------------------------------------------------- */
@@ -11,14 +13,12 @@ const form = document.getElementById('setupForm');
 const usernameInput = document.getElementById('setupUsername');
 const displayNameInput = document.getElementById('setupDisplayName');
 const passwordInput = document.getElementById('setupPassword');
+attachPasswordMeter(passwordInput, () => usernameInput?.value);
 const confirmPasswordInput = document.getElementById('setupConfirmPassword');
 const rememberDeviceInput = document.getElementById('setupRememberDevice');
 const submitButton = document.getElementById('setupSubmit');
 const errorEl = document.getElementById('setupError');
 const setupBlockedCard = document.getElementById('setupBlockedCard');
-
-// Local state
-let clearErrorTimer = null;
 
 /* -------------------------------------------------------------------------- */
 /* Setup UI state                                                             */
@@ -51,29 +51,39 @@ function setPending(pending) {
 /* -------------------------------------------------------------------------- */
 /* Inline errors                                                              */
 /* -------------------------------------------------------------------------- */
-function showError(message) {
-  if (!errorEl) return;
-  if (clearErrorTimer) {
-    clearTimeout(clearErrorTimer);
-    clearErrorTimer = null;
-  }
-  errorEl.textContent = message;
-  errorEl.classList.remove('is-hidden');
+// Each message goes under the title of the field it's about
+const errorSlots = {
+  username: { el: document.getElementById('setupUsernameError'), input: usernameInput },
+  password: { el: document.getElementById('setupPasswordError'), input: passwordInput },
+  confirm: { el: errorEl, input: confirmPasswordInput }
+};
+
+function fieldForCode(code) {
+  if (String(code).startsWith('username')) return 'username';
+  if (String(code).startsWith('password')) return 'password';
+  return 'confirm';
 }
 
-function clearError() {
-  if (!errorEl) return;
-  if (!errorEl.classList.contains('is-hidden')) {
-    errorEl.classList.add('is-hidden');
-    if (clearErrorTimer) {
-      clearTimeout(clearErrorTimer);
-    }
-    clearErrorTimer = window.setTimeout(() => {
-      errorEl.textContent = '';
-      clearErrorTimer = null;
-    }, 160);
-  }
+function showError(message, field = 'confirm') {
+  const slot = errorSlots[field] || errorSlots.confirm;
+  if (!slot.el) return;
+  slot.el.textContent = message;
+  slot.el.classList.remove('is-hidden');
 }
+
+function clearError(field) {
+  const fields = field ? [field] : Object.keys(errorSlots);
+  fields.forEach((name) => {
+    const { el } = errorSlots[name];
+    if (!el || el.classList.contains('is-hidden')) return;
+    el.classList.add('is-hidden');
+    el.textContent = '';
+  });
+}
+
+Object.entries(errorSlots).forEach(([name, { input }]) => {
+  input?.addEventListener('input', () => clearError(name));
+});
 
 function normalizeSetupError(code) {
   switch (code) {
@@ -84,7 +94,13 @@ function normalizeSetupError(code) {
     case 'username_password_required':
       return 'Enter a username and password.';
     case 'password_too_short':
-      return 'Password must be at least 6 characters.';
+      return 'Password must be at least 8 characters.';
+    case 'password_too_long':
+      return 'Password can be up to 128 characters.';
+    case 'password_too_common':
+      return 'That password is too common. Pick something harder to guess.';
+    case 'password_same_as_username':
+      return "Password can't be the same as the username.";
     case 'username_exists':
       return 'That username already exists.';
     case 'setup_unavailable':
@@ -129,24 +145,20 @@ async function handleSubmit(event) {
   const confirmPassword = String(confirmPasswordInput?.value || '');
   const rememberDevice = rememberDeviceInput?.checked === true;
 
-  if (!username && !password) {
-    showError('Enter a username and password.');
-    return;
+  let first = null;
+  const fail = (field, message) => {
+    showError(message, field);
+    first = first || errorSlots[field].input;
+  };
+  if (!username) fail('username', 'Enter a username.');
+  if (!password) fail('password', 'Enter a password.');
+  else if (password.length < 8) {
+    fail('password', 'Password must be at least 8 characters.');
+  } else if (password !== confirmPassword) {
+    fail('confirm', 'Passwords do not match.');
   }
-  if (!username) {
-    showError('Enter a username.');
-    return;
-  }
-  if (!password) {
-    showError('Enter a password.');
-    return;
-  }
-  if (password.length < 6) {
-    showError('Password must be at least 6 characters.');
-    return;
-  }
-  if (password !== confirmPassword) {
-    showError('Passwords do not match.');
+  if (first) {
+    first.focus();
     return;
   }
 
@@ -171,7 +183,9 @@ async function handleSubmit(event) {
         window.location.href = '/';
         return;
       }
-      throw new Error(normalizeSetupError(payload?.error));
+      throw Object.assign(new Error(normalizeSetupError(payload?.error)), {
+        field: fieldForCode(payload?.error)
+      });
     }
 
     const payload = await res.json().catch(() => ({}));
@@ -191,7 +205,10 @@ async function handleSubmit(event) {
     }
     window.location.href = '/';
   } catch (error) {
-    showError(error?.message || 'Failed to create the first admin account.');
+    showError(
+      error?.message || 'Failed to create the first admin account.',
+      error?.field
+    );
   } finally {
     setPending(false);
   }
@@ -199,11 +216,6 @@ async function handleSubmit(event) {
 
 // Event binding
 form?.addEventListener('submit', handleSubmit);
-[usernameInput, displayNameInput, passwordInput, confirmPasswordInput].forEach(
-  (input) => {
-    input?.addEventListener('input', clearError);
-  }
-);
 
 // Init
 ensureSetupStillOpen();

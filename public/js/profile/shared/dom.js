@@ -14,6 +14,9 @@ const profileDisplayEdit = document.getElementById('profileDisplayEdit');
 /* Avatar                                                                     */
 /* -------------------------------------------------------------------------- */
 const profileAvatarButton = document.getElementById('profileAvatarButton');
+const profileAvatarWrap = document.getElementById('profileAvatarWrap');
+const profileAvatarMenu = document.getElementById('profileAvatarMenu');
+const profileAvatarChange = document.getElementById('profileAvatarChange');
 const profileAvatarFile = document.getElementById('profileAvatarFile');
 const profileAvatarPreview = document.getElementById('profileAvatarPreview');
 const profileAvatarFallback = document.getElementById('profileAvatarFallback');
@@ -24,9 +27,6 @@ const profileAvatarRemove = document.getElementById('profileAvatarRemove');
 /* -------------------------------------------------------------------------- */
 const profilePasswordReset = document.getElementById('profilePasswordReset');
 const profilePasswordModal = document.getElementById('profilePasswordModal');
-const profilePasswordMessage = document.getElementById(
-  'profilePasswordMessage'
-);
 const profilePasswordCurrent = document.getElementById(
   'profilePasswordCurrent'
 );
@@ -67,8 +67,21 @@ const profileDisplaySave = document.getElementById('profileDisplaySave');
 const profileDisplayCancel = document.getElementById('profileDisplayCancel');
 
 /* -------------------------------------------------------------------------- */
+/* Delete account                                                             */
+/* -------------------------------------------------------------------------- */
+const profileDeleteRow = document.getElementById('profileDeleteRow');
+const profileDeleteOpen = document.getElementById('profileDeleteOpen');
+const profileDeleteModal = document.getElementById('profileDeleteModal');
+const profileDeletePassword = document.getElementById('profileDeletePassword');
+const profileDeleteError = document.getElementById('profileDeleteError');
+const profileDeleteConfirm = document.getElementById('profileDeleteConfirm');
+const profileDeleteCancel = document.getElementById('profileDeleteCancel');
+
+/* -------------------------------------------------------------------------- */
 /* Other profile refs                                                         */
 /* -------------------------------------------------------------------------- */
+const profileName = document.getElementById('profileName');
+const profileHandle = document.getElementById('profileHandle');
 const profileRoleText = document.getElementById('profileRoleText');
 
 export {
@@ -77,7 +90,10 @@ export {
   profileDisplayEdit,
 
   // Avatar
+  profileAvatarWrap,
   profileAvatarButton,
+  profileAvatarMenu,
+  profileAvatarChange,
   profileAvatarFile,
   profileAvatarPreview,
   profileAvatarFallback,
@@ -86,7 +102,6 @@ export {
   // Password modal
   profilePasswordReset,
   profilePasswordModal,
-  profilePasswordMessage,
   profilePasswordCurrent,
   profilePasswordNew,
   profilePasswordCurrentError,
@@ -112,6 +127,17 @@ export {
   profileDisplaySave,
   profileDisplayCancel,
 
+  // Delete account
+  profileDeleteRow,
+  profileDeleteOpen,
+  profileDeleteModal,
+  profileDeletePassword,
+  profileDeleteError,
+  profileDeleteConfirm,
+  profileDeleteCancel,
+
   // Other profile refs
+  profileName,
+  profileHandle,
   profileRoleText
 };

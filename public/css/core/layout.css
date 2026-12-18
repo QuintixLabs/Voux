@@ -1,0 +1,1062 @@
+/*
+  public/css/core/layout.css
+
+  The page shell, cards, fields, toolbars, menus and the save bar that several pages share.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard Counter List                                                     */
+/* -------------------------------------------------------------------------- */
+
+.counter-row--selected {
+  border-color: var(--accent);
+  background: var(--bg-tertiary);
+}
+
+.counter-meta__value .icon {
+  font-size: 0.9rem;
+  color: var(--text-tertiary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Color picker (Pickr)                                                       */
+/* -------------------------------------------------------------------------- */
+.app .pcr-app[data-theme] {
+  width: 240px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  box-shadow: none;
+  font-family: inherit;
+}
+
+/* Old color on the left, new one on the right */
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview {
+  height: 16px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* Pickr's checkerboard, it showed as white pixels in the corners */
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette .pcr-palette::before,
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview::before {
+  display: none;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview > * {
+  border-radius: 0;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette {
+  height: 110px;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette .pcr-palette {
+  border-radius: 0;
+}
+
+/* A frame rounds the corners, with border-radius the white layer leaks out */
+.app .pcr-app .pcr-color-palette::after {
+  position: absolute;
+  inset: -4px;
+  border: 5px solid var(--bg-secondary);
+  border-radius: 11px;
+  content: '';
+  pointer-events: none;
+}
+
+.app .pcr-app .pcr-color-palette .pcr-picker {
+  z-index: 1;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-chooser {
+  height: 8px;
+  margin-top: 14px;
+}
+
+/* The dark line keeps the handle visible on white */
+.app .pcr-app .pcr-selection .pcr-picker {
+  outline: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+.app .pcr-app .pcr-swatches:empty {
+  display: none;
+}
+
+.app .pcr-app .pcr-interaction {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.app .pcr-app .pcr-interaction input {
+  flex: none;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.app .pcr-app .pcr-interaction input:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-tertiary);
+  filter: none;
+}
+
+.app .pcr-app .pcr-interaction input[hidden] {
+  display: none;
+}
+
+.app .pcr-app .pcr-interaction input.pcr-save {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.app .pcr-app .pcr-interaction input.pcr-save:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.app .pcr-app .pcr-interaction input.pcr-result {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  background: var(--bg-primary);
+  font-weight: 400;
+}
+
+.app .pcr-app .pcr-interaction input.pcr-result:focus {
+  border-color: var(--accent);
+}
+
+.app .pcr-app :is(input, button, .pcr-palette, .pcr-slider):focus {
+  box-shadow: none;
+}
+
+.app .pcr-app .pcr-interaction input:focus {
+  box-shadow: none;
+}
+
+.app .pcr-app :is(input[type='button'], button, .pcr-slider):focus-visible,
+.app .pcr-app .pcr-color-palette:has(.pcr-palette:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Short screens: always at the bottom, so it can't go off the screen */
+@media (max-height: 640px) {
+  .app .pcr-app[data-theme] {
+      top: auto !important;
+      right: 0;
+      bottom: 12px;
+      left: 0 !important;
+      margin: 0 auto;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard buttons                                                          */
+/* -------------------------------------------------------------------------- */
+/* Counter Value */
+
+/* -------------------------------------------------------------------------- */
+/* Runtime settings                                                           */
+/* -------------------------------------------------------------------------- */
+/* Private Instance & Show guide cards */
+.toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+}
+
+.toggle input {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.toggle input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.toggle input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.toggle input:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.3rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--bg-primary);
+  border-bottom: 2px solid var(--bg-primary);
+  transform: translate(-50%, -58%) rotate(45deg);
+}
+
+.toggle strong {
+  display: block;
+  font-weight: 600;
+}
+
+.toggle small {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page shell                                                                 */
+/* -------------------------------------------------------------------------- */
+body.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color-scheme: dark;
+}
+
+body.app:has(.modal-overlay--open) {
+  overflow: hidden;
+}
+
+.app main.page {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+
+.app main,
+.app .modal {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app main :focus-visible,
+.app .modal :focus-visible,
+.app .site-nav :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app main [hidden] {
+  display: none !important;
+}
+
+.app main h1 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+.app main label,
+.app .modal label,
+.app .modal .modal__input-label {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Title of a field. Not a <label>, because hovering or clicking one does the
+   same to its input. The input points to it with aria-labelledby */
+.app .ui-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.app .ui-field > .ui-title:has(.optional-tag) {
+  display: block;
+}
+
+.app .optional-tag {
+  color: var(--muted);
+}
+
+.app main strong,
+.app .modal strong {
+  font-weight: 500;
+}
+
+.app .icon {
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.app .ui-muted {
+  color: var(--muted);
+}
+
+.app main code,
+.app .modal code {
+  font: 13px/1.6 var(--font-code);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fields                                                                     */
+/* -------------------------------------------------------------------------- */
+.app .ui-input,
+.app .modal .modal__input,
+.app .modal .tag-dialog__field input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color 0.12s ease;
+}
+
+.app .ui-input:hover {
+  border-color: var(--line-strong);
+}
+
+.app .ui-input:focus,
+.app .modal .modal__input:focus,
+.app .modal .tag-dialog__field input[type='text']:focus {
+  outline: 0;
+  border-color: var(--accent);
+}
+
+.app .ui-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.app textarea.ui-input {
+  display: block;
+  font-family: inherit;
+  height: auto;
+  min-height: 0;
+  padding: 8px 12px;
+  resize: vertical;
+}
+
+.app :is(select, .ui-select).ui-input {
+  width: auto;
+  padding-right: 34px;
+}
+
+/* minmax: a long tag name can't make the field wider than the modal */
+.app .ui-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.app .ui-field > .ui-title,
+.app .ui-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.app .ui-field > small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app .ui-field > .modal__input-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Hidden errors take no room: -6px cancels the gap of .ui-field */
+.app .ui-field > .modal__input-error.is-hidden {
+  margin-top: -6px;
+}
+
+.app .modal .ui-field .ui-select {
+  width: max-content;
+}
+
+/* Input with an icon on the left and, with --end, a button on the right */
+.app .ui-input-icon {
+  position: relative;
+  display: block;
+  width: auto;
+  min-width: 0;
+}
+
+.app .ui-input-icon > .icon {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.app .ui-input-icon > .icon ~ .ui-input {
+  padding-left: 36px;
+}
+
+.app .password-field .ui-input {
+  padding-left: 12px;
+}
+
+.app .ui-input-icon--end .ui-input {
+  padding-right: 38px;
+}
+
+.app .ui-input-icon > button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  transform: none;
+}
+
+.app .ui-input-icon > button:hover {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.app main input[type='checkbox'],
+.app .modal input[type='checkbox'] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.app main input[type='checkbox']:hover {
+  border-color: var(--muted);
+}
+
+.app main input[type='checkbox']:checked,
+.app .modal input[type='checkbox']:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.app main input[type='checkbox']:not(.ui-switch):checked::after {
+  content: '';
+  position: static;
+  width: 13px;
+  height: 13px;
+  border: 0;
+  background: var(--on-primary);
+  transform: none;
+  -webkit-mask: url('/assets/icons/ui/check.svg') center / contain no-repeat;
+  mask: url('/assets/icons/ui/check.svg') center / contain no-repeat;
+}
+
+.app .ui-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.app .ui-segment {
+  display: flex;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-primary);
+}
+
+.app .ui-segment button {
+  flex: 1;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.app .ui-segment button:hover {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.app .ui-segment button[aria-pressed='true'] {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page header, toolbar, menus                                                */
+/* -------------------------------------------------------------------------- */
+.app .ui-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.app .ui-head h1 {
+  margin-right: auto;
+}
+
+/* "570 counters" next to the title */
+.app .ui-head h1:has(+ .ui-count) {
+  margin-right: 0;
+}
+
+.app .ui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 16px;
+}
+
+.app .ui-toolbar__search {
+  flex: 1 1 200px;
+}
+
+.app .ui-menu-wrap {
+  position: relative;
+}
+
+.app .ui-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.app .ui-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.app .ui-pager > span:first-child {
+  margin-right: auto;
+}
+
+.app .ui-page {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+/* Looks like text, the line shows that you can click it */
+.app main .ui-page input {
+  width: calc(var(--digits, 1) * 1ch + 4px);
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease; /* not the width, it would cut digits */
+}
+
+.app main .ui-page input:hover {
+  border-color: var(--muted);
+}
+
+.app main .ui-page input:focus {
+  border-color: var(--accent);
+  cursor: text;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cards                                                                      */
+/* -------------------------------------------------------------------------- */
+.app .ui-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.app .ui-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .ui-card__head > div {
+  flex: 1;
+  margin-left: 6px;
+}
+
+.app .ui-card__head :is(h1, h2),
+.app :is(.ui-notice, .ui-text) h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.app .ui-card__head p,
+.app .ui-row p {
+  color: var(--muted);
+}
+
+.app .ui-card__body {
+  padding: 4px 20px;
+}
+
+/* Lines between rows go from one side of the card to the other */
+.app .ui-card__body :is(.ui-row, .ui-item, .ui-pager) {
+  margin-right: -20px;
+  margin-left: -20px;
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+.app .ui-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.app .ui-round img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.app .ui-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.app .ui-card__body > .ui-row:first-child {
+  border-top: 0;
+}
+
+.app .ui-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.app .ui-row label {
+  font-weight: 500;
+}
+
+.app .ui-row p {
+  overflow-wrap: anywhere;
+}
+
+.app .ui-row > .ui-input {
+  flex: none;
+  width: 260px;
+}
+
+.app .ui-row > .ui-select {
+  width: auto;
+  max-width: 260px;
+}
+
+/* Message that takes the place of a form, like on a private instance */
+.app .ui-notice {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 20px;
+}
+
+.app .ui-notice.hidden {
+  display: none;
+}
+
+.app .ui-notice p {
+  color: var(--muted);
+}
+
+.app .ui-notice .btn {
+  margin-top: 12px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Settings                                                                   */
+/* -------------------------------------------------------------------------- */
+.app :is(.ui-item, .ui-item__controls) > .ui-select {
+  width: 112px;
+}
+
+.app .ui-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  font-weight: 600;
+  user-select: none;
+}
+
+.app .ui-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Unsaved changes bar                                                        */
+/* -------------------------------------------------------------------------- */
+/* Floats at the bottom of the screen and stops between the card and the footer.
+   That gap is always there, so nothing moves when the bar shows up */
+.app main:has(> .ui-savebar) {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: -28px; /* + the footer's 48px margin = 20px */
+}
+
+.app main:has(> .ui-savebar) > .ui-card {
+  margin-bottom: 20px;
+}
+
+.app .ui-savebar,
+.app .ui-selectbar {
+  position: sticky;
+  z-index: 15;
+  bottom: 20px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  height: 58px;
+  margin: auto; /* in the middle when the page is short */
+  padding: 0 10px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: 1px solid transparent;
+  background: var(--bg-tertiary);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.15s ease,
+    outline-color 0.15s ease,
+    visibility 0s linear 0.2s;
+}
+
+.app .ui-savebar.is-open,
+.app .ui-selectbar.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* Same bar for selected counters, as wide as the cards */
+.app .ui-selectbar {
+  gap: 12px;
+  max-width: none;
+  margin: 20px 0 -28px; /* + the footer's 48px margin = 20px */
+  padding-right: 8px;
+}
+
+.app .ui-selectbar strong,
+.app .ui-selectbar .ui-link {
+  white-space: nowrap;
+}
+
+.app .ui-selectbar .ui-actions {
+  flex-wrap: nowrap;
+}
+
+/* Tried to leave the page without saving */
+.app .ui-savebar.is-warning {
+  border-color: #ef4444;
+  outline-color: #ef4444;
+}
+
+.ui-savebar p {
+  flex: 1;
+}
+
+/* Busy button (Back up now): looks the same, can't be clicked again */
+.app .btn[aria-busy='true'] {
+  pointer-events: none;
+}
+
+.toast-stack {
+  transition: bottom 0.2s ease;
+}
+
+.toast-stack.is-raised {
+  bottom: var(--toast-raise, 90px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Small screens                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .app main.page {
+      padding: 16px 16px 0;
+    }
+
+  /* 16px keeps iOS from zooming in on focus */
+  .app .ui-input,
+    .app .modal .modal__input,
+    .app .modal .tag-dialog__field input[type='text'] {
+      font-size: 16px;
+    }
+
+  /* As wide as the list at most, lined up with its right side */
+  .app .ui-toolbar {
+      position: relative;
+    }
+
+  .app .modal-overlay {
+      padding: 12px;
+    }
+
+  .app .modal {
+      max-height: calc(100dvh - 24px);
+    }
+
+  .app .ui-toolbar__search {
+      flex: 1 1 0;
+    }
+
+  .app .ui-head h1:has(+ .ui-count) {
+      margin-right: auto;
+    }
+
+  .app .ui-page {
+      font-size: 16px;
+    }
+
+  /* only the icons */
+  .app .ui-selectbar {
+      gap: 10px;
+      padding: 0 8px 0 12px;
+    }
+
+  .app .ui-selectbar .ui-actions {
+      gap: 4px;
+    }
+
+  .app .ui-selectbar .btn {
+      width: 36px;
+      padding: 0;
+    }
+
+  .app .ui-selectbar .btn span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+  /* two buttons: keep them together under the title */
+  .app .ui-card__head:has(.btn:not(.hidden) ~ .btn) > div {
+      flex-basis: calc(100% - 54px);
+    }
+
+  .app .ui-row:has(> .ui-input),
+    .app .ui-rows-card .ui-row {
+      flex-wrap: wrap;
+    }
+
+  .app .ui-row:has(> .ui-input) > div:first-child,
+    .app .ui-rows-card .ui-row > div:first-child {
+      flex-basis: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+  .app .ui-modal__foot .btn,
+    .app .modal .modal__button,
+    .app .modal .tag-dialog__actions button {
+      padding: 0 10px;
+    }
+
+  .app .ui-selectbar {
+      gap: 8px;
+      padding: 0 6px 0 10px;
+      font-size: 13px;
+    }
+
+  .app .ui-selectbar .ui-actions {
+      gap: 2px;
+    }
+
+  .app .ui-selectbar .btn {
+      width: 32px;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Password strength line (js/utils/forms/passwordMeter.js)                   */
+/* -------------------------------------------------------------------------- */
+.app .pw-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40px;
+  margin-top: 8px;
+  overflow: hidden;
+  transition: max-height 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease,
+    visibility 0.2s ease;
+}
+
+/* opens smoothly as you type, so the popup grows instead of jumping.
+   Also hidden when a form empties the box itself */
+.app :is(.pw-meter, .pw-meter__text).is-empty,
+.app .ui-input-icon:has(input:placeholder-shown) + .pw-meter,
+.app .ui-input-icon:has(input:placeholder-shown) > .pw-meter,
+.app .ui-row:has(input:placeholder-shown) .pw-meter__text--title {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.app .pw-meter__track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.app .pw-meter__fill {
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.app .pw-meter__text {
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.app .pw-meter[data-level='bad'] .pw-meter__fill {
+  width: 33%;
+  background: #f87171;
+}
+
+.app .pw-meter[data-level='okay'] .pw-meter__fill {
+  width: 66%;
+  background: #fbbf24;
+}
+
+.app .pw-meter[data-level='strong'] .pw-meter__fill {
+  width: 100%;
+  background: #34d399;
+}
+
+.app :is(.pw-meter[data-level='bad'] .pw-meter__text, .pw-meter__text[data-level='bad']) {
+  color: #f87171;
+}
+
+.app :is(.pw-meter[data-level='okay'] .pw-meter__text, .pw-meter__text[data-level='okay']) {
+  color: #fbbf24;
+}
+
+.app :is(.pw-meter[data-level='strong'] .pw-meter__text, .pw-meter__text[data-level='strong']) {
+  color: #34d399;
+}
+
+/* Setup: the line in the space under the box, the word after the title */
+.app .pw-meter--under {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.app .pw-meter__text--title {
+  margin-left: 6px;
+  font-weight: 400;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}

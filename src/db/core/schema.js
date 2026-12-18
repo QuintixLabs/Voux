@@ -1,11 +1,17 @@
 /*
-  src/db/schema.js
+  src/db/core/schema.js
 
   Creates tables/indexes and applies simple schema upgrades.
 */
 
 function initializeSchema(db) {
   db.exec(`
+    -- Settings Voux keeps for itself, like the visitor secret
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS counters (
       id TEXT PRIMARY KEY,
       label TEXT NOT NULL,

@@ -1,0 +1,463 @@
+/*
+  public/css/pages/home.css
+
+  The home page: new counter form, embed preview and guides.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Inputs + selects + textarea + autofill                                     */
+/* -------------------------------------------------------------------------- */
+body.config-pending .config-guard {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Embed result + preview                                                     */
+/* -------------------------------------------------------------------------- */
+.instructions {
+background: var(--bg-secondary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Guides expander                                                            */
+/* -------------------------------------------------------------------------- */
+.expander {
+  padding: 0;
+  overflow: hidden;
+}
+
+.expander summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  position: relative;
+  transition: color 0.2s ease, background 0.2s ease;
+  border-bottom: 1px solid transparent;
+  margin: 0;
+}
+
+.expander summary:hover {
+  background: var(--bg-tertiary);
+}
+
+.expander[open] summary {
+  border-bottom-color: var(--border-primary);
+}
+
+.expander summary span {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.05rem;
+}
+
+.expander summary::-webkit-details-marker {
+  display: none;
+}
+
+.expander__content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+
+.expander[open] .expander__content {
+  grid-template-rows: 1fr;
+}
+
+.expander__content > div {
+  overflow: hidden;
+}
+
+.expander__content > div > .expander__content-inner {
+  padding: 0 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.expander[open] .expander__content > div > .expander__content-inner {
+  padding: 1rem 1.5rem 1.35rem;
+}
+
+.expander summary .icon {
+  transition: transform 0.4s ease;
+}
+
+.expander[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.expander__content-inner hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-primary);
+  opacity: 0.8;
+  margin: 0.5rem 0 0.75rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Guides styling                                                             */
+/* -------------------------------------------------------------------------- */
+.instructions h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+    }
+
+.instructions p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+.instructions p strong,
+.instructions p b {
+  color: var(--text-primary);
+}
+
+/* Callouts (Notes)
+/* -------------------------------------------------------------------------- */
+/*
+
+Classes :
+
+- info
+- warning
+
+*/
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid var(--border-primary);
+  border-left: 3px solid var(--border-primary);
+  border-radius: 8px;
+  padding: 0.62rem 0.78rem;
+  background: color-mix(in srgb, var(--bg-secondary) 93%, transparent);
+}
+
+.callout::before {
+  content: '';
+  width: 0.92rem;
+  height: 0.92rem;
+  line-height: 1;
+  margin-top: 0.1rem;
+  flex: 0 0 auto;
+  background-color: var(--accent);
+  -webkit-mask: url('/assets/icons/ui/alert.svg') center / contain no-repeat;
+  mask: url('/assets/icons/ui/alert.svg') center / contain no-repeat;
+}
+
+.callout p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.callout__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.callout p strong,
+.callout p b {
+  color: var(--text-primary);
+}
+
+.callout[data-tone="info"] {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-secondary));
+}
+
+.callout[data-tone="warning"] {
+  border-left-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 10%, var(--bg-secondary));
+}
+
+.callout[data-tone="warning"]::before {
+  content: '';
+  background-color: #f59e0b;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Code Snippets (Top menu where it shows the languages like HTML, CSS in guides etc) */
+/* -------------------------------------------------------------------------- */
+.counter-widget {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  max-width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Embed Code aka Generate Counter                                            */
+/* -------------------------------------------------------------------------- */
+.embed-code pre[class*="language-"] {
+  margin: 0 !important;
+  padding: 0.75rem 0.95rem 0.75rem !important; /* Chrome Scrollbar Padding */
+  background: var(--bg-primary) !important;
+  overflow-x: auto !important;
+  white-space: pre !important;
+  word-break: normal !important;
+  font-size: 0.86rem !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-primary) transparent;
+}
+
+.embed-code code[class*="language-"] {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--bg-primary) !important;
+  display: block;
+  width: fit-content;
+  min-width: 100%;
+  white-space: inherit !important;
+  word-break: inherit !important;
+  /* overflow-wrap: inherit !important; */
+  font-size: inherit !important;
+}
+
+.embed-code pre[class*="language-"]::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.embed-code pre[class*="language-"]::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 0 0 2px 0;
+}
+
+.embed-code pre[class*="language-"]::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 100px;
+}
+
+.embed-code pre[class*="language-"]::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Firefox: move horizontal scrollbar slightly more at the bottom */
+@supports (-moz-appearance: none) {
+  .embed-code pre[class*="language-"] {
+      padding-bottom: 0.95rem !important;
+    }
+}
+
+.instructions code {
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: #e5e5e5;
+  white-space: pre;
+}
+
+.app main.page > .ui-card {
+  margin-bottom: 12px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Counter form                                                               */
+/* -------------------------------------------------------------------------- */
+.home-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.app .home-form .ui-select {
+  width: 100%;
+}
+
+.app .home-form .btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Embed                                                                      */
+/* -------------------------------------------------------------------------- */
+.app .home-embed__head {
+  justify-content: space-between;
+  padding: 12px 12px 12px 20px;
+}
+
+.app .home-embed__head .ui-segment {
+  flex: none;
+  height: 32px;
+  margin: 0;
+}
+
+.app .home-embed__head .ui-segment button {
+  min-width: 64px;
+}
+
+.home-embed {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+.home-embed p {
+  color: var(--muted);
+}
+
+.home-embed b {
+  color: var(--text-primary);
+}
+
+.app main :is(.home-embed, .instructions) a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.app .code-snippet {
+  min-width: 0;
+  border-radius: 6px;
+}
+
+.app .code-snippet__top {
+  padding: 6px 6px 6px 12px;
+  border-color: var(--line);
+}
+
+.app .code-snippet .copy-button {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+  background: none;
+}
+
+.app .code-snippet .copy-button:hover {
+  background: var(--bg-secondary);
+}
+
+/* a whole pixel size, so the icon stays sharp */
+.app .code-snippet .copy-button .icon {
+  font-size: 14px;
+}
+
+/* the check stays bright while it's copied */
+.app .code-snippet .copy-button.copied {
+  opacity: 1;
+}
+
+/* Under the code, the same height for Script and SVG */
+.app .embed-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  user-select: none;
+}
+
+.app .embed-preview .counter-widget {
+  flex-wrap: nowrap;
+  font-size: 18px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* one line: a long label ends in ..., the number always shows */
+.app .embed-preview .counter-widget__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  color: var(--muted);
+}
+
+.app .embed-preview .counter-widget__value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Guides                                                                     */
+/* -------------------------------------------------------------------------- */
+.home-guides {
+  overflow: hidden;
+}
+
+/* "Show guide cards" is off */
+.app .home-guides:not(:has(> :not(.hidden))) {
+  display: none;
+}
+
+.app .home-guides .expander {
+  background: none;
+  font-size: 14px;
+}
+
+.home-guides .expander + .expander {
+  border-top: 1px solid var(--line);
+}
+
+.app .home-guides summary {
+  height: 52px;
+  padding: 0 20px;
+  font-weight: 500;
+}
+
+.app .home-guides summary:focus-visible {
+  border-radius: 10px;
+  outline-offset: -2px;
+}
+
+.app .home-guides summary .icon {
+  color: var(--muted);
+}
+
+.app .home-guides .expander__content > div > .expander__content-inner {
+  padding: 0 20px;
+}
+
+.app .home-guides .expander[open] .expander__content > div > .expander__content-inner {
+  padding: 16px 20px 20px;
+}
+
+.app .home-guides p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.app .home-guides h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app .home-guides p :is(strong, b) {
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .home-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+}

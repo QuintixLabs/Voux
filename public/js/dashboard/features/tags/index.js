@@ -4,12 +4,9 @@
   Tag filters, CRUD, selectors, and tag dialogs.
 */
 
-import {
-  applyTagStyles,
-  createTagSelectorHelpers
-} from './render/selectors.js';
-import { createTagDialogHelpers } from './actions/dialogs.js';
-import { createTagFilterHelpers } from './actions/filters.js';
+import { createTagSelectorHelpers } from './render/selectors.js';
+import { createTagDialogHelpers } from './dialogs/index.js';
+import { createTagFilterHelpers } from './filters/filters.js';
 import { createTagCatalogHelpers } from './updates/catalog.js';
 
 /* -------------------------------------------------------------------------- */
@@ -46,7 +43,6 @@ function createDashboardTagManager(deps) {
     clearTagFilterBtn,
 
     // Tag count hints
-    createTagCounterHint,
     tagFilterCountHint
   } = deps;
 
@@ -89,9 +85,6 @@ function createDashboardTagManager(deps) {
     state,
     tagSelectorRegistry,
 
-    // Tag UI helpers
-    applyTagStyles,
-
     // Tag actions
     openTagEditDialog,
     confirmTagDeletion,
@@ -120,7 +113,6 @@ function createDashboardTagManager(deps) {
 
     // Tag selector helpers
     registerTagSelector,
-    refreshTagSelectorEntry,
 
     // Tag requests
     updateTagRequest,
@@ -141,7 +133,6 @@ function createDashboardTagManager(deps) {
     updateTagFilterButton,
     handleTagFilterToggle,
     closeTagFilterMenu,
-    handleTagFilterLabelClick,
     handleDocumentClick,
     handleGlobalKeydown,
     clearTagFilterSelection,
@@ -155,9 +146,6 @@ function createDashboardTagManager(deps) {
     // Counter data
     refreshCounters,
 
-    // Tag UI helpers
-    applyTagStyles,
-
     // Tag filter controls
     tagFilterControls,
     tagFilterButton,
@@ -166,7 +154,6 @@ function createDashboardTagManager(deps) {
     clearTagFilterBtn,
 
     // Tag count hints
-    createTagCounterHint,
     tagFilterCountHint,
 
     // Tag actions
@@ -229,13 +216,7 @@ async function handleTagCreate(context) {
   if (context !== 'filter') {
     closeTagFilterMenu();
   }
-  const result = await openTagDialog(
-    state.tags.length,
-    state.totalOverall || state.total || 0
-  );
-
-  if (!result || !result.name) return;
-  const created = await createTagRequest(result);
+  const created = await openTagDialog(state.tags.length, {}, createTagRequest);
   if (!created) return;
 
   const createdTagId = created.id || null;
@@ -256,7 +237,6 @@ async function handleTagCreate(context) {
     updateTagFilterButton,
     handleTagFilterToggle,
     closeTagFilterMenu,
-    handleTagFilterLabelClick,
     handleDocumentClick,
     handleGlobalKeydown,
     clearTagFilterSelection,

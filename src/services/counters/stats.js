@@ -20,7 +20,9 @@ function createCounterStatsService(deps) {
       0
     );
     const recentWeek = chronological.slice(-7);
-    const weekOrdered = orderWeekByLabel(recentWeek);
+    // the newest day is always today
+    const today = chronological[chronological.length - 1]?.day;
+    const weekOrdered = orderWeekByLabel(recentWeek, today);
     const todayHits = chronological.length
       ? chronological[chronological.length - 1].hits || 0
       : 0;
@@ -41,7 +43,7 @@ function createCounterStatsService(deps) {
   /* -------------------------------------------------------------------------- */
   /* Week ordering                                                              */
   /* -------------------------------------------------------------------------- */
-  function orderWeekByLabel(days = []) {
+  function orderWeekByLabel(days, today) {
     const map = new Map();
     days.forEach((entry) => {
       const idx = getWeekdayIndex(entry.day);
@@ -55,7 +57,8 @@ function createCounterStatsService(deps) {
       ordered.push({
         day: found?.day || null,
         hits: found?.hits || 0,
-        label: weekdayLabels[i]
+        label: weekdayLabels[i],
+        isToday: Boolean(found && found.day === today)
       });
     }
     return ordered;
@@ -95,14 +98,8 @@ function createCounterStatsService(deps) {
   }
 
   /* -------------------------------------------------------------------------- */
-  /* Time helpers                                                               */
+  /* Number helpers                                                             */
   /* -------------------------------------------------------------------------- */
-  function getDayStart() {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    return now.getTime();
-  }
-
   function toSafeNumber(value) {
     if (typeof value === 'bigint') {
       return Number(value);
@@ -116,8 +113,7 @@ function createCounterStatsService(deps) {
     formatActivityTrend,
     buildInactiveStatus,
 
-    // Time helpers
-    getDayStart,
+    // Number helpers
     toSafeNumber
   };
 }

@@ -29,24 +29,35 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
   const clearUserCountersStmt = db.prepare(
     'UPDATE counters SET owner_id = NULL WHERE owner_id = ?'
   );
+  const clearUserCounterTagsStmt = db.prepare(
+    'DELETE FROM counter_tags WHERE tag_id IN (SELECT id FROM tags WHERE owner_id = ?)'
+  );
+  const deleteUserTagsStmt = db.prepare('DELETE FROM tags WHERE owner_id = ?');
 
   /* -------------------------------------------------------------------------- */
   /* User cleanup                                                               */
   /* -------------------------------------------------------------------------- */
-  function deleteUser(id) {
+  // Their counters stay, without an owner
+  const deleteUser = db.transaction((id) => {
     const result = usersApi._stmts.deleteUserStmt.run(id);
-    if (result.changes > 0) {
-      clearUserCountersStmt.run(id);
-      deleteSessionsByUserStmt.run(id);
-      return true;
-    }
-    return false;
-  }
+    if (!result.changes) return false;
+    clearUserCountersStmt.run(id);
+    clearUserCounterTagsStmt.run(id);
+    deleteUserTagsStmt.run(id);
+    deleteSessionsByUserStmt.run(id);
+    return true;
+  });
 
   /* -------------------------------------------------------------------------- */
   /* Session CRUD                                                               */
   /* -------------------------------------------------------------------------- */
+  // clears expired sessions on each login
+  const deleteExpiredSessionsStmt = db.prepare(
+    'DELETE FROM sessions WHERE expires_at < ?'
+  );
+
   function createSession(userId, ttlMs) {
+    deleteExpiredSessionsStmt.run(Date.now());
     const token = crypto.randomBytes(24).toString('hex');
     const now = Date.now();
     const session = {
@@ -75,6 +86,17 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     return row;
   }
 
+  // Logs a user out everywhere, or everywhere but this browser
+  const deleteOtherSessionsStmt = db.prepare(
+    'DELETE FROM sessions WHERE user_id = ? AND token_hash != ?'
+  );
+  function deleteUserSessions(userId, exceptToken = '') {
+    if (!userId) return 0;
+    return exceptToken
+      ? deleteOtherSessionsStmt.run(userId, hashToken(exceptToken)).changes
+      : deleteSessionsByUserStmt.run(userId).changes;
+  }
+
   function deleteSession(token) {
     if (!token) return false;
     const result = deleteSessionByHashStmt.run(hashToken(token));
@@ -93,6 +115,7 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     createSession,
     findSession,
     deleteSession,
+    deleteUserSessions,
 
     // User login bookkeeping
     recordUserLogin,

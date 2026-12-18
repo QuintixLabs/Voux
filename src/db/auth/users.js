@@ -4,6 +4,11 @@
   User read/write helpers for auth and profile data.
 */
 
+// up to 40 characters, no spaces or hidden characters
+function isValidUsername(name) {
+  return name.length <= 40 && !/[\s\p{C}]/u.test(name);
+}
+
 function createUsersApi(db, helpers, cryptoApi) {
   const { generateId, normalizeUserRow } = helpers;
   const { hashPassword } = cryptoApi;
@@ -82,6 +87,7 @@ function createUsersApi(db, helpers, cryptoApi) {
       .trim()
       .toLowerCase();
     if (!safeUsername) throw new Error('username_required');
+    if (!isValidUsername(safeUsername)) throw new Error('invalid_username');
     if (getUserByUsername(safeUsername)) throw new Error('username_exists');
 
     const passwordHash = hashPassword(password);
@@ -117,6 +123,7 @@ function createUsersApi(db, helpers, cryptoApi) {
         : existing.username;
     if (!nextUsername) throw new Error('username_required');
     if (nextUsername !== existing.username) {
+      if (!isValidUsername(nextUsername)) throw new Error('invalid_username');
       const taken = getUserByUsername(nextUsername);
       if (taken && taken.id !== existing.id) throw new Error('username_exists');
     }

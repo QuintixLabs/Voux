@@ -5,7 +5,7 @@
 */
 
 const createCounterBackupHelpers = require('./backup/transfer');
-const createCounterCleanupHelpers = require('./maintenance/cleanup');
+const createCounterCleanupHelpers = require('./write/cleanup');
 const createCounterReadHelpers = require('./read/queries');
 const createCounterStatsHelpers = require('./read/stats');
 const createCounterMutationHelpers = require('./write/mutations');
@@ -23,7 +23,10 @@ function createCountersApi(db, helpers, tagsApi) {
 
     // Import normalization
     extractIntegerDigits,
-    normalizeDailyEntry
+    normalizeDailyEntry,
+
+    // Scrambled visitor IPs
+    visitorKey
   } = helpers;
 
 /* -------------------------------------------------------------------------- */
@@ -139,6 +142,7 @@ function recordDailyHit(counterId, now) {
     listCountersForOwner,
     listCountersPage,
     countCounters,
+    listCounterIds,
     getCounter,
 
     // Counter export
@@ -166,6 +170,10 @@ const {
   updateCounterValue,
   updateCounterMetadata,
   deleteCounter,
+  deleteCountersByIds,
+  replaceTagsByIds,
+  addTagsByIds,
+  removeTagsByIds,
   setUnlimitedThrottle
 } = createCounterMutationHelpers({
   // IDs + modes
@@ -185,6 +193,7 @@ const {
 
   // Counter helpers
   recordDailyHit,
+  visitorKey,
   tagsApi
 });
 
@@ -272,9 +281,14 @@ return {
   createCounter,
   listCounters,
   listCountersPage,
+  listCounterIds,
   getCounter,
   recordHit,
   deleteCounter,
+  deleteCountersByIds,
+  replaceTagsByIds,
+  addTagsByIds,
+  removeTagsByIds,
   deleteAllCounters,
   deleteCountersByMode,
   deleteCountersByOwner,

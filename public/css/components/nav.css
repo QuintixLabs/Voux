@@ -1,0 +1,232 @@
+/*
+  public/css/components/nav.css
+
+  The top bar.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Navigation                                                                 */
+/* -------------------------------------------------------------------------- */
+.site-nav {
+  max-width: 670px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border-primary);
+  height: 90px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.brand img {
+  height: 48px;
+  width: auto;
+  max-width: 100%;
+}
+
+.nav-link {
+  padding: 0.5rem 0.9rem;
+  border-radius: 18px;
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary) !important;
+  text-decoration: none;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 44px;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+  opacity: 0.88;
+}
+
+.nav-link.ghost {
+  background: transparent;
+}
+
+.nav-account {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-account__button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 100px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-account__button .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transform: translateY(1px);
+}
+
+html.nav-auth-cached .nav-account__button > .icon {
+  opacity: 0;
+}
+
+.nav-account__button.nav-account__button--avatar {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 100px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.nav-account__avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 100px;
+  object-fit: cover;
+  display: block;
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.nav-account__avatar--image.is-loading {
+  opacity: 0;
+}
+
+.nav-account__avatar--image {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.nav-account__avatar--fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  line-height: 1;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.nav-account__avatar--fallback::after {
+  content: attr(data-letter);
+  transform: translateY(1px);
+}
+
+.nav-account__button.nav-account__button--avatar .nav-account__avatar--fallback {
+  transform: translateX(0);
+}
+
+@supports (-moz-appearance: none) {
+  .nav-account__avatar--fallback::after {
+      transform: translateY(0);
+    }
+}
+
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(10px) scale(1);
+  transform-origin: top right;
+  pointer-events: none;
+  visibility: hidden;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.account-menu--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.account-menu__link {
+  transition: none;
+}
+
+.account-menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.account-menu__link .icon {
+  font-size: 1rem;
+}
+
+.account-menu__link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.account-menu__logout {
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .site-nav {
+      flex-wrap: nowrap;
+      padding: 1rem 1.25rem;
+    }
+
+  .brand img {
+      height: 40px;
+    }
+
+  .nav-link {
+      padding: 0.45rem 0.8rem;
+    }
+}

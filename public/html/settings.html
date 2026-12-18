@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow">
+  <title data-page-title="Settings">Voux · Settings</title>
+
+  <!-- Icons -->
+  <link rel="icon" href="/assets/logos/svg/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/logos/svg/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+
+  <!-- Local styles -->
+  <link rel="stylesheet" href="/css/core/theme.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/base.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/ui.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/layout.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/nav.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/footer.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/toast.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/modal.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/pages/settings.css?v=%APP_VERSION%" />
+  <style>
+    html.auth-pending body { opacity: 0; visibility: hidden; }
+  </style>
+
+  <script>
+    try {
+      if (localStorage.getItem('voux_session_hint') !== '1') {
+        document.documentElement.classList.add('auth-pending');
+      }
+    } catch {
+      document.documentElement.classList.add('auth-pending');
+    }
+  </script>
+
+  <script>
+    try {
+      if (
+        localStorage.getItem('voux_session_hint') === '1' &&
+        localStorage.getItem('voux_nav_user')
+      ) {
+        document.documentElement.classList.add('nav-auth-cached');
+      }
+    } catch {}
+  </script>
+</head>
+
+<body data-page="settings" class="app settings-footer-hidden">
+
+  <!-- JS DISABLED DETECTION -->
+  <noscript>
+    <style>
+      body { opacity: 1 !important; }
+      html, body { overflow: hidden; height: 100%; }
+    </style>
+    <div class="noscript-overlay">
+      <div class="noscript-overlay__card">
+        <h2>JavaScript required</h2>
+        <p>
+          Voux only runs its own scripts to fetch data from the API and render the UI. No third-party ads, trackers, analytics, miners, or fingerprinting are loaded.
+        </p>
+      </div>
+    </div>
+  </noscript>
+  
+  <header class="site-nav">
+    <a class="brand" href="/">
+      <img src="/assets/logos/png/logo-text.png" alt="Voux" />
+    </a>
+    <div class="nav-account">
+      <button class="nav-link ghost nav-account__button" id="navAccountButton" aria-label="Account menu"><i class="icon" style="--icon:url('/assets/icons/ui/account-circle-fill.svg')" aria-hidden="true"></i></button>
+      <div class="account-menu" id="navAccountMenu">
+        <a href="/profile" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/user.svg')" aria-hidden="true"></i> Profile</a>
+        <a href="/dashboard" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/dashboard-eye.svg')" aria-hidden="true"></i> Dashboard</a>
+        <a href="/settings" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/settings.svg')" aria-hidden="true"></i> Settings</a>
+        <hr />
+        <button type="button" class="account-menu__link account-menu__logout" id="navAccountLogout"><i class="icon" style="--icon:url('/assets/icons/ui/logout.svg')" aria-hidden="true"></i> Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- /settings -->
+    <section id="settingsTabs" hidden>
+      <header class="ui-head">
+        <h1>Settings</h1>
+      </header>
+      <nav class="ui-card ui-hub" aria-label="Settings">
+        <a class="settings-tab" href="/settings/runtime" data-target="settingsPanel">
+          <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/settings.svg')" aria-hidden="true"></i></span>
+          <span class="ui-hub__text"><strong>Runtime</strong><small>How your instance works</small></span>
+          <i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i>
+        </a>
+        <a class="settings-tab" href="/settings/branding" data-target="brandingCard">
+          <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/brush.svg')" aria-hidden="true"></i></span>
+          <span class="ui-hub__text"><strong>Branding</strong><small>How your instance looks</small></span>
+          <i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i>
+        </a>
+        <a class="settings-tab" href="/settings/backup" data-target="backupCard">
+          <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/download-cloud.svg')" aria-hidden="true"></i></span>
+          <span class="ui-hub__text"><strong>Backup</strong><small>Keep your counters safe</small></span>
+          <i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i>
+        </a>
+        <a class="settings-tab" href="/settings/api-keys" data-target="apiKeysCard">
+          <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/key-2.svg')" aria-hidden="true"></i></span>
+          <span class="ui-hub__text"><strong>API keys</strong><small>Keys for managing counters</small></span>
+          <i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i>
+        </a>
+        <a class="settings-tab" href="/settings/users" data-target="usersCard">
+          <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/users.svg')" aria-hidden="true"></i></span>
+          <span class="ui-hub__text"><strong>Users</strong><small>Accounts and permissions</small></span>
+          <i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i>
+        </a>
+      </nav>
+    </section>
+
+    <a class="ui-back" id="settingsBack" href="/settings" hidden><i class="icon" style="--icon:url('/assets/icons/ui/arrow-left.svg')" aria-hidden="true"></i> Back</a>
+
+    <!-- /settings/runtime -->
+    <section class="ui-card settings-card hidden" id="settingsPanel">
+      <header class="ui-card__head">
+        <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/settings.svg')" aria-hidden="true"></i></span>
+        <div><h1>Runtime</h1><p>How your instance works</p></div>
+      </header>
+      <div class="ui-card__body">
+        <div class="ui-tiles">
+          <label class="ui-tile">
+            <input type="checkbox" id="togglePrivateMode" />
+            <span><strong><i class="icon" style="--icon:url('/assets/icons/ui/lock.svg')" aria-hidden="true"></i> Private instance</strong><small>Only logged-in users can create counters.</small></span>
+          </label>
+          <label class="ui-tile">
+            <input type="checkbox" id="toggleShowGuides" />
+            <span><strong><i class="icon" style="--icon:url('/assets/icons/ui/guide.svg')" aria-hidden="true"></i> Show guide cards</strong><small>Show the guides on the home page.</small></span>
+          </label>
+          <label class="ui-tile">
+            <input type="checkbox" id="allowModeUnique" />
+            <span><strong><i class="icon" style="--icon:url('/assets/icons/ui/user.svg')" aria-hidden="true"></i> Allow unique visitors</strong><small>Counts one hit per IP.</small></span>
+          </label>
+          <label class="ui-tile">
+            <input type="checkbox" id="allowModeUnlimited" />
+            <span><strong><i class="icon" style="--icon:url('/assets/icons/ui/loop-right-fill.svg')" aria-hidden="true"></i> Allow every visit</strong><small>Counts every refresh.</small></span>
+          </label>
+        </div>
+        <div class="ui-row">
+          <div><span class="ui-title" id="throttleSelectTitle">Every-visit throttle</span><p>How often the same IP can count again.</p></div>
+          <select class="ui-input" id="throttleSelect" aria-labelledby="throttleSelectTitle">
+            <option value="0">No throttle</option>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="20">20 seconds</option>
+          </select>
+        </div>
+        <div class="ui-row">
+          <div><strong>Inactive counters</strong><p id="inactiveHint">Delete counters with no hits for 30 days.</p></div>
+          <button type="button" id="purgeInactiveButton" class="btn btn--danger"><i class="icon" style="--icon:url('/assets/icons/ui/delete.svg')" aria-hidden="true"></i> Delete inactive</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- /settings/branding -->
+    <section class="ui-card settings-card hidden" id="brandingCard">
+      <header class="ui-card__head">
+        <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/brush.svg')" aria-hidden="true"></i></span>
+        <div><h1>Branding</h1><p>How your instance looks</p></div>
+      </header>
+      <form id="brandingForm" class="ui-card__body" action="javascript:void(0);">
+        <div class="ui-row">
+          <div><span class="ui-title" id="brandNameInputTitle">Name</span><p>Shown in page titles and the footer.</p></div>
+          <input class="ui-input" type="text" id="brandNameInput" aria-labelledby="brandNameInputTitle" maxlength="80" placeholder="Voux" />
+        </div>
+        <div class="ui-row">
+          <div><span class="ui-title" id="homeTitleInputTitle">Homepage title</span><p>Shown in the browser tab.</p></div>
+          <input class="ui-input" type="text" id="homeTitleInput" aria-labelledby="homeTitleInputTitle" maxlength="120" placeholder="Voux · Simple Free &amp; Open Source Hit Counter" />
+        </div>
+        <div class="ui-row">
+          <div><span class="ui-title" id="themeSelectTitle">Theme</span></div>
+          <!-- options come from js/layout/appearance/theme.js, colors from css/core/theme.css -->
+          <select class="ui-input" id="themeSelect" aria-labelledby="themeSelectTitle"></select>
+        </div>
+        <div class="ui-row">
+          <div><strong>Reset branding</strong><p>Go back to the default name, title and theme.</p></div>
+          <button type="button" class="btn" id="resetBranding">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- /settings/backup -->
+    <section class="ui-card settings-card hidden" id="backupCard">
+      <header class="ui-card__head">
+        <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/download-cloud.svg')" aria-hidden="true"></i></span>
+        <div><h1>Backup</h1><p class="settings-desc">Keep your counters safe</p></div>
+      </header>
+      <div class="ui-card__body">
+        <div class="ui-row">
+          <div><strong>Download backup</strong><p>All counters and stats as JSON.</p></div>
+          <button type="button" class="btn" id="downloadBackup"><i class="icon" style="--icon:url('/assets/icons/ui/download.svg')" aria-hidden="true"></i> Download</button>
+        </div>
+        <div class="ui-row">
+          <div><strong>Restore backup</strong><p>From a JSON file.</p></div>
+          <label class="btn ui-file">
+            <input type="file" id="restoreFile" accept="application/json" />
+            <i class="icon" style="--icon:url('/assets/icons/ui/folder-fill.svg')" aria-hidden="true"></i> Choose file
+          </label>
+        </div>
+        <div id="autoBackupSection" class="hidden">
+          <div class="ui-row">
+            <div><span class="ui-title" id="autoBackupFrequencyTitle">Automatic backups</span><p id="autoBackupPath">Saves the database to <code id="autoBackupPathValue"></code></p></div>
+            <select class="ui-input" id="autoBackupFrequency" aria-labelledby="autoBackupFrequencyTitle">
+              <option value="off">Off</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="ui-row" data-auto-backup>
+            <div><span class="ui-title" id="autoBackupTimeTitle">Time</span></div>
+            <div class="ui-input-icon ui-input-icon--end ui-input--short ui-time">
+              <input class="ui-input" type="time" id="autoBackupTime" aria-labelledby="autoBackupTimeTitle" value="03:00" />
+              <button type="button" id="autoBackupTimePick" aria-label="Pick a time"><i class="icon" style="--icon:url('/assets/icons/ui/time.svg')" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="ui-row hidden" id="autoBackupWeekdayField">
+            <div><span class="ui-title" id="autoBackupWeekdayTitle">Day</span></div>
+            <select class="ui-input" id="autoBackupWeekday" aria-labelledby="autoBackupWeekdayTitle">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </div>
+          <div class="ui-row" data-auto-backup>
+            <div><span class="ui-title" id="autoBackupRetentionTitle">Backups to keep</span></div>
+            <input class="ui-input ui-input--short" type="number" id="autoBackupRetention" aria-labelledby="autoBackupRetentionTitle" min="1" max="30" step="1" value="7" placeholder="7" />
+          </div>
+          <div class="ui-row" data-auto-backup>
+            <div><label for="autoBackupIncludeJson">Also save as JSON</label></div>
+            <input class="ui-switch" type="checkbox" role="switch" id="autoBackupIncludeJson" />
+          </div>
+          <div class="ui-row">
+            <div><strong>Database backup</strong><p>Save a copy to the same folder right away.</p></div>
+            <button type="button" class="btn" id="runAutoBackupNow">Back up now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- /settings/api-keys -->
+    <section class="ui-card settings-card hidden" id="apiKeysCard">
+      <header class="ui-card__head">
+        <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/key-2.svg')" aria-hidden="true"></i></span>
+        <div><h1>API keys</h1><p>Keys for managing counters</p></div>
+        <button type="button" class="btn btn--primary" id="apiKeyCreateOpen"><i class="icon" style="--icon:url('/assets/icons/ui/add.svg')" aria-hidden="true"></i> New key</button>
+      </header>
+      <div class="ui-card__body">
+        <!-- search and paging only show up once there is more than one page -->
+        <div class="ui-toolbar hidden" id="apiKeysToolbar">
+          <div class="ui-input-icon ui-toolbar__search">
+            <i class="icon" style="--icon:url('/assets/icons/ui/search.svg')" aria-hidden="true"></i>
+            <input class="ui-input" type="search" id="apiKeySearch" placeholder="Search API keys" aria-label="Search API keys" />
+          </div>
+          <select class="ui-input" id="apiKeyFilter" aria-label="Filter API keys">
+            <option value="all">All keys</option>
+            <option value="global">Full access</option>
+            <option value="limited">Limited</option>
+            <option value="recent">Recently used</option>
+            <option value="unused">Unused</option>
+          </select>
+        </div>
+        <div id="apiKeysList"></div>
+        <div class="ui-pager hidden" id="apiKeysFooter">
+          <span id="apiKeysCountLabel">0 keys</span>
+          <div id="apiKeysPagination" class="ui-actions hidden">
+            <button type="button" id="apiKeysPrev" class="btn btn--icon" aria-label="Previous API keys"><i class="icon" style="--icon:url('/assets/icons/ui/arrow-left.svg')" aria-hidden="true"></i></button>
+            <span id="apiKeysPageInfo">Page 1 of 1</span>
+            <button type="button" id="apiKeysNext" class="btn btn--icon" aria-label="Next API keys"><i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- /settings/users -->
+    <section class="ui-card settings-card hidden" id="usersCard">
+      <header class="ui-card__head">
+        <span class="ui-round"><i class="icon" style="--icon:url('/assets/icons/ui/users.svg')" aria-hidden="true"></i></span>
+        <div><h1>Users</h1><p>Accounts and permissions</p></div>
+        <button type="button" class="btn hidden" id="adminDefaultsOpen">Admin defaults</button>
+        <button type="button" class="btn btn--primary" id="userCreateOpen"><i class="icon" style="--icon:url('/assets/icons/ui/add.svg')" aria-hidden="true"></i> Add user</button>
+      </header>
+      <div class="ui-card__body">
+        <div class="ui-toolbar hidden" id="usersToolbar">
+          <div class="ui-input-icon ui-toolbar__search">
+            <i class="icon" style="--icon:url('/assets/icons/ui/search.svg')" aria-hidden="true"></i>
+            <input class="ui-input" type="search" id="usersSearch" placeholder="Search users" aria-label="Search users" />
+          </div>
+          <select class="ui-input" id="usersFilter" aria-label="Filter users">
+            <option value="all">All users</option>
+            <option value="az">A–Z</option>
+            <option value="owner">Owner</option>
+            <option value="admins">Admins</option>
+            <option value="members">Members</option>
+          </select>
+        </div>
+        <div id="usersList"></div>
+        <div class="ui-pager hidden" id="usersFooter">
+          <span id="usersCountLabel">0 users</span>
+          <div id="usersPagination" class="ui-actions hidden">
+            <button type="button" id="usersPrev" class="btn btn--icon" aria-label="Previous users"><i class="icon" style="--icon:url('/assets/icons/ui/arrow-left.svg')" aria-hidden="true"></i></button>
+            <span id="usersPageInfo">Page 1 of 1</span>
+            <button type="button" id="usersNext" class="btn btn--icon" aria-label="Next users"><i class="icon" style="--icon:url('/assets/icons/ui/arrow-right.svg')" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shows up while there are unsaved changes -->
+    <div class="ui-savebar" id="saveBar" role="region" aria-label="Unsaved changes" inert>
+      <p>Unsaved changes</p>
+      <button type="button" class="btn btn--primary" id="saveBarSave">Save</button>
+      <button type="button" class="btn" id="saveBarDiscard">Discard</button>
+    </div>
+  </main>
+
+  <!-- New API key -->
+  <div class="modal-overlay" id="apiKeyModal" aria-hidden="true" data-modal-escape="#apiKeyCancel" data-modal-allow-enter="false">
+    <form id="apiKeyForm" class="modal" role="dialog" aria-modal="true" aria-labelledby="apiKeyModalTitle" action="javascript:void(0);">
+      <header class="ui-modal__head">
+        <h2 id="apiKeyModalTitle">New API key</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#apiKeyCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="apiKeyNameTitle">Name</span>
+          <input class="ui-input" type="text" id="apiKeyName" aria-labelledby="apiKeyNameTitle" maxlength="80" required autocomplete="off" placeholder="e.g. My blog" />
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="apiKeyScopeTitle">Access</span>
+          <select class="ui-input" id="apiKeyScope" aria-labelledby="apiKeyScopeTitle">
+            <option value="global">Full access</option>
+            <option value="limited">Specific counters</option>
+          </select>
+        </div>
+        <div class="ui-field hidden" id="apiKeyCountersField">
+          <span class="ui-title" id="apiKeyCountersTitle">Counter IDs</span>
+          <textarea class="ui-input" id="apiKeyCounters" aria-labelledby="apiKeyCountersTitle" rows="3" placeholder="txtctg7s"></textarea>
+          <p class="modal__input-error is-hidden" id="apiKeyCountersError"></p>
+          <small>One ID per line.</small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="submit" class="btn btn--primary" id="apiKeySave">Create</button>
+        <button type="button" class="btn" id="apiKeyCancel">Cancel</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Add user -->
+  <div class="modal-overlay" id="userCreateModal" aria-hidden="true" data-modal-escape="#userCreateCancel" data-modal-allow-enter="false">
+    <form id="userForm" class="modal" role="dialog" aria-modal="true" aria-labelledby="userCreateTitle" action="javascript:void(0);" autocomplete="off">
+      <header class="ui-modal__head">
+        <h2 id="userCreateTitle">Add user</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#userCreateCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="userNameTitle">Username</span>
+          <input class="ui-input" type="text" id="userName" aria-labelledby="userNameTitle" maxlength="40" autocomplete="off" required placeholder="Enter a username" />
+          <p class="modal__input-error is-hidden" id="userNameError"></p>
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="userDisplayTitle">Display name</span>
+          <input class="ui-input" type="text" id="userDisplay" aria-labelledby="userDisplayTitle" maxlength="80" autocomplete="off" placeholder="Enter a display name" />
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="userRoleTitle">Role</span>
+          <select class="ui-input" id="userRole" aria-labelledby="userRoleTitle">
+            <option value="user">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="userPasswordTitle">Password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="userPassword" aria-labelledby="userPasswordTitle" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="At least 8 characters" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="submit" class="btn btn--primary" id="userCreateSave">Add user</button>
+        <button type="button" class="btn" id="userCreateCancel">Cancel</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Edit user -->
+  <div class="modal-overlay" id="userEditModal" aria-hidden="true" data-modal-enter="#userEditSave" data-modal-escape="#userEditCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userEditTitle">
+      <header class="ui-modal__head">
+        <h2 id="userEditTitle">Edit user</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#userEditCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="userEditUsernameTitle">Username</span>
+          <input class="ui-input" type="text" id="userEditUsername" aria-labelledby="userEditUsernameTitle" maxlength="40" autocomplete="off" />
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="userEditDisplayTitle">Display name</span>
+          <input class="ui-input" type="text" id="userEditDisplay" aria-labelledby="userEditDisplayTitle" maxlength="80" autocomplete="off" />
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="userEditPasswordTitle">New password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="userEditPassword" aria-labelledby="userEditPasswordTitle" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Leave empty to keep the current one" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="userEditSave">Save</button>
+        <button type="button" class="btn" id="userEditCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Admin permissions -->
+  <div class="modal-overlay" id="adminPermModal" aria-hidden="true" data-modal-enter="#adminPermSave" data-modal-escape="#adminPermCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminPermTitle">
+      <header class="ui-modal__head">
+        <h2 id="adminPermTitle">Admin permissions</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#adminPermCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body" id="adminPermGrid"></div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn ui-modal__left" id="adminPermReset">Use defaults</button>
+        <button type="button" class="btn btn--primary" id="adminPermSave">Save</button>
+        <button type="button" class="btn" id="adminPermCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <div data-footer-root></div>
+
+  <!-- Local scripts -->
+  <script src="/js/layout/nav/account.js?v=%APP_VERSION%"></script>
+  <script src="/js/layout/nav/nav.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/forms/passwordToggle.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/forms/checkboxFix.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/ui/modal.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/utils/ui/select.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/utils/data/state.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/utils/data/errors.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/appearance/brand.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/footer/footer.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/appearance/theme.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/settings/index.js?v=%APP_VERSION%" type="module"></script>
+</body>
+
+</html>

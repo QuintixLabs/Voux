@@ -12,6 +12,7 @@ module.exports = [
     ignores: [
       'node_modules/**',
       'data/**',
+      'dist/**',
       'docs/**'
     ]
   },

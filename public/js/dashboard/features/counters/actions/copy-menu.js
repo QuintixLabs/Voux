@@ -13,7 +13,9 @@ function createCounterCopyMenu(counterId, copyEmbedSnippet) {
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
-  copyBtn.className = 'counter-copy-button';
+  copyBtn.className = 'btn btn--icon btn--quiet';
+  copyBtn.title = 'Copy embed';
+  copyBtn.setAttribute('aria-label', 'Copy embed');
   copyBtn.innerHTML = `<i class="icon" style="--icon:url('/assets/icons/ui/copy.svg')" aria-hidden="true"></i>`;
 
   const copyMenu = document.createElement('div');
@@ -22,12 +24,12 @@ function createCounterCopyMenu(counterId, copyEmbedSnippet) {
   const copyScript = document.createElement('button');
   copyScript.type = 'button';
   copyScript.innerHTML =
-    `<i class="icon" style="--icon:url('/assets/icons/ui/code-s-slash.svg')" aria-hidden="true"></i><span>Copy script</span>`;
+    `<i class="icon" style="--icon:url('/assets/icons/ui/code.svg')" aria-hidden="true"></i><span>Copy Script</span>`;
 
   const copySvg = document.createElement('button');
   copySvg.type = 'button';
   copySvg.innerHTML =
-    `<i class="icon" style="--icon:url('/assets/icons/ui/image.svg')" aria-hidden="true"></i><span>Copy SVG</span>`;
+    `<i class="icon" style="--icon:url('/assets/icons/ui/vector.svg')" aria-hidden="true"></i><span>Copy SVG</span>`;
 
   copyMenu.append(copyScript, copySvg);
   copyBtn.addEventListener('click', (event) => {

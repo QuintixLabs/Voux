@@ -1,5 +1,5 @@
 /*
-  src/db/helpers.js
+  src/db/core/helpers.js
 
   Shared small helpers used across DB modules.
 */
@@ -7,7 +7,7 @@
 const crypto = require('crypto');
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function normalizeIdList(ids, limit = 200) {
+function normalizeIdList(ids) {
   if (!Array.isArray(ids)) return [];
   const normalized = [];
   const seen = new Set();
@@ -18,7 +18,7 @@ function normalizeIdList(ids, limit = 200) {
       seen.add(id);
     }
   });
-  return normalized.slice(0, limit);
+  return normalized;
 }
 
 function generateId(length = 8) {

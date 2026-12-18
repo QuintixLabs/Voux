@@ -70,7 +70,7 @@ function createCounterRequestService(deps) {
   /* -------------------------------------------------------------------------- */
   /* ID + counter normalization                                                 */
   /* -------------------------------------------------------------------------- */
-  function normalizeIdsInput(value, limit = 200) {
+  function normalizeIdsInput(value) {
     if (!Array.isArray(value)) return [];
     const normalized = [];
     const seen = new Set();
@@ -81,7 +81,7 @@ function createCounterRequestService(deps) {
         seen.add(id);
       }
     });
-    return normalized.slice(0, limit);
+    return normalized;
   }
 
   function normalizeCounterValue(value) {

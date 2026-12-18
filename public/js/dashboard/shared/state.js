@@ -9,13 +9,14 @@
 /* -------------------------------------------------------------------------- */
 export const RANGE_LABELS = {
   today: 'Today',
-  '7d': '7 days',
-  '30d': '30 days'
+  '7d': 'Last 7 days',
+  '30d': 'Last 30 days'
 };
 
 export const TAG_LIMIT = 20;
 export const START_VALUE_DIGIT_LIMIT = 18;
 export const OWNER_FILTER_STORAGE_KEY = 'voux_owner_only';
+export const STATS_RANGE_STORAGE_KEY = 'voux_stats_range';
 
 /* -------------------------------------------------------------------------- */
 /* Mutable dashboard state                                                    */
@@ -36,13 +37,15 @@ export const state = {
   sort: 'newest',
   autoRefreshTimer: null,
   editPanelsOpen: 0,
-  activityRange: '7d',
+  activityRange: loadStatsRangePreference(),
   ownerOnly: false,
   ownerOnlyForced: false,
   latestCounters: [],
   selectedIds: new Set(),
+  // tags of counters seen on any page, so Edit tags knows them for one counter
+  knownTags: new Map(),
+  allPagesSelected: false,
   counterCache: new Map(),
-  embedMode: 'script',
   tags: [],
   tagFilter: [],
   createTags: [],
@@ -72,6 +75,24 @@ export function hasSessionHint() {
     );
   } catch {
     return false;
+  }
+}
+
+// Stats Range is remembered like My counters only
+export function loadStatsRangePreference() {
+  try {
+    const saved = window.localStorage.getItem(STATS_RANGE_STORAGE_KEY);
+    return ['today', '7d', '30d'].includes(saved) ? saved : '7d';
+  } catch {
+    return '7d';
+  }
+}
+
+export function saveStatsRangePreference(value) {
+  try {
+    window.localStorage.setItem(STATS_RANGE_STORAGE_KEY, value);
+  } catch {
+    // ignore
   }
 }
 

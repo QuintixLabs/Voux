@@ -1,0 +1,125 @@
+/*
+  public/css/components/toast.css
+
+  Toasts in the corner (js/utils/ui/toast.js).
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Toasts                                                                     */
+/* -------------------------------------------------------------------------- */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 300; /* above .modal-overlay */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* All the same width, square at the bottom so the line goes edge to edge */
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px 6px 0 0;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: none;
+}
+
+.toast .icon {
+  flex: none;
+  color: #4ade80;
+}
+
+.toast--danger .icon {
+  color: #f87171;
+}
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast__action {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.toast__action:hover {
+  border-color: var(--border-hover);
+}
+
+/* On the bottom border, from the left edge to the right edge */
+.toast__timer {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.toast__timer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #4ade80;
+  transform-origin: left;
+  animation: toast-timer var(--toast-duration, 4000ms) linear forwards;
+}
+
+.toast--danger .toast__timer::after {
+  background: #f87171;
+}
+
+.toast--paused .toast__timer::after {
+  animation-play-state: paused;
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+      left: 50%;
+      right: auto;
+      bottom: 16px;
+      transform: translateX(-50%);
+      align-items: center;
+    }
+}

@@ -7,15 +7,16 @@
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
-const { listTagCatalog: listLegacyTagCatalog } = require('../../configStore');
+const { listTagCatalog: listLegacyTagCatalog } = require('../../config/settings/store');
 
 // DB core helpers
 const initializeSchema = require('./schema');
 const helpers = require('./helpers');
-const cryptoApi = require('./crypto');
+const cryptoApi = require('../security/crypto');
+const { createVisitorKeys, migrateStoredIps } = require('../security/visitors');
 
 // DB domain APIs
-const createTagsApi = require('../tags');
+const createTagsApi = require('../tags/tags');
 const createCountersApi = require('../counters');
 const createApiKeysApi = require('../auth/apiKeys');
 const createUsersApi = require('../auth/users');
@@ -31,11 +32,22 @@ const db = new Database(dbPath);
 db.defaultSafeIntegers(true);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+// Faster writes and still safe with WAL: a crash can't corrupt the database
+db.pragma('synchronous = NORMAL');
+// Waits a moment when a backup is writing, instead of failing with "database is locked"
+db.pragma('busy_timeout = 5000');
 
 initializeSchema(db);
 
+const { visitorKey } = createVisitorKeys(db, DATA_DIR);
+try {
+  migrateStoredIps(db, visitorKey);
+} catch (error) {
+  console.warn('Failed to scramble stored visitor IPs', error.message);
+}
+
 const tagsApi = createTagsApi(db, helpers);
-const countersApi = createCountersApi(db, helpers, tagsApi);
+const countersApi = createCountersApi(db, { ...helpers, visitorKey }, tagsApi);
 const apiKeysApi = createApiKeysApi(db, helpers, cryptoApi);
 const usersApi = createUsersApi(db, helpers, cryptoApi);
 const sessionsApi = createSessionsApi(db, helpers, cryptoApi, usersApi);
@@ -71,6 +83,7 @@ module.exports = {
   createSession: sessionsApi.createSession,
   findSession: sessionsApi.findSession,
   deleteSession: sessionsApi.deleteSession,
+  deleteUserSessions: sessionsApi.deleteUserSessions,
   recordUserLogin: sessionsApi.recordUserLogin,
 
   // Backup API

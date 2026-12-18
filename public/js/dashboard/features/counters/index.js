@@ -7,11 +7,12 @@
 import {
   applyNoteMarkdown,
   attachNoteMarkdownPasteBehavior
-} from '../../../utils/markdown.js';
+} from '../../../utils/content/markdown.js';
 import { createCounterRowPatcher } from './updates/patch.js';
 import { createCounterRowHelpers } from './render/row.js';
 import { createCounterMetaHelpers } from './render/meta.js';
 import { createCounterEditHandlers } from './actions/edit.js';
+import { fitTagBadges } from '../tags/render/selectors.js';
 
 /* -------------------------------------------------------------------------- */
 /* Counters manager                                                           */
@@ -29,7 +30,6 @@ function createDashboardCounters(deps) {
     formatLastHit,
     extractTagIds,
     buildTagBadges,
-    resolveActivityLevel,
 
     // Counter actions
     canDangerOnCounter,
@@ -52,10 +52,6 @@ function createDashboardCounters(deps) {
     removeCounter,
     updateSelectionToolbar,
 
-    // Mode controls
-    applyAllowedModesToSelect,
-    adminCooldownSelect,
-
     // Activity stats
     getRangeLabel,
     getRangeValue,
@@ -66,23 +62,26 @@ function createDashboardCounters(deps) {
 
   const {
     // Meta builders
-    buildCounterMetaBlocks,
-    appendCounterMetaContent,
+    getCounterTitle,
+    getRangeText,
+    getModeMarkup,
+    getLastHitText,
+    isInactive,
+    buildCounterTop,
+    buildCounterBottom,
+    buildNote,
 
-    // Status + activity
-    buildStatusBadges,
-    buildActivityBlock
+    // Activity
+    buildActivityBlock,
+    updateActivityBlockData
   } = createCounterMetaHelpers({
     // Counter formatting
     formatNumber,
     formatLastHit,
-    resolveActivityLevel,
     getRangeLabel,
     getRangeValue,
 
     // Counter UI helpers
-    copyEmbedSnippet,
-    buildTagBadges,
     applyNoteMarkdown,
 
     // Shared state
@@ -90,28 +89,21 @@ function createDashboardCounters(deps) {
   });
 
   const { createCounterRowElement } = createCounterRowHelpers({
-    // Input helpers
-    START_VALUE_DIGIT_LIMIT,
-    attachNoteMarkdownPasteBehavior,
-
-    // Tag helpers
-    handleTagCreate,
-    registerTagSelector,
-    extractTagIds,
-
     // Shared state
     state,
 
     // Counter actions
+    copyEmbedSnippet,
     handleDownloadSingle,
     removeCounter,
     canDangerOnCounter,
     toggleSelection,
 
     // Meta builders
-    buildCounterMetaBlocks,
-    appendCounterMetaContent,
-    buildStatusBadges,
+    buildCounterTop,
+    buildCounterBottom,
+    buildTagBadges,
+    buildNote,
     buildActivityBlock
   });
 
@@ -121,9 +113,12 @@ function createDashboardCounters(deps) {
 
     // Input helpers
     START_VALUE_DIGIT_LIMIT,
+    attachNoteMarkdownPasteBehavior,
 
     // Tag helpers
     extractTagIds,
+    handleTagCreate,
+    registerTagSelector,
     refreshTagSelectorEntry,
 
     // Edit UI state
@@ -147,12 +142,11 @@ function renderCounterList(counters = state.latestCounters) {
   cleanupTagSelectors();
 
   const list = Array.isArray(counters) ? counters : [];
-  state.editPanelsOpen = 0;
   counterListEl.innerHTML = '';
 
   if (!list.length) {
     const empty = document.createElement('p');
-    empty.className = 'hint';
+    empty.className = 'counter-empty';
     empty.textContent = state.searchQuery
       ? `No counters match "${truncateQuery(state.searchQuery)}".`
       : state.tagFilter.length ||
@@ -171,30 +165,46 @@ function renderCounterList(counters = state.latestCounters) {
     fragment.appendChild(rowEntry.row);
   });
   counterListEl.appendChild(fragment);
+  fitAllTags();
   updateSelectionToolbar();
+}
+
+function fitAllTags() {
+  counterListEl.querySelectorAll('.counter-tags').forEach(fitTagBadges);
+}
+
+// How many tags fit depends on the width of the list. This empty line has the
+// same width, but never a height, so hiding tags doesn't trigger it again. That
+// way it can run before the browser paints, and you never see too many tags
+if (counterListEl) {
+  const ruler = document.createElement('div');
+  counterListEl.before(ruler);
+  new ResizeObserver(fitAllTags).observe(ruler);
+  // the first time, the font may arrive after the list
+  document.fonts?.ready.then(fitAllTags);
 }
 
 const { canPatchCounters, patchCounterRows } = createCounterRowPatcher({
   // Shared state
   counterListEl,
-  state,
 
   // Counter formatting
   formatNumber,
-  formatLastHit,
-  getRangeLabel,
-  getRangeValue,
 
   // Counter UI helpers
   buildTagBadges,
-  applyNoteMarkdown
-});
+  applyNoteMarkdown,
 
-// mode select helpers
-function refreshModeControls() {
-  if (!adminCooldownSelect) return;
-  applyAllowedModesToSelect(adminCooldownSelect, state.allowedModes);
-}
+  // Meta builders
+  getCounterTitle,
+  getRangeText,
+  getModeMarkup,
+  getLastHitText,
+  isInactive,
+  buildNote,
+  buildActivityBlock,
+  updateActivityBlockData
+});
 
 return {
   // List rendering
@@ -202,10 +212,7 @@ return {
 
   // Row patching
   canPatchCounters,
-  patchCounterRows,
-
-  // Mode controls
-  refreshModeControls
+  patchCounterRows
 };
 }
 

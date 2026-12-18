@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow">
+  <title data-page-title="Profile">Voux · Profile</title>
+
+  <!-- Icons -->
+  <link rel="icon" href="/assets/logos/svg/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/logos/svg/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+
+  <!-- Local styles -->
+  <link rel="stylesheet" href="/css/core/theme.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/base.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/ui.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/core/layout.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/nav.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/footer.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/toast.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/components/modal.css?v=%APP_VERSION%" />
+  <link rel="stylesheet" href="/css/pages/profile.css?v=%APP_VERSION%" />
+  <style>
+    html.auth-pending body { opacity: 0; visibility: hidden; }
+  </style>
+
+  <script>
+    try {
+      if (localStorage.getItem('voux_session_hint') !== '1') {
+        document.documentElement.classList.add('auth-pending');
+      }
+    } catch {
+      document.documentElement.classList.add('auth-pending');
+    }
+  </script>
+
+  <script>
+    try {
+      if (
+        localStorage.getItem('voux_session_hint') === '1' &&
+        localStorage.getItem('voux_nav_user')
+      ) {
+        document.documentElement.classList.add('nav-auth-cached');
+      }
+    } catch {}
+  </script>
+</head>
+
+<body data-page="profile" class="app">
+
+  <!-- JS DISABLED DETECTION -->
+  <noscript>
+    <style>
+      body { opacity: 1 !important; }
+      html, body { overflow: hidden; height: 100%; }
+    </style>
+    <div class="noscript-overlay">
+      <div class="noscript-overlay__card">
+        <h2>JavaScript required</h2>
+        <p>
+          Voux only runs its own scripts to fetch data from the API and render the UI. No third-party ads, trackers, analytics, miners, or fingerprinting are loaded.
+        </p>
+      </div>
+    </div>
+  </noscript>
+
+  <header class="site-nav">
+    <a class="brand" href="/">
+      <img src="/assets/logos/png/logo-text.png" alt="Voux" />
+    </a>
+    <div class="nav-account">
+      <button class="nav-link ghost nav-account__button" id="navAccountButton" aria-label="Account menu"><i class="icon" style="--icon:url('/assets/icons/ui/account-circle-fill.svg')" aria-hidden="true"></i></button>
+      <div class="account-menu" id="navAccountMenu">
+        <a href="/profile" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/user.svg')" aria-hidden="true"></i> Profile</a>
+        <a href="/dashboard" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/dashboard-eye.svg')" aria-hidden="true"></i> Dashboard</a>
+        <a href="/settings" class="account-menu__link"><i class="icon" style="--icon:url('/assets/icons/ui/settings.svg')" aria-hidden="true"></i> Settings</a>
+        <hr />
+        <button type="button" class="account-menu__link account-menu__logout" id="navAccountLogout"><i class="icon" style="--icon:url('/assets/icons/ui/logout.svg')" aria-hidden="true"></i> Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <header class="ui-head">
+      <h1>Profile</h1>
+    </header>
+    <section class="ui-card" id="profileForm">
+      <div class="ui-card__body">
+        <div class="ui-row ui-row--photo">
+          <div class="ui-menu-wrap" id="profileAvatarWrap">
+            <button type="button" class="ui-photo" id="profileAvatarButton" aria-label="Edit avatar" aria-expanded="false" aria-controls="profileAvatarMenu">
+              <span class="ui-avatar ui-avatar--large">
+                <img id="profileAvatarPreview" alt="" class="hidden" />
+                <span id="profileAvatarFallback"></span>
+              </span>
+              <span class="ui-photo__edit"><span><i class="icon" style="--icon:url('/assets/icons/ui/pencil.svg')" aria-hidden="true"></i></span></span>
+            </button>
+            <div class="ui-menu ui-photo-menu" id="profileAvatarMenu">
+              <button type="button" id="profileAvatarChange">Change Avatar</button>
+              <button type="button" id="profileAvatarRemove" disabled>Remove Avatar</button>
+            </div>
+          </div>
+          <div><strong id="profileName"></strong><span id="profileHandle"></span><p id="profileRoleText"></p></div>
+          <div><strong>Photo</strong><p>PNG or JPG, up to 2 MB.</p></div>
+          <input type="file" id="profileAvatarFile" accept="image/*" class="hidden" />
+        </div>
+        <div class="ui-row">
+          <div><strong>Display name</strong><p id="profileDisplayText"></p></div>
+          <button type="button" class="btn" id="profileDisplayEdit" aria-label="Edit display name">Edit</button>
+        </div>
+        <div class="ui-row">
+          <div><strong>Username</strong><p id="profileUsernameText"></p></div>
+          <button type="button" class="btn" id="profileUsernameEdit" aria-label="Edit username">Edit</button>
+        </div>
+        <div class="ui-row">
+          <div><strong>Password</strong></div>
+          <button type="button" class="btn" id="profilePasswordReset" aria-label="Change password">Change</button>
+        </div>
+        <div class="ui-row hidden" id="profileDeleteRow">
+          <div><strong>Delete account</strong></div>
+          <button type="button" class="btn btn--danger" id="profileDeleteOpen" aria-label="Delete account">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shows up while there are unsaved changes -->
+    <div class="ui-savebar" id="saveBar" role="region" aria-label="Unsaved changes" inert>
+      <p>Unsaved changes</p>
+      <button type="button" class="btn btn--primary" id="saveBarSave">Save</button>
+      <button type="button" class="btn" id="saveBarDiscard">Discard</button>
+    </div>
+  </main>
+
+  <!-- Change password -->
+  <div class="modal-overlay" id="profilePasswordModal" aria-hidden="true" data-modal-enter="#profilePasswordSave" data-modal-escape="#profilePasswordCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profilePasswordTitle">
+      <header class="ui-modal__head">
+        <h2 id="profilePasswordTitle">Change password</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#profilePasswordCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="profilePasswordCurrentTitle">Current password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="profilePasswordCurrent" aria-labelledby="profilePasswordCurrentTitle" autocomplete="current-password" placeholder="Enter your current password" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+          <small class="modal__input-error is-hidden" id="profilePasswordCurrentError"></small>
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="profilePasswordNewTitle">New password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="profilePasswordNew" aria-labelledby="profilePasswordNewTitle" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+          <small class="modal__input-error is-hidden" id="profilePasswordNewError"></small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="profilePasswordSave">Save</button>
+        <button type="button" class="btn" id="profilePasswordCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Edit username -->
+  <div class="modal-overlay" id="profileUsernameModal" aria-hidden="true" data-modal-enter="#profileUsernameSave" data-modal-escape="#profileUsernameCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileUsernameTitle">
+      <header class="ui-modal__head">
+        <h2 id="profileUsernameTitle">Edit username</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#profileUsernameCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="profileUsernameNewTitle">Username</span>
+          <input class="ui-input" type="text" id="profileUsernameNew" aria-labelledby="profileUsernameNewTitle" maxlength="40" autocomplete="off" />
+          <small class="modal__input-error is-hidden" id="profileUsernameNewError"></small>
+        </div>
+        <div class="ui-field">
+          <span class="ui-title" id="profileUsernamePasswordTitle">Current password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="profileUsernamePassword" aria-labelledby="profileUsernamePasswordTitle" autocomplete="current-password" placeholder="Enter your current password" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+          <small class="modal__input-error is-hidden" id="profileUsernameError"></small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="profileUsernameSave">Save</button>
+        <button type="button" class="btn" id="profileUsernameCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Edit display name -->
+  <div class="modal-overlay" id="profileDisplayModal" aria-hidden="true" data-modal-enter="#profileDisplaySave" data-modal-escape="#profileDisplayCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileDisplayTitle">
+      <header class="ui-modal__head">
+        <h2 id="profileDisplayTitle">Edit display name</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#profileDisplayCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <div class="ui-field">
+          <span class="ui-title" id="profileDisplayNewTitle">Display name</span>
+          <input class="ui-input" type="text" id="profileDisplayNew" aria-labelledby="profileDisplayNewTitle" maxlength="80" autocomplete="off" />
+          <small class="modal__input-error is-hidden" id="profileDisplayError"></small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="profileDisplaySave">Save</button>
+        <button type="button" class="btn" id="profileDisplayCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Delete account -->
+  <div class="modal-overlay" id="profileDeleteModal" aria-hidden="true" data-modal-enter="#profileDeleteConfirm" data-modal-escape="#profileDeleteCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileDeleteTitle">
+      <header class="ui-modal__head">
+        <h2 id="profileDeleteTitle">Delete account?</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#profileDeleteCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <p class="ui-muted">This can't be undone. Your counters will keep working, but you won't be able to manage them anymore, even with a new account.</p>
+        <div class="ui-field">
+          <span class="ui-title" id="profileDeletePasswordTitle">Current password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="profileDeletePassword" aria-labelledby="profileDeletePasswordTitle" autocomplete="current-password" placeholder="Enter your current password" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+          <small class="modal__input-error is-hidden" id="profileDeleteError"></small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn modal__button--danger" id="profileDeleteConfirm">Delete account</button>
+        <button type="button" class="btn" id="profileDeleteCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="profileCropModal" aria-hidden="true" data-modal-enter="#profileCropApply" data-modal-escape="#profileCropCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileCropTitle">
+      <header class="ui-modal__head">
+        <h2 id="profileCropTitle">Position your photo</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-close-with="#profileCropCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <p class="ui-muted">Drag to move it, use the slider to zoom.</p>
+        <div class="ui-crop" id="profileCropStage">
+          <img id="profileCropImage" alt="" />
+          <svg class="ui-crop__ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H100V100H0Z M50 0A50 50 0 1 0 50 100A50 50 0 1 0 50 0Z" /><circle cx="50" cy="50" r="49.7" vector-effect="non-scaling-stroke" /></svg>
+        </div>
+        <div class="ui-zoom">
+          <button type="button" class="btn btn--icon btn--quiet" id="profileCropOut" aria-label="Zoom out"><i class="icon" style="--icon:url('/assets/icons/ui/subtract.svg')" aria-hidden="true"></i></button>
+          <input type="range" class="ui-range" id="profileCropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" />
+          <button type="button" class="btn btn--icon btn--quiet" id="profileCropIn" aria-label="Zoom in"><i class="icon" style="--icon:url('/assets/icons/ui/add.svg')" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="profileCropApply">Apply</button>
+        <button type="button" class="btn" id="profileCropCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <div data-footer-root></div>
+
+  <!-- Local scripts -->
+  <script src="/js/layout/nav/account.js?v=%APP_VERSION%"></script>
+  <script src="/js/layout/nav/nav.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/forms/passwordToggle.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/forms/checkboxFix.js?v=%APP_VERSION%"></script>
+  <script src="/js/profile/core/bootstrap.js?v=%APP_VERSION%"></script>
+  <script src="/js/utils/ui/modal.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/utils/data/state.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/utils/data/errors.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/appearance/brand.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/footer/footer.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/layout/appearance/theme.js?v=%APP_VERSION%" defer></script>
+  <script src="/js/profile/index.js?v=%APP_VERSION%" type="module"></script>
+</body>
+
+</html>

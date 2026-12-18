@@ -1,8 +1,25 @@
 /*
   public/js/dashboard/features/counters/actions/edit.js
 
-  This file opens the edit panel, fills the form, and saves updates.
+  This file opens the edit window, fills the form, and saves updates.
 */
+
+import { openModal, bindModal } from '../../../shared/ui.js';
+import {
+  formatDigits,
+  formatDigitsInput
+} from '../../../../utils/forms/numberInput.js';
+import {
+  editModal,
+  editForm,
+  editLabelInput,
+  editValueInput,
+  editNoteInput,
+  editTagPicker,
+  editTagCreateBtn,
+  editTagDisabledHint,
+  editSaveBtn
+} from '../../../shared/dom.js';
 
 function createCounterEditHandlers(deps) {
   const {
@@ -11,9 +28,12 @@ function createCounterEditHandlers(deps) {
 
     // Input helpers
     START_VALUE_DIGIT_LIMIT,
+    attachNoteMarkdownPasteBehavior,
 
     // Tag helpers
     extractTagIds,
+    handleTagCreate,
+    registerTagSelector,
     refreshTagSelectorEntry,
 
     // Edit UI state
@@ -29,131 +49,103 @@ function createCounterEditHandlers(deps) {
     refreshCounters
   } = deps;
 
+  let activeCounter = null;
+  let selectedTags = [];
+
   /* -------------------------------------------------------------------------- */
-  /* Edit behavior                                                              */
+  /* Form wiring (one window is shared by every counter)                        */
   /* -------------------------------------------------------------------------- */
+  const tagSelector = registerTagSelector(editTagPicker, {
+    getSelected: () => selectedTags.slice(),
+    setSelected: (next) => {
+      selectedTags = next;
+    },
+    emptyMessage: 'No tags yet.'
+  });
+
+  attachNoteMarkdownPasteBehavior(editNoteInput);
+
+  const closeEdit = bindModal(editModal, () => {
+    if (!activeCounter) return;
+    activeCounter = null;
+    changeEditPanelCount(-1);
+  });
+
+  formatDigitsInput(editValueInput, START_VALUE_DIGIT_LIMIT);
+
+  editNoteInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      editForm.requestSubmit();
+    }
+  });
+
+  editTagCreateBtn?.addEventListener('click', () => handleTagCreate('edit'));
+  editForm?.addEventListener('submit', submitEdit);
+
+  function readDigits(value) {
+    return String(value || '')
+      .replace(/[^\d]/g, '')
+      .slice(0, START_VALUE_DIGIT_LIMIT);
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Open + save                                                                */
+  /* -------------------------------------------------------------------------- */
+  function openEdit(counterId, fallback) {
+    // the list refreshes on its own, so always start from the latest data
+    const counter = state.counterCache?.get(counterId) || fallback;
+    const canEditTags = counter.canEditTags !== false;
+    activeCounter = { id: counter.id, canEditTags };
+
+    editLabelInput.value = counter.label || '';
+    editValueInput.value = formatDigits(counter.value, START_VALUE_DIGIT_LIMIT);
+    editNoteInput.value = counter.note || '';
+
+    selectedTags = extractTagIds(counter.tags);
+    refreshTagSelectorEntry(tagSelector);
+    editTagPicker.classList.toggle('hidden', !canEditTags);
+    editTagCreateBtn.classList.toggle('hidden', !canEditTags);
+    editTagDisabledHint.classList.toggle('hidden', canEditTags);
+    editTagDisabledHint.textContent = canEditTags
+      ? ''
+      : `Tags are disabled because this counter is owned by ${counter.ownerUsername || 'someone else'}.`;
+
+    changeEditPanelCount(1);
+    openModal(editModal, editLabelInput);
+  }
+
+  async function submitEdit(event) {
+    event.preventDefault();
+    if (!activeCounter) return;
+    const { id, canEditTags } = activeCounter;
+
+    const payload = {
+      label: editLabelInput.value.trim(),
+      value: readDigits(editValueInput.value) || '0',
+      note: editNoteInput.value.trim()
+    };
+    if (canEditTags) {
+      payload.tags = selectedTags.slice();
+    }
+
+    editSaveBtn.disabled = true;
+    try {
+      await updateCounterMetadataRequest(id, payload);
+      closeEdit();
+      await refreshCounters(state.page);
+      showToast(`Updated ${id}`);
+    } catch (error) {
+      await showAlert(normalizeAuthMessage(error, 'Failed to update counter'));
+    } finally {
+      editSaveBtn.disabled = false;
+    }
+  }
+
   function attachCounterEditBehavior(counter, rowEntry) {
-    const {
-      // Row shell
-      row,
-      editBtn,
-
-      // Edit panel
-      editPanel,
-      labelInput,
-      valueInput,
-      noteInput,
-      editSave,
-      editCancel,
-
-      // Tag controls
-      tagInlineBtn,
-      tagSelector,
-      tagDisabledHint,
-      editTagSelectorEntry,
-
-      // Tag state
-      getEditTags,
-      setEditTags
-    } = rowEntry;
-
-    let canEditTags = counter.canEditTags !== false;
-    let isEditOpen = false;
-
-    const toggleEdit = (open) => {
-      if (isEditOpen === open) return;
-      isEditOpen = open;
-      editPanel.classList.toggle('hidden', !open);
-      row.classList.toggle('counter-row--editing', open);
-      editBtn.classList.toggle('active', open);
-      editBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-      if (open) {
-        labelInput.focus();
-        labelInput.setSelectionRange(
-          labelInput.value.length,
-          labelInput.value.length
-        );
-      }
-      changeEditPanelCount(open ? 1 : -1);
-    };
-
-    const updateTagEditState = (allowTags) => {
-      canEditTags = allowTags;
-      tagInlineBtn.classList.toggle('hidden', !allowTags);
-      tagSelector.classList.toggle('hidden', !allowTags);
-      tagDisabledHint.classList.toggle('hidden', allowTags);
-    };
-
-    const submitEdit = async () => {
-      const nextLabel = labelInput.value.trim();
-      const rawValue = (valueInput.value || '')
-        .replace(/[^\d]/g, '')
-        .slice(0, START_VALUE_DIGIT_LIMIT);
-      if (!/^\d+$/.test(rawValue || '0')) {
-        await showAlert('Use digits only when setting a value.');
-        return;
-      }
-      const nextValue = rawValue || '0';
-      const nextNote = noteInput.value.trim();
-      editSave.disabled = true;
-      try {
-        const payload = {
-          label: nextLabel,
-          value: nextValue,
-          note: nextNote
-        };
-        if (canEditTags) {
-          payload.tags = getEditTags();
-        }
-        await updateCounterMetadataRequest(counter.id, payload);
-        toggleEdit(false);
-        await refreshCounters(state.page);
-        showToast(`Updated ${counter.id}`);
-      } catch (error) {
-        await showAlert(
-          normalizeAuthMessage(error, 'Failed to update counter')
-        );
-      } finally {
-        editSave.disabled = false;
-      }
-    };
-
-    editBtn.addEventListener('click', () => {
-      const isOpen = !editPanel.classList.contains('hidden');
-      if (isOpen) {
-        toggleEdit(false);
-        return;
-      }
-
-      labelInput.value = row.dataset.counterLabel || counter.label || '';
-      valueInput.value = row.dataset.counterValue ?? counter.value;
-      noteInput.value = row.dataset.counterNote || counter.note || '';
-      setEditTags(extractTagIds(counter.tags));
-
-      refreshTagSelectorEntry(editTagSelectorEntry);
-      updateTagEditState(counter.canEditTags !== false);
-      toggleEdit(true);
-    });
-
-    editCancel.addEventListener('click', () => toggleEdit(false));
-    editSave.addEventListener('click', submitEdit);
-
-    [labelInput, valueInput].forEach((input) => {
-      input.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          submitEdit();
-        }
-      });
-    });
-
-    noteInput.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        submitEdit();
-      }
-    });
+    rowEntry.editBtn.addEventListener('click', () =>
+      openEdit(counter.id, counter)
+    );
   }
 
   return { attachCounterEditBehavior };

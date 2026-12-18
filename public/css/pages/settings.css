@@ -1,0 +1,360 @@
+/*
+  public/css/pages/settings.css
+
+  Settings: runtime, branding, backup, API keys and users.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Settings                                                                   */
+/* -------------------------------------------------------------------------- */
+.settings-card h2 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.settings-card p {
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.settings-desc {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+}
+
+.settings-card.hidden {
+  display: none !important;
+}
+
+/* Category Tab (All, Runtime, Branding, Backup, API Keys, Users) */
+.settings-tab {
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 20px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.settings-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fields                                                                     */
+/* -------------------------------------------------------------------------- */
+/* Time field: our clock in Chrome and Firefox instead of each browser's own.
+   The button has the field's background, so it also covers Firefox's icon */
+.app .ui-time .ui-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.app .ui-time > button {
+  background: var(--bg-primary);
+}
+
+/* Firefox's clock sits at the right end, under the button */
+.app .ui-time .ui-input {
+  padding-right: 12px;
+}
+
+.app :is(main, .modal) input[type='checkbox'].ui-switch {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--line-strong);
+  transition: background 0.15s ease;
+}
+
+.app .ui-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.app :is(main, .modal) input[type='checkbox'].ui-switch:checked {
+  background: var(--primary);
+}
+
+.app .ui-switch:checked::after {
+  transform: translateX(16px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page header, toolbar, menus                                                */
+/* -------------------------------------------------------------------------- */
+.app .ui-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.app .ui-back:hover {
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cards                                                                      */
+/* -------------------------------------------------------------------------- */
+.app .ui-card__body > .ui-toolbar {
+  margin: 12px 0 4px;
+}
+
+.app .ui-card__body > .ui-pager {
+  margin-top: 0;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.app .ui-row > .ui-input--short {
+  width: 130px;
+}
+
+.app .ui-row > .ui-actions {
+  flex-wrap: nowrap;
+}
+
+/* File button: the input stays focusable for keyboards */
+.app .ui-file {
+  position: relative;
+}
+
+.app .ui-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app .ui-file:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app .ui-file:has(input:disabled) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Settings                                                                   */
+/* -------------------------------------------------------------------------- */
+.app .ui-hub a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.app .ui-hub {
+  overflow: hidden;
+}
+
+.app .ui-hub a:first-child,
+.app .ui-hub a.hidden:first-child + a {
+  border-top: 0;
+}
+
+/* Not on phones: they keep the hover where you tapped on the last page */
+@media (hover: hover) {
+  .app .ui-hub a:hover {
+      background: var(--bg-tertiary);
+    }
+}
+
+.app .ui-hub a:focus-visible {
+  outline-offset: -2px;
+}
+
+.app .ui-hub__text {
+  flex: 1;
+  display: grid;
+}
+
+.app .ui-hub__text small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.app .ui-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+
+.app .ui-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.app .ui-tile:hover {
+  border-color: var(--line-strong);
+}
+
+.app .ui-tile strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.app .ui-tile small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app .ui-tile:has(:checked) strong {
+  color: var(--accent);
+}
+
+.app .ui-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.app .ui-item:first-child {
+  border-top: 0;
+}
+
+.app .ui-item__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .ui-item__text p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app .ui-item__controls {
+  display: contents;
+}
+
+.app .ui-item__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* A long name ends in "..." and keeps a space before the role dropdown */
+.app .ui-item--user .ui-item__text {
+  margin-right: 12px;
+}
+
+/* the first switch sits under the X, so a little more room above it */
+.app #adminPermGrid {
+  padding-top: 12px;
+}
+
+/* room between the key's text and the delete button */
+.app #apiKeysList .ui-item__text {
+  margin-right: 16px;
+}
+
+.app .ui-item--user .ui-item__text :is(strong, p) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .ui-item--user .ui-item__actions {
+  width: 108px;
+}
+
+.app .ui-empty {
+  padding: 40px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Unsaved changes bar                                                        */
+/* -------------------------------------------------------------------------- */
+.app main > .ui-back {
+  align-self: flex-start;
+}
+
+/* public/assets/icons/ui/loading.svg, drawn into the button */
+.app .ui-spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Small screens                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .app .ui-tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+  .app .ui-item {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+  /* The role dropdown and the buttons go on their own line under the name */
+  .app .ui-item__controls {
+      display: flex;
+      flex: 1 0 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-left: 44px;
+    }
+
+  .app .ui-item__controls .ui-item__actions {
+      width: auto;
+    }
+
+  /* A long name keeps its words whole and "Owner (you)" moves under it */
+  .app .ui-item--user .ui-item__text {
+      flex-basis: 80px;
+    }
+
+  .app .ui-item--user > .ui-muted {
+      margin-left: auto;
+    }
+}

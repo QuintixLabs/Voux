@@ -18,7 +18,10 @@ import {
   profileDisplayCancel,
 
   // Avatar UI
+  profileAvatarWrap,
   profileAvatarButton,
+  profileAvatarMenu,
+  profileAvatarChange,
   profileAvatarFile,
   profileAvatarPreview,
   profileAvatarFallback,
@@ -27,7 +30,6 @@ import {
   // Password UI
   profilePasswordReset,
   profilePasswordModal,
-  profilePasswordMessage,
   profilePasswordCurrent,
   profilePasswordNew,
   profilePasswordCurrentError,
@@ -46,7 +48,18 @@ import {
   profileUsernameSave,
   profileUsernameCancel,
 
-  // Role UI
+  // Delete account UI
+  profileDeleteRow,
+  profileDeleteOpen,
+  profileDeleteModal,
+  profileDeletePassword,
+  profileDeleteError,
+  profileDeleteConfirm,
+  profileDeleteCancel,
+
+  // Name + role UI
+  profileName,
+  profileHandle,
   profileRoleText
 } from './shared/dom.js';
 
@@ -57,20 +70,26 @@ import {
   setInlineError
 } from './shared/ui.js';
 
+import { createSaveBar } from '../utils/ui/saveBar.js';
 import { createProfileSession } from './core/session.js';
-import { createProfileAvatarFeature } from './features/avatar.js';
-import { createProfilePasswordFeature } from './features/password.js';
-import { createProfileUsernameFeature } from './features/username.js';
-import { createProfileDisplayNameFeature } from './features/displayName.js';
+import { createProfileAvatarFeature } from './features/avatar/photo.js';
+import { createProfilePasswordFeature } from './features/account/password.js';
+import { createProfileUsernameFeature } from './features/account/username.js';
+import { createProfileDisplayNameFeature } from './features/account/displayName.js';
+import { createProfileDeleteFeature } from './features/account/delete.js';
 
 /* -------------------------------------------------------------------------- */
 /* Feature setup                                                              */
 /* -------------------------------------------------------------------------- */
 let session;
+const saveBar = createSaveBar();
 
 const avatarFeature = createProfileAvatarFeature({
   // Avatar UI
+  profileAvatarWrap,
   profileAvatarButton,
+  profileAvatarMenu,
+  profileAvatarChange,
   profileAvatarFile,
   profileAvatarPreview,
   profileAvatarFallback,
@@ -80,6 +99,9 @@ const avatarFeature = createProfileAvatarFeature({
   showToast,
   normalizeProfileError,
 
+  // Unsaved changes
+  saveBar,
+
   // Avatar session bridge
   authFetch: (...args) => session.authFetch(...args),
   syncProfile: (updated) => session.syncProfile(updated)
@@ -87,9 +109,12 @@ const avatarFeature = createProfileAvatarFeature({
 
 session = createProfileSession({
   // Profile text UI
+  profileName,
+  profileHandle,
   profileUsernameText,
   profileDisplayText,
   profileRoleText,
+  profileDeleteRow,
 
   // Profile sync helpers
   setAvatarPreview: avatarFeature.setAvatarPreview,
@@ -100,15 +125,12 @@ const passwordFeature = createProfilePasswordFeature({
   // Password UI
   profilePasswordReset,
   profilePasswordModal,
-  profilePasswordMessage,
   profilePasswordCurrent,
   profilePasswordNew,
   profilePasswordCurrentError,
   profilePasswordNewError,
   profilePasswordSave,
   profilePasswordCancel,
-  profileUsernameText,
-  profileDisplayText,
 
   // Password requests + feedback
   authFetch: session.authFetch,
@@ -142,6 +164,7 @@ const displayNameFeature = createProfileDisplayNameFeature({
   // Display name UI
   profileDisplayEdit,
   profileDisplayText,
+  profileUsernameText,
   profileDisplayModal,
   profileDisplayNew,
   profileDisplayError,
@@ -156,6 +179,21 @@ const displayNameFeature = createProfileDisplayNameFeature({
   syncProfile: session.syncProfile
 });
 
+const deleteFeature = createProfileDeleteFeature({
+  // Delete account UI
+  profileDeleteOpen,
+  profileDeleteModal,
+  profileDeletePassword,
+  profileDeleteError,
+  profileDeleteConfirm,
+  profileDeleteCancel,
+
+  // Requests + feedback
+  authFetch: session.authFetch,
+  normalizeProfileError,
+  setInlineError
+});
+
 /* -------------------------------------------------------------------------- */
 /* Init                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -165,6 +203,7 @@ avatarFeature.bind();
 passwordFeature.bind();
 usernameFeature.bind();
 displayNameFeature.bind();
+deleteFeature.bind();
 
 // Initial profile load
 session.loadProfile();

@@ -1,0 +1,238 @@
+/*
+  src/services/embeds/svg.js
+
+  Draws the SVG counter from the URL options.
+*/
+
+function escapeXml(value) {
+  return String(value).replace(
+    /[<>&'"]/g,
+    (char) =>
+      ({
+        '<': '&lt;',
+        '>': '&gt;',
+        '&': '&amp;',
+        "'": '&apos;',
+        '"': '&quot;'
+      })[char]
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Error image                                                                */
+/* -------------------------------------------------------------------------- */
+function renderErrorSvg(message) {
+  const safe = escapeXml(message || 'Counter not found');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="48" viewBox="0 0 320 48">
+  <style>
+    text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #9ca3af; }
+  </style>
+  <text x="12" y="28">${safe}</text>
+</svg>`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* URL options                                                                */
+/* -------------------------------------------------------------------------- */
+const parseBool = (raw, fallback = false) => {
+  if (raw === undefined || raw === null) return fallback;
+  const normalized = String(raw).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'off'].includes(normalized)) return false;
+  return fallback;
+};
+
+const parseHexColor = (raw, fallback) => {
+  if (!raw) return fallback;
+  const normalized = String(raw).trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(normalized)) {
+    return `#${normalized}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    return `#${normalized}`;
+  }
+  return fallback;
+};
+
+const parseSize = (raw, fallback) => {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(48, Math.max(12, Math.round(num)));
+};
+
+const parseAlign = (raw) => {
+  if (!raw) return 'left';
+  const normalized = String(raw).trim().toLowerCase();
+  if (
+    normalized === 'center' ||
+    normalized === 'right' ||
+    normalized === 'left'
+  ) {
+    return normalized;
+  }
+  return 'left';
+};
+
+/* -------------------------------------------------------------------------- */
+/* Counter image                                                              */
+/* -------------------------------------------------------------------------- */
+function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
+  const valueFormatted = String(valueRaw).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ','
+  );
+  const label = escapeXml(labelRaw);
+  const valueText = escapeXml(valueFormatted);
+
+  const queryValue = (key) => {
+    const raw = query[key];
+    return Array.isArray(raw) ? raw[0] : raw;
+  };
+
+  const showLabel = parseBool(queryValue('label'), true);
+  const inlineLabel = parseBool(queryValue('inline'), false);
+  const wrapEnabled = parseBool(queryValue('wrap'), inlineLabel ? false : true);
+  const align = parseAlign(queryValue('align'));
+  const baseColor = parseHexColor(queryValue('color'), '#8A8F98');
+  const valueColor = parseHexColor(queryValue('valueColor'), baseColor);
+  const labelColor = parseHexColor(queryValue('labelColor'), baseColor);
+  const bgColor = parseHexColor(queryValue('bg'), 'transparent');
+  const baseSize = parseSize(queryValue('size'), 20);
+  const valueSize = parseSize(queryValue('sizeValue'), baseSize);
+  const labelSize = parseSize(
+    queryValue('sizeLabel'),
+    Math.max(10, Math.round(baseSize * 0.6))
+  );
+  const labelFontSize = labelSize;
+  const radius = Math.max(
+    0,
+    Math.min(24, Math.round(Number(queryValue('radius')) || 0))
+  );
+  const maxWidthRaw = Math.round(Number(queryValue('maxWidth')) || 0);
+  const maxWidthDefault = wrapEnabled ? Math.round(360 * (valueSize / 20)) : 900;
+  const maxWidth = Math.max(
+    160,
+    Math.min(900, maxWidthRaw > 0 ? maxWidthRaw : maxWidthDefault)
+  );
+  const padX = Math.max(
+    4,
+    Math.min(64, Math.round(Number(queryValue('padX')) || 10))
+  );
+  const padY = Math.max(
+    4,
+    Math.min(64, Math.round(Number(queryValue('padY')) || 8))
+  );
+  const anchor =
+    align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
+
+  const hasLabel = Boolean(label) && showLabel;
+  const inlineLabelText = label;
+  const inlineText =
+    hasLabel && inlineLabel
+      ? `${inlineLabelText}${inlineLabelText ? ' ' : ''}${valueText}`
+      : valueText;
+  const labelLine = hasLabel && !inlineLabel ? label : '';
+
+  const wrapText = (text, maxChars) => {
+    if (!wrapEnabled || !text || maxChars <= 0 || text.length <= maxChars) {
+      return [text];
+    }
+    const words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return [text];
+    const lines = [];
+    let line = '';
+    words.forEach((word) => {
+      const next = line ? `${line} ${word}` : word;
+      if (next.length <= maxChars) {
+        line = next;
+      } else if (line) {
+        lines.push(line);
+        line = word;
+      } else {
+        lines.push(word.slice(0, maxChars));
+        line = word.slice(maxChars);
+      }
+    });
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
+  };
+
+  const valueCharWidth = valueSize * 0.6;
+  const labelCharWidth = labelFontSize * 0.6;
+  const labelLineHeight = labelFontSize + 2;
+  const valueLineHeight = valueSize + 2;
+  const maxValueChars = Math.floor((maxWidth - padX * 2) / valueCharWidth);
+  const maxLabelChars = Math.floor((maxWidth - padX * 2) / labelCharWidth);
+
+  let labelLines = [];
+  let valueLines = [];
+  let inlineSplit = false;
+
+  if (hasLabel && !inlineLabel) {
+    labelLines = wrapText(labelLine, maxLabelChars);
+    valueLines = wrapText(valueText, maxValueChars);
+  } else if (
+    hasLabel &&
+    inlineLabel &&
+    wrapEnabled &&
+    inlineText.length > maxValueChars
+  ) {
+    inlineSplit = true;
+    labelLines = wrapText(inlineLabelText, maxLabelChars);
+    valueLines = wrapText(valueText, maxValueChars);
+  } else {
+    valueLines = [inlineText];
+  }
+
+  const longestLine = Math.max(
+    ...labelLines.map((line) => line.length),
+    ...valueLines.map((line) => line.length),
+    inlineText.length
+  );
+  const width = Math.max(
+    160,
+    Math.min(maxWidth, padX * 2 + Math.round(longestLine * valueCharWidth))
+  );
+  const labelBlockHeight = labelLines.length
+    ? labelLines.length * labelLineHeight + 6
+    : 0;
+  const valueBlockHeight = valueLines.length * valueLineHeight - 2;
+  const height = padY * 2 + labelBlockHeight + valueBlockHeight;
+  const labelY = padY + labelFontSize;
+  const valueY = padY + labelBlockHeight + valueSize;
+  const textX =
+    align === 'center'
+      ? Math.round(width / 2)
+      : align === 'right'
+        ? width - padX
+        : padX;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <style>
+    text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: ${baseColor}; }
+    .label { font-size: ${labelFontSize}px; font-weight: 500; fill: ${labelColor}; }
+    .value { font-size: ${valueSize}px; font-weight: 600; fill: ${valueColor}; }
+  </style>
+  ${bgColor !== 'transparent' ? `<rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="${bgColor}"/>` : ''}
+  ${
+    labelLines.length
+      ? `<text class="label" x="${textX}" y="${labelY}" text-anchor="${anchor}">
+  ${labelLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : labelLineHeight}">${line}</tspan>`).join('')}
+</text>`
+      : ''
+  }
+  ${
+    hasLabel && inlineLabel && !inlineSplit
+      ? `<text class="value" x="${textX}" y="${valueY}" text-anchor="${anchor}">
+  <tspan fill="${labelColor}" font-weight="500" font-size="${labelFontSize}px">${inlineLabelText}${inlineLabelText ? ' ' : ''}</tspan><tspan fill="${valueColor}">${valueText}</tspan>
+</text>`
+      : `<text class="value" x="${textX}" y="${valueY}" text-anchor="${anchor}">
+  ${valueLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : valueLineHeight}">${line}</tspan>`).join('')}
+</text>`
+  }
+</svg>`;
+}
+
+module.exports = { renderCounterSvg, renderErrorSvg };

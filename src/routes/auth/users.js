@@ -4,6 +4,8 @@
   Admin user-management routes.
 */
 
+const { checkPassword } = require('../../services/auth/passwords');
+
 function registerUsersRoutes(app, deps) {
   const {
     // Auth middleware
@@ -25,7 +27,10 @@ function registerUsersRoutes(app, deps) {
     deleteUser,
 
     // Avatar handling
-    resolveAvatarUrl
+    resolveAvatarUrl,
+
+    // Sessions
+    deleteUserSessions
   } = deps;
 
   /* -------------------------------------------------------------------------- */
@@ -65,8 +70,9 @@ function registerUsersRoutes(app, deps) {
       return res.status(400).json({ error: 'username_password_required' });
     }
 
-    if (String(password).length < 6) {
-      return res.status(400).json({ error: 'password_too_short' });
+    const problem = checkPassword(password, username);
+    if (problem) {
+      return res.status(400).json({ error: problem });
     }
 
     const avatarResult = resolveAvatarUrl(
@@ -90,6 +96,9 @@ function registerUsersRoutes(app, deps) {
     } catch (error) {
       if (error.message === 'username_exists') {
         return res.status(409).json({ error: 'username_exists' });
+      }
+      if (error.message === 'invalid_username') {
+        return res.status(400).json({ error: 'invalid_username' });
       }
       if (error.message === 'username_required') {
         return res.status(400).json({ error: 'username_required' });
@@ -127,8 +136,23 @@ function registerUsersRoutes(app, deps) {
       return res.status(403).json({ error: 'admin_edit_forbidden' });
     }
 
-    if (password && String(password).length < 6) {
-      return res.status(400).json({ error: 'password_too_short' });
+    // the owner is the oldest admin, so no one changes their own role
+    if (
+      role !== undefined &&
+      target.id === auth?.user?.id &&
+      (role === 'admin' ? 'admin' : 'user') !== target.role
+    ) {
+      return res.status(400).json({ error: 'cannot_change_own_role' });
+    }
+
+    if (password) {
+      const problem = checkPassword(
+        password,
+        username !== undefined ? username : target.username
+      );
+      if (problem) {
+        return res.status(400).json({ error: problem });
+      }
     }
 
     if (username !== undefined && !String(username || '').trim()) {
@@ -155,10 +179,15 @@ function registerUsersRoutes(app, deps) {
       if (!updated) {
         return res.status(404).json({ error: 'user_not_found' });
       }
+      // logs them out everywhere
+      if (password) deleteUserSessions(target.id);
       return res.json({ user: updated });
     } catch (error) {
       if (error.message === 'username_exists') {
         return res.status(409).json({ error: 'username_exists' });
+      }
+      if (error.message === 'invalid_username') {
+        return res.status(400).json({ error: 'invalid_username' });
       }
       if (error.message === 'username_required') {
         return res.status(400).json({ error: 'username_required' });
@@ -199,6 +228,8 @@ function registerUsersRoutes(app, deps) {
     if (!removed) {
       return res.status(404).json({ error: 'user_not_found' });
     }
+    // removes their picture file
+    resolveAvatarUrl(target.id, '', target.avatarUrl);
     return res.json({ ok: true });
   });
 }

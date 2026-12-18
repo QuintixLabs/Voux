@@ -10,7 +10,7 @@
 import {
   enhanceCodeSnippets,
   bindSnippetCopyButtons
-} from '../utils/snippets.js';
+} from '../utils/content/snippets.js';
 import {
   // Form + results
   form,
@@ -23,9 +23,9 @@ import {
   embedPanels,
   embedDescs,
   previewTarget,
+  previewSvgTarget,
 
   // Home sections
-  builderSection,
   privateDashboardCard,
   stylingCard,
   selfHostCard,
@@ -35,8 +35,8 @@ import {
   startValueInput
 } from './shared/dom.js';
 import { showAlert, buildCreateCounterErrorMessage } from './shared/ui.js';
-import { initGuideExpanders, toggleGuideCards } from './features/guides.js';
-import { createHomeEmbedManager } from './features/embed.js';
+import { initGuideExpanders, toggleGuideCards } from './features/guides/guides.js';
+import { createHomeEmbedManager } from './features/embed/embed.js';
 import { createHomeCreateCounterManager } from './core/createCounter.js';
 
 // constants
@@ -53,7 +53,8 @@ const embedManager = createHomeEmbedManager({
   embedDescs,
 
   // Embed preview
-  previewTarget
+  previewTarget,
+  previewSvgTarget
 });
 
 const createCounterManager = createHomeCreateCounterManager({
@@ -63,7 +64,6 @@ const createCounterManager = createHomeCreateCounterManager({
   startValueInput,
 
   // Home sections
-  builderSection,
   privateDashboardCard,
 
   // Limits + feedback
@@ -83,7 +83,7 @@ const createCounterManager = createHomeCreateCounterManager({
     }
     resultSection?.classList.remove('hidden');
     embedManager.setEmbedMode(embedManager.getEmbedMode());
-    embedManager.renderPreview(data.embedUrl);
+    embedManager.renderPreview(data.embedUrl, data.embedSvgUrl);
   }
 });
 

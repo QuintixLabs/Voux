@@ -116,15 +116,6 @@ function getTagContrastColor(hex) {
 /* -------------------------------------------------------------------------- */
 /* Activity helpers                                                           */
 /* -------------------------------------------------------------------------- */
-function resolveActivityLevel(hits, ratio) {
-  const count = Number(hits) || 0;
-  if (count >= 50) return 'max';
-  if (count >= 20) return 'high';
-  if (count >= 5) return 'mid';
-  if (count >= 1 && ratio >= 0.8) return 'mid';
-  return 'low';
-}
-
 export {
   // Formatting helpers
   formatNumber,
@@ -137,8 +128,5 @@ export {
 
   // Color helpers
   normalizeHexColor,
-  getTagContrastColor,
-  
-  // Activity helpers
-  resolveActivityLevel
+  getTagContrastColor
 };

@@ -11,10 +11,6 @@ function createSessionManager(deps) {
   const {
     // Settings shell
     usersPager,
-    togglePrivate,
-    toggleGuides,
-    allowModeUniqueInput,
-    allowModeUnlimitedInput,
     autoBackupSection,
     backupDesc,
 
@@ -25,17 +21,16 @@ function createSessionManager(deps) {
 
     // Feedback
     showToast,
-    setStatus,
 
     // Settings modules
     setupBackupControls,
     setupApiKeys,
     setupUsers,
     setupBrandingForm,
-    handleToggleChange,
-    handleAllowedModesChange,
+    togglesManager,
     runtimeManager,
-    adminPermissionsManager
+    adminPermissionsManager,
+    settingsRefresh
   } = deps;
 
   /* -------------------------------------------------------------------------- */
@@ -64,7 +59,7 @@ function createSessionManager(deps) {
       const result = await attempt();
       if (!result.ok) {
         if (result.unauthorized) {
-          window.location.href = '/dashboard';
+          window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
           return;
         }
         revealPage();
@@ -73,7 +68,7 @@ function createSessionManager(deps) {
       }
       setActiveUser(result.data?.user || null);
       if (!getActiveUser()) {
-        window.location.href = '/dashboard';
+        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
         return;
       }
       if (getActiveUser().isAdmin) {
@@ -94,7 +89,7 @@ function createSessionManager(deps) {
   function initAdmin() {
     fetchSettings()
       .then(
-        ({
+        async ({
           config,
           usersPageSize,
           inactiveDaysThreshold: inactiveDays,
@@ -113,42 +108,25 @@ function createSessionManager(deps) {
             ...(getActiveUser() || {}),
             adminPermissions: effectiveAdminPermissions
           });
+          togglesManager.setup();
+          setupBackupControls(Boolean(getActiveUser()?.isOwner));
+          const lists = {
+            '/settings/api-keys': setupApiKeys(),
+            '/settings/users': setupUsers()
+          };
+          setupBrandingForm();
+          runtimeManager.setupRuntimeActions();
+          // wait for the list on this page, so its card opens at the right height
+          await lists[window.location.pathname.replace(/\/+$/, '')];
           adminPermissionsManager.applyAdminPermissionsUI(
             effectiveAdminPermissions,
             Boolean(getActiveUser()?.isOwner)
           );
-          setStatus('');
-          togglePrivate?.addEventListener('change', () =>
-            handleToggleChange(
-              { privateMode: togglePrivate.checked },
-              togglePrivate.checked
-                ? 'Private instance enabled'
-                : 'Private instance disabled',
-              togglePrivate
-            )
-          );
-          toggleGuides?.addEventListener('change', () =>
-            handleToggleChange(
-              { showGuides: toggleGuides.checked },
-              toggleGuides.checked ? 'Guide cards shown' : 'Guide cards hidden',
-              toggleGuides
-            )
-          );
-          allowModeUniqueInput?.addEventListener('change', (event) =>
-            handleAllowedModesChange(event.target)
-          );
-          allowModeUnlimitedInput?.addEventListener('change', (event) =>
-            handleAllowedModesChange(event.target)
-          );
-          setupBackupControls(Boolean(getActiveUser()?.isOwner));
-          setupApiKeys();
-          setupUsers();
-          setupBrandingForm();
-          runtimeManager.setupRuntimeActions();
           document.body.classList.remove('settings-footer-hidden');
           if (getActiveUser()?.isOwner) {
             adminPermissionsManager.loadAdminPermissions();
           }
+          settingsRefresh.start();
         }
       )
       .catch(() => {

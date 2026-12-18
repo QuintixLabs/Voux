@@ -4,6 +4,8 @@
   Dashboard UI helpers for modals and toasts.
 */
 
+import { showToast, showActionToast } from '../../utils/ui/toast.js';
+
 /* -------------------------------------------------------------------------- */
 /* Modal bridge + auth errors                                                 */
 /* -------------------------------------------------------------------------- */
@@ -80,192 +82,35 @@ async function showConfirmWithInput(options) {
   return entered && entered.trim() === (options?.inputMatch || 'DELETE');
 }
 
-let toastContainer = document.querySelector('.toast-stack');
-if (!toastContainer) {
-  toastContainer = document.createElement('div');
-  toastContainer.className = 'toast-stack';
-  document.body.appendChild(toastContainer);
+/* -------------------------------------------------------------------------- */
+/* Page modals                                                                */
+/* -------------------------------------------------------------------------- */
+const OPEN_CLASS = 'modal-overlay--open';
+
+function openModal(overlay, focusTarget) {
+  if (!overlay) return;
+  overlay._returnFocus = document.activeElement;
+  overlay.classList.add(OPEN_CLASS);
+  overlay.setAttribute('aria-hidden', 'false');
+  focusTarget?.focus();
 }
 
-/* -------------------------------------------------------------------------- */
-/* Toast helpers                                                              */
-/* -------------------------------------------------------------------------- */
-function showToast(message, variant = 'success') {
-  if (!toastContainer) return;
-  const toast = document.createElement('div');
-  toast.className = `toast toast--${variant}`;
-  
-  const icon = document.createElement('i');
-  icon.className = 'icon';
-  icon.style.setProperty(
-    '--icon',
-    variant === 'success'
-      ? "url('/assets/icons/ui/checkbox-circle.svg')"
-      : "url('/assets/icons/ui/error-warning.svg')"
-  );
-  icon.setAttribute('aria-hidden', 'true');
-
-  const text = document.createElement('span');
-  text.className = 'toast__message';
-  text.textContent = String(message ?? '');
-  toast.append(icon, text);
-
-  const timer = document.createElement('span');
-  timer.className = 'toast__timer';
-
-  toast.appendChild(timer);
-  toastContainer.appendChild(toast);
-  toastContainer.classList.add('toast-stack--interactive');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => toast.classList.add('toast--visible'));
-  });
-  
-  let remaining = 2200;
-  let startedAt = Date.now();
-  toast.style.setProperty('--toast-duration', `${remaining}ms`);
-  let timeout = setTimeout(removeToast, remaining);
-
-  function removeToast() {
-    if (toast.dataset.removing) return;
-    toast.dataset.removing = 'true';
-    toast.classList.remove('toast--visible');
-    setTimeout(() => toast.remove(), 250);
-    setTimeout(() => {
-      if (!toastContainer.querySelector('.toast')) {
-        toastContainer.classList.remove('toast-stack--interactive');
-      }
-    }, 260);
+// Wires close buttons and the backdrop, returns the close function.
+// Escape is handled by utils/ui/modal.js, which clicks [data-close].
+function bindModal(overlay, onClose) {
+  function close() {
+    if (!overlay?.classList.contains(OPEN_CLASS)) return;
+    overlay.classList.remove(OPEN_CLASS);
+    overlay.setAttribute('aria-hidden', 'true');
+    onClose?.();
+    if (overlay._returnFocus?.isConnected) overlay._returnFocus.focus();
   }
-
-  const pauseTimer = () => {
-    if (!timeout) return;
-    const elapsed = Date.now() - startedAt;
-    remaining = Math.max(0, remaining - elapsed);
-    clearTimeout(timeout);
-    timeout = null;
-    toast.classList.add('toast--paused');
-  };
-
-  const resumeTimer = () => {
-    if (timeout || toast.dataset.removing) return;
-    startedAt = Date.now();
-    timeout = setTimeout(removeToast, remaining);
-    toast.classList.remove('toast--paused');
-  };
-
-  toast._pauseToast = pauseTimer;
-  toast._resumeToast = resumeTimer;
-
-  const pauseAll = () => {
-    toastContainer
-      .querySelectorAll('.toast')
-      .forEach((node) => node._pauseToast?.());
-  };
-
-  const resumeAll = () => {
-    toastContainer
-      .querySelectorAll('.toast')
-      .forEach((node) => node._resumeToast?.());
-  };
-
-  toast.addEventListener('mouseenter', pauseAll);
-  toast.addEventListener('mouseleave', resumeAll);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Action toast                                                               */
-/* -------------------------------------------------------------------------- */
-function showActionToast(message, actionLabel, onAction) {
-  if (!toastContainer) return;
-  const duration = 5200;
-  const toast = document.createElement('div');
-  toast.className = 'toast toast--action';
-  toast.style.setProperty('--toast-duration', `${duration}ms`);
-
-  const icon = document.createElement('i');
-  icon.className = 'icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.style.setProperty('--icon', "url('/assets/icons/ui/checkbox-circle.svg')");
-
-  const text = document.createElement('span');
-  text.className = 'toast__message';
-  text.textContent = message;
-
-  const actionBtn = document.createElement('button');
-  actionBtn.type = 'button';
-  actionBtn.className = 'toast__action';
-  actionBtn.textContent = actionLabel;
-
-  const actionTimer = document.createElement('span');
-  actionTimer.className = 'toast__timer';
-  toast.append(icon, text, actionBtn, actionTimer);
-
-  toastContainer.appendChild(toast);
-  toastContainer.classList.add('toast-stack--interactive');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => toast.classList.add('toast--visible'));
-  });
-
-  let remaining = duration;
-  let startedAt = Date.now();
-  let timeout = setTimeout(removeToast, remaining);
-
-  function removeToast() {
-    if (toast.dataset.removing) return;
-    toast.dataset.removing = 'true';
-    toast.classList.remove('toast--visible');
-    setTimeout(() => toast.remove(), 250);
-    setTimeout(() => {
-      if (!toastContainer.querySelector('.toast')) {
-        toastContainer.classList.remove('toast-stack--interactive');
-      }
-    }, 260);
-  }
-
-  const pauseTimer = () => {
-    if (!timeout) return;
-    const elapsed = Date.now() - startedAt;
-    remaining = Math.max(0, remaining - elapsed);
-    clearTimeout(timeout);
-    timeout = null;
-    toast.classList.add('toast--paused');
-  };
-
-  const resumeTimer = () => {
-    if (timeout || toast.dataset.removing) return;
-    startedAt = Date.now();
-    timeout = setTimeout(removeToast, remaining);
-    toast.classList.remove('toast--paused');
-  };
-
-  toast._pauseToast = pauseTimer;
-  toast._resumeToast = resumeTimer;
-
-  const pauseAll = () => {
-    toastContainer
-      .querySelectorAll('.toast')
-      .forEach((node) => node._pauseToast?.());
-  };
-
-  const resumeAll = () => {
-    toastContainer
-      .querySelectorAll('.toast')
-      .forEach((node) => node._resumeToast?.());
-  };
-
-  actionBtn.addEventListener('click', async () => {
-    clearTimeout(timeout);
-    timeout = null;
-    removeToast();
-    try {
-      await onAction?.();
-    } catch {
-      // ignore
+  overlay?.addEventListener('click', (event) => {
+    if (event.target === overlay || event.target.closest('[data-close]')) {
+      close();
     }
   });
-
-  toast.addEventListener('mouseenter', pauseAll);
-  toast.addEventListener('mouseleave', resumeAll);
+  return close;
 }
 
 window.showToast = showToast;
@@ -281,6 +126,10 @@ export {
   // Confirm helpers
   showConfirm,
   showConfirmWithInput,
+
+  // Page modals
+  openModal,
+  bindModal,
 
   // Toast helpers
   showToast,

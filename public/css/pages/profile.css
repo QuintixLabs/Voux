@@ -1,0 +1,301 @@
+/*
+  public/css/pages/profile.css
+
+  The profile page and positioning a new photo.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Profile                                                                    */
+/* -------------------------------------------------------------------------- */
+.app .ui-row--photo {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.app .ui-row--photo > div.ui-menu-wrap {
+  flex: none;
+}
+
+.app .ui-row--photo > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .ui-row--photo > div:last-of-type {
+  flex: none;
+  text-align: right;
+}
+
+.app #profileName,
+.app #profileHandle {
+  display: block;
+}
+
+/* Keeps the line's height until the text is there */
+.app
+  :is(
+    #profileName,
+    #profileHandle,
+    #profileRoleText,
+    #profileDisplayText,
+    #profileUsernameText
+  ):empty::before {
+  content: '\200b';
+}
+
+.app #profileName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app #profileRoleText {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.app .ui-avatar--large {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+}
+
+.app .ui-photo {
+  position: relative;
+  display: block;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-primary);
+}
+
+.app .ui-photo:hover {
+  opacity: 1;
+}
+
+/* Darkens the photo and shows the pencil */
+.app .ui-photo__edit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.app .ui-photo__edit span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: #16181d;
+  color: #fff;
+}
+
+.app .ui-photo:is(:focus-visible, [aria-expanded='true']) .ui-photo__edit {
+  opacity: 1;
+}
+
+/* Only with a mouse. On touch screens the pencil shows once you tap the photo */
+@media (hover: hover) {
+  .app .ui-photo:hover .ui-photo__edit {
+      opacity: 1;
+    }
+}
+
+/* Opens to the right of the pencil */
+.app .ui-photo-menu {
+  top: 22px;
+  right: auto;
+  left: 56px;
+  display: none;
+  width: 160px;
+  padding: 4px;
+}
+
+.app .ui-photo-menu.is-open {
+  display: block;
+}
+
+.app .ui-photo-menu button {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+}
+
+.app .ui-photo-menu button + button {
+  margin-top: 2px;
+}
+
+.app .ui-photo-menu button:hover {
+  opacity: 1;
+  background: var(--bg-tertiary);
+}
+
+.app .ui-photo-menu #profileAvatarRemove {
+  color: #f87171;
+}
+
+.app .ui-photo-menu #profileAvatarRemove:hover {
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.app .ui-photo-menu button:disabled {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Positioning a new profile photo                                            */
+/* -------------------------------------------------------------------------- */
+.app .ui-crop {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 14px auto 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.app .ui-crop.is-dragging {
+  cursor: grabbing;
+}
+
+.app .ui-crop img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Darkens everything outside the circle */
+.app .ui-crop__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.app .ui-crop__ring path {
+  fill: rgba(0, 0, 0, 0.6);
+}
+
+.app .ui-crop__ring circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+}
+
+.app .ui-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  max-width: 100%;
+  margin: 10px auto 0;
+}
+
+/* Slider: a thin track that fills blue up to the handle */
+.app .ui-range {
+  --fill: 0%;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.app .ui-range:focus {
+  outline: none;
+}
+
+.app .ui-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+}
+
+.app .ui-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.app .ui-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.app .ui-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  -webkit-appearance: none;
+  transition: transform 0.15s ease;
+}
+
+.app .ui-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.app .ui-range:is(:hover, :active)::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.app .ui-range:is(:hover, :active)::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+.app .ui-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app .ui-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .app .ui-row--photo {
+      flex-wrap: wrap;
+    }
+
+  .app .ui-row--photo > div:last-of-type {
+      flex-basis: 100%;
+      text-align: left;
+    }
+}

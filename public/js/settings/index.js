@@ -11,7 +11,6 @@ import {
   // General toggles UI
   togglePrivate,
   toggleGuides,
-  statusLabel,
   allowModeUniqueInput,
   allowModeUnlimitedInput,
   throttleSelect,
@@ -21,12 +20,8 @@ import {
   // Backup UI
   downloadBackupBtn,
   restoreFileInput,
-  backupStatusLabel,
   backupDesc,
   autoBackupSection,
-  autoBackupToggle,
-  autoBackupSummary,
-  autoBackupBody,
   autoBackupPath,
   autoBackupPathValue,
   autoBackupFrequencyInput,
@@ -35,7 +30,6 @@ import {
   autoBackupWeekdayInput,
   autoBackupRetentionInput,
   autoBackupIncludeJsonInput,
-  saveAutoBackupBtn,
   runAutoBackupNowBtn,
 
   // API keys UI
@@ -50,7 +44,6 @@ import {
   apiKeyCountersField,
   apiKeyCountersInput,
   apiKeyCountersError,
-  apiKeyStatusLabel,
   apiKeysPagination,
   apiKeysPrevBtn,
   apiKeysNextBtn,
@@ -64,7 +57,6 @@ import {
   brandNameInputField,
   homeTitleInputField,
   themeSelect,
-  brandingStatusLabel,
   resetBrandingBtn,
 
   // Users UI
@@ -83,12 +75,10 @@ import {
   userDisplayInput,
   userRoleSelect,
   userPasswordInput,
-  userStatusLabel,
   userNameError,
   userCreateModal,
   userCreateCancel,
   userEditModal,
-  userEditMessage,
   userEditUsername,
   userEditDisplay,
   userEditPassword,
@@ -99,7 +89,6 @@ import {
   adminDefaultsOpen,
   adminPermModal,
   adminPermTitle,
-  adminPermMessage,
   adminPermGrid,
   adminPermSave,
   adminPermCancel,
@@ -121,14 +110,8 @@ import {
   ALLOWED_THEMES,
   themeHelper,
 
-  // Runtime defaults
-  DEFAULT_THROTTLE_SECONDS,
-
   // Admin permissions state
-  ADMIN_PERMISSION_ITEMS,
-
-  // Backup state
-  AUTO_BACKUP_WEEKDAYS
+  ADMIN_PERMISSION_ITEMS
 } from './shared/state.js';
 
 import {
@@ -144,20 +127,31 @@ import {
 } from './shared/ui.js';
 
 // Settings features
-import { createApiKeysManager } from './features/apiKeys.js';
-import { createUsersManager } from './features/users.js';
-import { createBackupManager } from './features/backup.js';
-import { createAdminPermissionsManager } from './features/adminPermissions.js';
-import { createBrandingManager } from './features/branding.js';
-import { createRuntimeManager } from './features/runtime.js';
-import { createTogglesManager } from './features/toggles.js';
+import { createApiKeysManager } from './features/apiKeys/index.js';
+import { createUsersManager } from './features/users/index.js';
+import { createBackupManager } from './features/backup/index.js';
+import { createAdminPermissionsManager } from './features/permissions/permissions.js';
+import { createBrandingManager } from './features/branding/branding.js';
+import { createRuntimeManager } from './features/runtime/runtime.js';
+import { createTogglesManager } from './features/runtime/toggles.js';
 
 // Settings core
 import { createSettingsTabsManager } from './core/tabs.js';
+import { createSaveBar } from '../utils/ui/saveBar.js';
 import { createSessionManager } from './core/session.js';
 import { createSettingsFormManager } from './core/form.js';
+import { createSettingsRefresh } from './core/refresh.js';
+import {
+  authFetch,
+  applyConfigUpdate,
+  formatTimestamp,
+  escapeHtml
+} from './shared/helpers.js';
 
 let activeUser = null;
+
+// Bar for unsaved changes (runtime, branding and automatic backups)
+const saveBar = createSaveBar();
 
 // Tabs manager
 const tabsManager = createSettingsTabsManager({
@@ -182,7 +176,6 @@ const apiKeysManager = createApiKeysManager({
   apiKeyCountersField,
   apiKeyCountersInput,
   apiKeyCountersError,
-  apiKeyStatusLabel,
   apiKeysPagination,
   apiKeysPrevBtn,
   apiKeysNextBtn,
@@ -226,12 +219,10 @@ const usersManager = createUsersManager({
   userDisplayInput,
   userRoleSelect,
   userPasswordInput,
-  userStatusLabel,
   userNameError,
   userCreateModal,
   userCreateCancel,
   userEditModal,
-  userEditMessage,
   userEditUsername,
   userEditDisplay,
   userEditPassword,
@@ -259,11 +250,7 @@ const backupManager = createBackupManager({
   // Backup UI
   downloadBackupBtn,
   restoreFileInput,
-  backupStatusLabel,
   autoBackupSection,
-  autoBackupToggle,
-  autoBackupSummary,
-  autoBackupBody,
   autoBackupPath,
   autoBackupPathValue,
   autoBackupFrequencyInput,
@@ -272,11 +259,12 @@ const backupManager = createBackupManager({
   autoBackupWeekdayInput,
   autoBackupRetentionInput,
   autoBackupIncludeJsonInput,
-  saveAutoBackupBtn,
   runAutoBackupNowBtn,
 
-  // Backup config state
-  AUTO_BACKUP_WEEKDAYS,
+  // Unsaved changes
+  saveBar,
+
+  // Backup config
   applyConfigUpdate,
 
   // Backup requests + feedback
@@ -296,7 +284,6 @@ const adminPermissionsManager = createAdminPermissionsManager({
   adminDefaultsOpen,
   adminPermModal,
   adminPermTitle,
-  adminPermMessage,
   adminPermGrid,
   adminPermSave,
   adminPermCancel,
@@ -326,7 +313,6 @@ const brandingManager = createBrandingManager({
   brandNameInputField,
   homeTitleInputField,
   themeSelect,
-  brandingStatusLabel,
   resetBrandingBtn,
 
   // Branding defaults
@@ -341,6 +327,9 @@ const brandingManager = createBrandingManager({
   showAlert,
   normalizeAuthMessage,
   modalConfirm,
+
+  // Unsaved changes
+  saveBar,
 
   // Branding helpers
   applyConfigUpdate,
@@ -373,12 +362,8 @@ const formManager = createSettingsFormManager({
 /* -------------------------------------------------------------------------- */
 const runtimeManager = createRuntimeManager({
   // Runtime UI
-  throttleSelect,
   purgeInactiveButton,
   inactiveHint,
-
-  // Runtime defaults
-  DEFAULT_THROTTLE_SECONDS,
 
   // Runtime requests + feedback
   authFetch,
@@ -387,21 +372,19 @@ const runtimeManager = createRuntimeManager({
   showAlert,
   normalizeAuthMessage,
   modalConfirm,
-  modalConfirmWithInput,
-
-  // Runtime state helpers
-  applyConfigUpdate,
-  setStatus: (text) => togglesManager.setStatus(text)
+  modalConfirmWithInput
 });
 
 /* -------------------------------------------------------------------------- */
 /* Toggles manager                                                            */
 /* -------------------------------------------------------------------------- */
 const togglesManager = createTogglesManager({
-  // Toggle UI
-  statusLabel,
+  // Runtime UI
+  togglePrivate,
+  toggleGuides,
   allowModeUniqueInput,
   allowModeUnlimitedInput,
+  throttleSelect,
 
   // Toggle requests + feedback
   authFetch,
@@ -410,8 +393,35 @@ const togglesManager = createTogglesManager({
   showAlert,
   normalizeAuthMessage,
 
+  // Unsaved changes
+  saveBar,
+
   // Toggle state helper
   applyConfigUpdate
+});
+
+/* -------------------------------------------------------------------------- */
+/* Refresh                                                                    */
+/* -------------------------------------------------------------------------- */
+const settingsRefresh = createSettingsRefresh({
+  authFetch,
+  saveBar,
+
+  // Lists
+  usersPager,
+  apiKeyPager,
+  renderUsersPage: usersManager.renderUsersPage,
+  renderApiKeys: apiKeysManager.renderApiKeys,
+
+  // Forms + permissions
+  formManager,
+  togglesManager,
+  adminPermissionsManager,
+  applyConfigUpdate,
+  getActiveUser: () => activeUser,
+  setActiveUser: (next) => {
+    activeUser = next;
+  }
 });
 
 /* -------------------------------------------------------------------------- */
@@ -420,10 +430,6 @@ const togglesManager = createTogglesManager({
 const sessionManager = createSessionManager({
   // Session-owned UI
   usersPager,
-  togglePrivate,
-  toggleGuides,
-  allowModeUniqueInput,
-  allowModeUnlimitedInput,
   autoBackupSection,
   backupDesc,
 
@@ -436,7 +442,6 @@ const sessionManager = createSessionManager({
   // Session data + feedback
   fetchSettings: (...args) => formManager.fetchSettings(...args),
   showToast,
-  setStatus: (text) => togglesManager.setStatus(text),
 
   // Session setup hooks
   setupBackupControls,
@@ -444,14 +449,11 @@ const sessionManager = createSessionManager({
   setupUsers,
   setupBrandingForm,
 
-  // Session toggle handlers
-  handleToggleChange: (...args) => togglesManager.handleToggleChange(...args),
-  handleAllowedModesChange: (...args) =>
-    togglesManager.handleAllowedModesChange(...args),
-
   // Session feature managers
+  togglesManager,
   runtimeManager,
   adminPermissionsManager,
+  settingsRefresh,
   populateForm: (...args) => formManager.populateForm(...args),
   initSettingsTabs: (allowedIds) => tabsManager.initSettingsTabs(allowedIds)
 });
@@ -471,18 +473,6 @@ function applyThemeClass(theme) {
   document.documentElement.setAttribute('data-theme', fallback);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Networking                                                                 */
-/* -------------------------------------------------------------------------- */
-function authFetch(url, options = {}) {
-  return fetch(url, {
-    credentials: 'include',
-    ...options,
-    headers: {
-      ...options.headers
-    }
-  });
-}
 // init
 sessionManager.start();
 
@@ -494,7 +484,7 @@ function setupBackupControls(canManageAutoBackups = false) {
 }
 
 function setupApiKeys() {
-  apiKeysManager.setup();
+  return apiKeysManager.setup();
 }
 
 function setupBrandingForm() {
@@ -503,62 +493,5 @@ function setupBrandingForm() {
 
 function setupUsers() {
   adminPermissionsManager.setup();
-  usersManager.setupUsers();
+  return usersManager.setupUsers();
 }
-
-function applyConfigUpdate(payload) {
-  const config = payload?.config;
-  if (config && window.VouxState?.setConfig) {
-    window.VouxState.setConfig(config);
-  } else if (window.VouxState?.clearConfig) {
-    window.VouxState.clearConfig();
-  }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Formatting                                                                 */
-/* -------------------------------------------------------------------------- */
-function formatTimestamp(value, options = {}) {
-  if (!value) return 'never';
-  try {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'never';
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      ...(options.includeYear ? { year: 'numeric' } : {})
-    });
-  } catch {
-    return 'never';
-  }
-}
-
-function escapeHtml(value) {
-  return String(value || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-/* -------------------------------------------------------------------------- */
-/* Hint tooltips                                                              */
-/* -------------------------------------------------------------------------- */
-(function () {
-  const icons = document.querySelectorAll('.hint-icon[data-tooltip]');
-  icons.forEach((icon) => {
-    icon.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const isOpen = icon.classList.contains('is-open');
-      icons.forEach((i) => i.classList.remove('is-open'));
-      if (!isOpen) {
-        icon.classList.add('is-open');
-      }
-    });
-  });
-  document.addEventListener('click', () => {
-    icons.forEach((i) => i.classList.remove('is-open'));
-  });
-})();

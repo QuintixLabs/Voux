@@ -4,8 +4,19 @@
   Session/auth routes.
 */
 
+const { visitorNetwork } = require('../../db/security/visitors');
+const {
+  hashPassword,
+  needsRehash,
+  padPasswordCheck
+} = require('../../db/security/crypto');
+const { checkPassword } = require('../../services/auth/passwords');
+
+const DUMMY_PASSWORD_HASH = hashPassword('voux-not-a-real-password');
+
 function registerAuthRoutes(app, deps) {
   const {
+    updateUser,
     // Auth serialization
     authenticateRequest,
     getOwnerId,
@@ -46,7 +57,18 @@ function registerAuthRoutes(app, deps) {
       .trim()
       .toLowerCase();
     const host = rawHost.replace(/^\[|\]$/g, '');
-    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+    const localHost =
+      host === 'localhost' || host === '127.0.0.1' || host === '::1';
+    // the Host header can be faked, so check the real address too
+    return localHost && isLocalAddress(getClientIp(req));
+  }
+
+  function isLocalAddress(ip) {
+    const value = String(ip || '').toLowerCase();
+    if (value === '::1' || /^127\./.test(value)) return true;
+    if (/^10\./.test(value) || /^192\.168\./.test(value)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(value)) return true;
+    return /^f[cd][0-9a-f]{2}:/.test(value) || /^fe[89ab][0-9a-f]:/.test(value);
   }
 
   function isSameOriginSetupRequest(req) {
@@ -104,7 +126,8 @@ function registerAuthRoutes(app, deps) {
       return res.status(409).json({ error: 'setup_required' });
     }
 
-    const ip = getClientIp(req);
+    // IPv6 counts per network
+    const ip = visitorNetwork(getClientIp(req));
     const block = checkLoginBlock(ip);
     if (block.blocked) {
       setRetryAfter(res, block.retryAfterSeconds);
@@ -119,7 +142,13 @@ function registerAuthRoutes(app, deps) {
     }
 
     const user = getUserByUsername(normalizedUsername);
-    if (!user || !verifyPassword(user.password_hash, password)) {
+    // same timing for unknown names
+    const passwordOk = verifyPassword(
+      user ? user.password_hash : DUMMY_PASSWORD_HASH,
+      password
+    );
+    if (user) padPasswordCheck(user.password_hash);
+    if (!user || !passwordOk) {
       const result = recordLoginFailure(ip);
       if (result.blocked) {
         setRetryAfter(res, result.retryAfterSeconds);
@@ -129,6 +158,10 @@ function registerAuthRoutes(app, deps) {
     }
     
     clearLoginFailures(ip);
+    // saved again with the stronger setting
+    if (needsRehash(user.password_hash)) {
+      updateUser(user.id, { password });
+    }
     const ttlMs =
       rememberDevice === true ? REMEMBER_DEVICE_TTL_MS : SESSION_TTL_MS;
     const { token } = createSession(user.id, ttlMs);
@@ -160,8 +193,9 @@ function registerAuthRoutes(app, deps) {
     if (!normalizedUsername || !password) {
       return res.status(400).json({ error: 'username_password_required' });
     }
-    if (String(password).length < 6) {
-      return res.status(400).json({ error: 'password_too_short' });
+    const problem = checkPassword(password, normalizedUsername);
+    if (problem) {
+      return res.status(400).json({ error: problem });
     }
 
     try {
@@ -185,6 +219,9 @@ function registerAuthRoutes(app, deps) {
     } catch (error) {
       if (error.message === 'username_exists') {
         return res.status(409).json({ error: 'username_exists' });
+      }
+      if (error.message === 'invalid_username') {
+        return res.status(400).json({ error: 'invalid_username' });
       }
       if (error.message === 'username_required') {
         return res.status(400).json({ error: 'username_required' });

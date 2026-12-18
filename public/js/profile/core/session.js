@@ -9,9 +9,12 @@
 /* -------------------------------------------------------------------------- */
 function createProfileSession(deps) {
   const {
+    profileName,
+    profileHandle,
     profileUsernameText,
     profileDisplayText,
     profileRoleText,
+    profileDeleteRow,
     setAvatarPreview,
     showToast
   } = deps;
@@ -38,8 +41,22 @@ function createProfileSession(deps) {
     }
   }
 
+  function setName(user) {
+    if (profileName)
+      profileName.textContent = user.displayName || user.username || '';
+    if (profileHandle)
+      profileHandle.textContent = user.username ? `@${user.username}` : '';
+  }
+
+  // The owner can't delete their account
+  function showDeleteRow(user) {
+    profileDeleteRow?.classList.toggle('hidden', user.isOwner !== false);
+  }
+
   function applyCachedProfile(user) {
     if (!user) return;
+    setName(user);
+    showDeleteRow(user);
     if (profileUsernameText)
       profileUsernameText.textContent = user.username || '';
     if (profileDisplayText) {
@@ -60,6 +77,10 @@ function createProfileSession(deps) {
 
   function syncProfile(updated) {
     if (!updated) return;
+    setName({
+      displayName: updated.displayName,
+      username: updated.username || profileUsernameText?.textContent
+    });
 
     if (profileDisplayText) {
       profileDisplayText.textContent = updated.displayName || 'No display name';
@@ -106,6 +127,15 @@ function createProfileSession(deps) {
     );
   }
 
+  // The top bar got newer info, for example a photo changed in another browser
+  let lastUser = '';
+  document.addEventListener('voux:session-updated', (event) => {
+    const user = event.detail?.user;
+    if (!user || JSON.stringify(user) === lastUser) return;
+    lastUser = JSON.stringify(user);
+    applyCachedProfile(user);
+  });
+
   async function loadProfile() {
     const revealPage = () => {
       document.documentElement.classList.remove('auth-pending');
@@ -143,7 +173,7 @@ function createProfileSession(deps) {
 
       if (!result.ok) {
         if (result.unauthorized) {
-          window.location.href = '/dashboard';
+          window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
           return;
         }
         revealPage();
@@ -153,6 +183,8 @@ function createProfileSession(deps) {
 
       const user = result.data?.user || {};
       revealPage();
+      setName(user);
+      showDeleteRow(user);
 
       if (profileUsernameText)
         profileUsernameText.textContent = user.username || '';

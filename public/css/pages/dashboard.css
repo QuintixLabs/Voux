@@ -1,0 +1,951 @@
+/*
+  public/css/pages/dashboard.css
+
+  The dashboard: counter list, filters, tags, selection and the color picker.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Layout                                                                     */
+/* -------------------------------------------------------------------------- */
+body[data-page="dashboard"].dashboard-initializing .page,
+body[data-page="dashboard"].dashboard-initializing [data-footer-root] {
+  visibility: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Embed result + preview                                                     */
+/* -------------------------------------------------------------------------- */
+.counter-copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.counter-copy__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: column;
+  min-width: 154px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  padding: 0.4rem;
+  z-index: 5;
+}
+
+.counter-copy__menu::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--bg-tertiary);
+  border-top: 1px solid var(--border-primary);
+  border-left: 1px solid var(--border-primary);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.counter-copy__menu.is-open {
+  display: flex;
+}
+
+.counter-copy__menu button {
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.counter-copy__menu button:hover {
+  background: var(--bg-secondary);
+}
+
+.counter-copy__menu button .icon {
+  width: 1rem;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard Search, Stats Range etc... stuff above the counter list u know   */
+/* -------------------------------------------------------------------------- */
+.tag-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard Counter Edit                                                     */
+/* -------------------------------------------------------------------------- */
+.counter-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.counter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard Counter List                                                     */
+/* -------------------------------------------------------------------------- */
+.counter-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.85rem 2.5rem 0.85rem 1rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.counter-select {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.05rem;
+}
+
+.counter-select input {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.counter-select input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.counter-select input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.counter-select input:checked::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.3rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--bg-primary);
+  border-bottom: 2px solid var(--bg-primary);
+  transform: translate(-50%, -58%) rotate(45deg);
+}
+
+.counter-meta__label {
+  font-weight: 600;
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.counter-meta__note {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 0.30rem;
+  margin-bottom: 0.10rem;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.counter-meta__note strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.counter-meta__note em {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.counter-meta__note s {
+  color: var(--text-tertiary);
+  text-decoration-thickness: 1.5px;
+}
+
+.counter-meta__note code {
+  display: inline-block;
+  padding: 0.08rem 0.36rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.counter-meta__note a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.counter-meta__note a strong,
+.counter-meta__note a em,
+.counter-meta__note a s,
+.counter-meta__note a code {
+  color: inherit;
+}
+
+.counter-meta__value {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  opacity: 0.90;
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.counter-activity {
+  margin-top: 0.6rem;
+  position: relative;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard Weekly Activity Bars                                             */
+/* -------------------------------------------------------------------------- */
+.activity-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  min-height: 58px;
+}
+
+.activity-bar {
+  flex: 0 1 52px; /* change activity-bars from here */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.activity-bar__track {
+  width: 100%;
+  height: 52px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.activity-bar__fill {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.12));
+  border-radius: 0px 0px 0 0;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.activity-bar__fill--empty {
+  opacity: 0.35;
+}
+
+.activity-bar__label {
+  font-size: 0.65rem;
+  color: var(--text-tertiary);
+}
+
+.activity-bar:hover .activity-bar__track {
+  border-color: var(--border-hover);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Admin filters + tags                                                       */
+/* -------------------------------------------------------------------------- */
+.tag-count-hint {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  text-align: left;
+}
+
+.counter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+/* Tag filter dropdown: keep actions fixed and truncate long names. */
+.tag-dialog {
+  max-width: 420px;
+  background: var(--bg-primary);
+  border-radius: 16px;
+  border: 1px solid var(--border-primary);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tag-dialog__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.tag-dialog__hint {
+  margin: 0rem 0 0.1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.tag-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tag-dialog__field input[type='text'] {
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  padding: 0.45rem 0.6rem;
+  color: var(--text-primary);
+}
+
+.tag-dialog__color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tag-dialog__color-swatch {
+  width: 46px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+  padding: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Pickr overrides                                                            */
+/* -------------------------------------------------------------------------- */
+.pickr {
+  width: 100%;
+}
+
+.tag-dialog__color-value {
+  font-family: var(--font-code);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Misc                                                                       */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .savebtn {
+      padding: 0.75rem 1rem;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fields                                                                     */
+/* -------------------------------------------------------------------------- */
+.app .ui-label small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.app .ui-label .ui-title {
+  flex: none;
+  margin-right: 12px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page header, toolbar, menus                                                */
+/* -------------------------------------------------------------------------- */
+.app .ui-count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.app .ui-head .ui-count {
+  margin: 3px auto 0 2px;
+}
+
+.app .ui-pager .ui-count {
+  display: none;
+}
+
+.app .ui-filter {
+  display: grid;
+  gap: 14px;
+  width: 250px;
+  padding: 14px;
+}
+
+/* A blue dot next to the parts of the filter menu that aren't on their default */
+.app .ui-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 auto 0 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.app .is-changed > .ui-dot {
+  display: inline-block;
+}
+
+/* Inside the checkbox's label: the same space as the others, and not clickable */
+.app .ui-check > .ui-dot {
+  margin-left: -3px;
+  cursor: default;
+}
+
+.app #resetFilters {
+  width: 100%;
+}
+
+.app .ui-filter .ui-select {
+  width: 100%;
+}
+
+.app .ui-filter__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.app .ui-filter__buttons .btn {
+  width: 100%;
+  padding: 0 8px;
+}
+
+/* Tags wrap inside a box and scroll, so a long list never stretches the page */
+.app .ui-tag-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  max-height: 116px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-primary);
+}
+
+.app .ui-pager--center {
+  justify-content: center;
+}
+
+/* "..." next to New counter */
+.app .ui-more-menu {
+  top: calc(100% + 14px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.app .ui-more-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 0;
+  background: none;
+  color: var(--danger-text);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.app .ui-more-menu button:not(.hidden) + button {
+  border-top: 1px solid var(--line);
+}
+
+.app .ui-more-menu button:hover {
+  opacity: 1;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tags                                                                       */
+/* -------------------------------------------------------------------------- */
+.app .ui-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tag-color), transparent 45%);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* A tag you can turn on and off */
+.app .ui-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 4px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--tag-color), transparent 45%);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+/* pencil and x */
+.app .ui-chip button {
+  position: relative; /* above the checkbox, which covers the whole tag */
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.app .ui-chip button:hover {
+  background: color-mix(in srgb, var(--text-primary), transparent 85%);
+  opacity: 1;
+}
+
+.app .ui-chip button .icon {
+  font-size: 13px;
+}
+
+.app .ui-chip span {
+  margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app .ui-chip:hover {
+  border-color: var(--tag-color);
+  color: var(--text-primary);
+}
+
+.app .ui-chip:has(:checked) {
+  border-color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color), transparent 72%);
+  color: var(--text-primary);
+}
+
+.app .ui-chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app :is(main, .modal) .ui-chip input[type='checkbox'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Counter cards                                                              */
+/* -------------------------------------------------------------------------- */
+.app .counter-row {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.app .counter-row.counter-row--selected {
+  border-color: var(--accent);
+  background: var(--bg-secondary);
+}
+
+/* the same width with or without (2) after Filter */
+.app #tagFilterButton {
+  width: 118px;
+}
+
+.app .counter-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.app .counter-select {
+  position: static;
+  padding: 3px 0 0;
+}
+
+.app .counter-main {
+  flex: 1;
+  min-width: 0;
+  padding-right: 16px;
+}
+
+.app .counter-meta__label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.app .counter-line,
+.app .counter-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--muted);
+}
+
+/* Tags have their own line and are never wider than the day bars below */
+.app .counter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 400px;
+}
+
+.app .counter-tags__more {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.app .counter-tags__more:hover {
+  opacity: 1;
+  border-color: var(--line-strong);
+  color: var(--text-primary);
+}
+
+.app .counter-total {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.app .counter-meta__value {
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 1;
+}
+
+/* Phones: when the name and number don't fit side by side, the number moves
+   to its own line, so a long name isn't squeezed to one letter. The checkbox
+   stays in its corner, so the name and ID never move */
+@media (max-width: 600px) {
+  .app .counter-top {
+    position: relative;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .app .counter-top:has(> .counter-select:not(.hidden)) {
+    padding-left: 30px;
+  }
+
+  .app .counter-top > .counter-select {
+    position: absolute;
+    top: 0;
+    right: auto;
+    left: 0;
+  }
+
+  .app .counter-main {
+    flex: 1 1 auto;
+  }
+
+  .app .counter-total {
+    margin-left: auto;
+  }
+}
+
+.app .counter-meta__range {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app .counter-meta__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.app .counter-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.app .counter-fact.is-inactive {
+  color: #e3b341;
+}
+
+.app .counter-fact .icon {
+  color: inherit;
+}
+
+.app .counter-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 0 0 auto;
+}
+
+.app .counter-empty {
+  padding: 40px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Copy menu */
+.app .counter-copy .counter-copy__menu {
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  min-width: 150px;
+  gap: 2px;
+  padding: 4px;
+  border-color: var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  transform: none;
+  z-index: 20;
+}
+
+.app .counter-copy .counter-copy__menu::before {
+  content: none;
+}
+
+.app .counter-copy .counter-copy__menu button {
+  transition: none;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.app .counter-copy .counter-copy__menu button:hover {
+  opacity: 1;
+  background: var(--bg-tertiary);
+}
+
+.app .counter-copy .counter-copy__menu .icon {
+  width: 16px;
+  color: var(--muted);
+}
+
+/* Week of activity */
+.app .counter-activity {
+  margin: 0;
+}
+
+.app .activity-bars {
+  gap: 6px;
+  min-height: 0;
+}
+
+.app .activity-bar {
+  flex: 1;
+  max-width: 52px;
+  gap: 4px;
+  cursor: default;
+}
+
+.app .activity-bar__track {
+  height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+}
+
+.app .activity-bar__fill {
+  background: color-mix(in srgb, var(--accent), var(--bg-tertiary) 55%);
+}
+
+.app .activity-bar.is-today .activity-bar__fill {
+  background: var(--accent);
+}
+
+.app .activity-bar.is-today .activity-bar__label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.app .activity-bar__fill--empty {
+  height: 0 !important;
+}
+
+.app .activity-bar__label {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.app .activity-bar.is-active .activity-bar__track {
+  background: color-mix(in srgb, var(--bg-tertiary), #fff 8%);
+}
+
+.app .activity-bar.is-active .activity-bar__label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Unsaved changes bar                                                        */
+/* -------------------------------------------------------------------------- */
+.app .ui-selectbar .ui-link {
+  color: var(--accent);
+}
+
+.app .ui-selectbar .ui-link:hover {
+  text-decoration: underline;
+}
+
+.app .ui-selectbar .ui-link[aria-busy] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Small screens                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  /* The icons are on their own line here, not squeezed under the last hit */
+  .app .counter-bottom {
+      row-gap: 14px;
+    }
+
+  .app #tagFilterControls {
+      position: static;
+    }
+
+  .app .ui-filter {
+      max-width: 100%;
+    }
+
+  .app .ui-pager--center {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+    }
+
+  .app .ui-pager--center > span:first-child {
+      margin: 0;
+    }
+
+  .app .ui-head .ui-count {
+      display: none;
+    }
+
+  .app .ui-pager .ui-count {
+      display: block;
+    }
+
+  .app .activity-bars {
+      gap: 4px;
+    }
+
+  .app .counter-row {
+      padding: 16px;
+    }
+}
+
+/* Very small phones: a long "Select all 12,000" still has to fit */
+@media (max-width: 400px) {
+  .app #createCard {
+      padding: 0 10px;
+    }
+
+  .app .ui-selectbar .ui-link {
+      font-size: 13px;
+    }
+}
+
+/* No room for the plus next to the title */
+@media (max-width: 350px) {
+  .app #createCard .icon {
+      display: none;
+    }
+}

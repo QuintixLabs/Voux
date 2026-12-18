@@ -69,7 +69,7 @@ function createSettingsFormManager(deps) {
         const labelSeconds = Number.isFinite(seconds) ? seconds : 0;
         const pretty =
           labelSeconds === 1 ? '1 second' : `${labelSeconds} seconds`;
-        option.textContent = `Throttle to ${pretty} per visitor`;
+        option.textContent = pretty;
         option.dataset.custom = 'true';
         throttleSelect.appendChild(option);
       }

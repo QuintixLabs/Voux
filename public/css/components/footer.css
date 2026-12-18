@@ -1,0 +1,260 @@
+/*
+  public/css/components/footer.css
+
+  The footer.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Footer                                                                     */
+/* -------------------------------------------------------------------------- */
+.footer {
+  padding: 32px 24px;
+  border-top: 1px solid var(--border-primary);
+  margin-top: 3rem;
+}
+
+.footer__content {
+  max-width: 720px; /* as wide as the cards */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+/* 
+  MODIFY FOOTER FROM HERE 
+*/
+.footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) auto auto auto;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* No "Social": its column would leave a gap on the right */
+@media (min-width: 701px) {
+  .footer__grid:not(:has(.footer__socials)) {
+      grid-template-columns: minmax(0, 230px) auto auto;
+    }
+}
+
+/* Same spot as the cards, with and without a scrollbar (see ui.css) */
+@media (min-width: 820px) {
+  .footer__content {
+      position: relative;
+      left: calc((100vw - 100% - 48px) / 2);
+    }
+}
+
+/* Mobile: Links and Legal next to each other, the rest below */
+@media (max-width: 700px) {
+  .footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 16px;
+    }
+
+  .footer__about,
+    .footer__socials {
+      grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+  .footer {
+      padding: 32px 16px;
+    }
+}
+
+.footer__about,
+.footer__links,
+.footer__socials {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer__links {
+  align-items: flex-start;
+}
+
+.footer__links h3,
+.footer__socials h3,
+.footer__about h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.footer__about p {
+  max-width: 45ch;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.footer__links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  
+  border-radius: 6px;
+}
+
+.footer__links a:hover {
+  color: var(--text-primary);
+}
+
+[data-footer-root] {
+  min-height: 200px;
+}
+
+body[data-page="settings"].settings-footer-hidden [data-footer-root] {
+  display: none;
+}
+
+.footer__social-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer__social-links a {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.footer__social-links a:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+  background: var(--bg-tertiary);
+}
+
+.footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.footer__version {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.footer__update-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer__update {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.footer__update:hover {
+  color: #f87171;
+}
+
+.footer__update-tooltip {
+  position: absolute;
+  bottom: calc(100% + 15px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  z-index: 2;
+  text-decoration: none;
+}
+
+.footer__update-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+
+.footer__update-wrap.is-open .footer__update-tooltip {
+  opacity: 1;
+  pointer-events: auto;
+  animation: footer-tooltip-in 0.18s ease;
+}
+
+.footer__update-wrap.is-closing .footer__update-tooltip {
+  opacity: 0;
+  pointer-events: none;
+  animation: footer-tooltip-out 0.18s ease;
+}
+
+@keyframes footer-tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes footer-tooltip-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.footer__bottom a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.footer__bottom a:hover {
+  color: var(--text-primary);
+}
+
+.footer .icon {
+  font-size: 1rem;
+}

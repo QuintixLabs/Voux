@@ -1,0 +1,326 @@
+/*
+  public/css/components/modal.css
+
+  Modals, alerts and confirms (js/utils/ui/modal.js).
+*/
+
+/* -------------------------------------------------------------------------- */
+/* Modals                                                                     */
+/* -------------------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 200;
+}
+
+.modal-overlay--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 18px;
+  padding: 1.5rem;
+  max-height: 90vh;
+  overflow: auto;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay--open .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+}
+
+.modal__message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.modal__message strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.modal__message hr {
+  border: 0;
+  border-top: 1px solid var(--text-tertiary);
+  margin: 0.80rem 0 0.80rem;
+}
+
+.modal__input-wrap {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.modal__input-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.modal__input {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.modal__input::placeholder {
+  color: var(--text-secondary);
+}
+
+.modal__input-hint {
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.modal__input-error {
+  display: block;
+  font-size: 0.82rem;
+  color: #fca5a5;
+  line-height: 1.2;
+  margin-top: 0rem;
+  max-height: 3em;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.15s ease, transform 0.15s ease, max-height 0.15s ease, margin 0.15s ease;
+}
+
+.modal__input-error.is-hidden {
+  opacity: 0;
+  transform: translateY(-4px);
+  visibility: hidden;
+  max-height: 0;
+  margin-top: 0;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.modal__button {
+  min-width: 120px;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border 0.15s ease;
+}
+
+.modal__button--primary {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.modal__button--danger {
+  background: #ef4444;
+  color: #fff;
+}
+
+.modal__button--ghost {
+  background: transparent;
+  border-color: var(--border-primary);
+  color: var(--text-primary);
+}
+
+.modal__button:hover {
+  filter: brightness(1.05);
+}
+
+.modal__button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.modal:focus,
+.modal:focus-visible {
+  outline: none;
+}
+
+.app .modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 48px);
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+/* As wide as the window with or without a scrollbar, so a modal doesn't jump
+   sideways when the scrollbar comes back while it closes */
+.app .modal-overlay {
+  right: auto;
+  width: 100vw;
+}
+
+/* Closed modals can't be reached with Tab */
+.app .modal-overlay[aria-hidden] {
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+
+.app .modal-overlay[aria-hidden].modal-overlay--open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.app .modal h2,
+.app .modal .modal__title,
+.app .modal .tag-dialog__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Title and buttons stay in view when a small screen makes the modal scroll */
+.app .ui-modal__head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 12px 20px;
+  background: var(--bg-secondary);
+}
+
+.app .ui-modal__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+
+.app .ui-modal__foot,
+.app .modal .modal__actions,
+.app .modal .tag-dialog__actions {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-secondary);
+}
+
+.app .ui-modal__left {
+  margin-right: auto;
+}
+
+/* Alerts and confirms from utils/ui/modal.js, and the tag dialogs */
+.app .modal > .modal__title,
+.app .modal > .tag-dialog__title {
+  padding: 18px 20px 0;
+}
+
+.app .modal > .modal__message,
+.app .modal > .tag-dialog__hint {
+  margin: 0;
+  padding: 8px 20px 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app .modal > .modal__input-wrap {
+  margin: 0;
+  padding: 0 20px 20px;
+}
+
+.app .modal .modal__input-hint {
+  color: var(--muted);
+}
+
+.app .modal > .modal__actions,
+.app .modal > .tag-dialog__actions {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Add | Remove: lines up with the title, 20px in like the rest */
+.app .modal .tag-dialog__mode {
+  flex: none;
+  width: 200px;
+  margin: 0 20px 16px;
+}
+
+.app .modal .tag-dialog__mode[hidden] {
+  display: none;
+}
+
+.app .modal.tag-dialog {
+  gap: 0;
+}
+
+.app .modal > .tag-dialog__field {
+  gap: 6px;
+  padding: 0 20px 20px;
+}
+
+.app .modal .tag-dialog__color-swatch {
+  border-radius: 6px;
+}
+
+.app .ui-permission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.app .ui-permission span {
+  flex: 1;
+}
+
+.app .ui-permission small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}

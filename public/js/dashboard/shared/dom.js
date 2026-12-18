@@ -7,17 +7,7 @@
 /* -------------------------------------------------------------------------- */
 /* Auth + shell refs                                                          */
 /* -------------------------------------------------------------------------- */
-export const loginCard = document.querySelector('#loginCard');
 export const dashboardCard = document.querySelector('#dashboardCard');
-export const adminForm = document.querySelector('#admin-form');
-export const loginUsernameInput = document.querySelector('#loginUsername');
-export const loginPasswordInput = document.querySelector('#loginPassword');
-export const loginRememberDeviceInput = document.querySelector(
-  '#loginRememberDevice'
-);
-export const loginError = document.querySelector('#loginError');
-export const loginStatus = document.querySelector('#loginStatus');
-export const dashboardSubtitle = document.querySelector('#dashboardSubtitle');
 
 /* -------------------------------------------------------------------------- */
 /* Selection refs                                                             */
@@ -35,13 +25,20 @@ export const clearSelectionBtn = document.querySelector('#clearSelection');
 /* -------------------------------------------------------------------------- */
 export const adminControls = document.querySelector('#adminControls');
 export const counterListEl = document.querySelector('#counterList');
+export const moreWrap = document.querySelector('#moreWrap');
+export const moreButton = document.querySelector('#moreButton');
+export const moreMenu = document.querySelector('#moreMenu');
 export const deleteAllBtn = document.querySelector('#deleteAll');
 export const deleteFilteredBtn = document.querySelector('#deleteFiltered');
 export const paginationEl = document.querySelector('#adminPagination');
 export const prevPageBtn = document.querySelector('#prevPage');
 export const nextPageBtn = document.querySelector('#nextPage');
-export const paginationInfo = document.querySelector('#paginationInfo');
+export const pageInput = document.querySelector('#pageInput');
+export const pageTotal = document.querySelector('#pageTotal');
 export const counterTotalValue = document.querySelector('#counterTotalValue');
+export const counterTotalBottom = document.querySelector(
+  '#counterTotalBottom'
+);
 export const counterSearchInput = document.querySelector('#counterSearchInput');
 export const counterSearchClear = document.querySelector('#counterSearchClear');
 
@@ -52,29 +49,12 @@ export const createForm = document.querySelector('#create-admin-form');
 export const createLabelInput = document.querySelector('#adminLabel');
 export const createNoteInput = document.querySelector('#adminNote');
 export const createStartInput = document.querySelector('#adminStartValue');
-export const adminEmbedBlock = document.querySelector('#adminEmbedBlock');
-export const adminEmbedSnippetCode = document.querySelector(
-  '#adminEmbedSnippetCode'
-);
-export const adminEmbedSvgSnippetCode = document.querySelector(
-  '#adminEmbedSvgSnippetCode'
-);
-export const embedToggles = Array.from(
-  document.querySelectorAll('.embed-toggle')
-);
-export const embedPanels = Array.from(
-  document.querySelectorAll('[data-embed-panel]')
-);
-export const embedDescs = Array.from(
-  document.querySelectorAll('[data-embed-desc]')
-);
 export const createCard = document.querySelector('#createCard');
+export const createModal = document.querySelector('#createModal');
+export const createSubmitBtn = document.querySelector('#createSubmit');
 export const adminCooldownSelect = document.querySelector(
   '#adminCooldownSelect'
 );
-export const adminPreview = document.querySelector('#adminPreview');
-export const adminPreviewTarget = document.querySelector('#adminPreviewTarget');
-
 /* -------------------------------------------------------------------------- */
 /* Filter refs                                                                */
 /* -------------------------------------------------------------------------- */
@@ -83,7 +63,6 @@ export const sortFilterSelect = document.querySelector('#sortFilter');
 export const activityRangeControls = document.querySelector(
   '#activityRangeControls'
 );
-export const adminThrottleHint = document.querySelector('#adminThrottleHint');
 
 /* -------------------------------------------------------------------------- */
 /* Tag refs                                                                   */
@@ -96,15 +75,24 @@ export const clearTagFilterBtn = document.querySelector('#clearTagFilter');
 export const tagFilterCreateBtn = document.querySelector('#tagFilterCreate');
 export const createTagPicker = document.querySelector('#createTagPicker');
 export const createTagManageBtn = document.querySelector('#createTagManage');
-export const createTagCounterHint = document.querySelector(
-  '#createTagCounterHint'
-);
 export const tagFilterCountHint = document.querySelector('.tag-count-hint');
+
+/* -------------------------------------------------------------------------- */
+/* Edit counter refs                                                          */
+/* -------------------------------------------------------------------------- */
+export const editModal = document.querySelector('#editModal');
+export const editForm = document.querySelector('#editForm');
+export const editLabelInput = document.querySelector('#editLabel');
+export const editValueInput = document.querySelector('#editValue');
+export const editNoteInput = document.querySelector('#editNote');
+export const editTagPicker = document.querySelector('#editTagPicker');
+export const editTagCreateBtn = document.querySelector('#editTagCreate');
+export const editTagDisabledHint = document.querySelector('#editTagDisabled');
+export const editSaveBtn = document.querySelector('#editSave');
 
 /* -------------------------------------------------------------------------- */
 /* Misc refs                                                                  */
 /* -------------------------------------------------------------------------- */
-export const topPaginationInfo = document.querySelector('#topPaginationInfo');
 export const ownerFilterWrap = document.querySelector('#ownerFilterWrap');
 export const ownerFilterToggle = document.querySelector('#ownerFilterToggle');
 export const themeHelper = window.VouxTheme;

@@ -1,19 +1,17 @@
 /*
   src/routes/settings/general.js
 
-  Settings/admin metadata/tag/api-key routes.
+  Runtime and branding settings, and running a backup.
 */
 
 function registerSettingsRoutes(app, deps) {
   const {
     // Auth guards
     requireAdmin,
-    requireAuth,
     authenticateRequest,
     hasAdminPermission,
     getOwnerId,
     getEffectiveAdminPermissions,
-    getCounter,
 
     // Config state
     getConfig,
@@ -26,23 +24,7 @@ function registerSettingsRoutes(app, deps) {
     INACTIVE_THRESHOLD_DAYS,
 
     // Backup services
-    backupService,
-
-    // Tags
-    listTagCatalog,
-    addTagToCatalog,
-    updateTagInCatalog,
-    removeTagFromCatalog,
-    removeTagAssignments,
-
-    // API keys
-    listApiKeys,
-    createApiKey,
-    deleteApiKey,
-
-    // Counter cleanup
-    deleteInactiveCountersOlderThan,
-    deleteInactiveCountersOlderThanForOwner
+    backupService
   } = deps;
 
   /* -------------------------------------------------------------------------- */
@@ -201,270 +183,6 @@ function registerSettingsRoutes(app, deps) {
       console.error('Manual backup failed', error);
       return res.status(500).json({ error: 'backup_failed' });
     }
-  });
-
-  /* -------------------------------------------------------------------------- */
-  /* Admin permissions                                                          */
-  /* -------------------------------------------------------------------------- */
-  app.get('/api/admin-permissions', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    const ownerId = getOwnerId();
-
-    if (!ownerId || auth?.user?.id !== ownerId) {
-      return res.status(403).json({ error: 'owner_only' });
-    }
-
-    const cfg = getConfig();
-    return res.json({
-      defaults: cfg.adminPermissions || {},
-      overrides: cfg.adminPermissionOverrides || {}
-    });
-  });
-
-  app.post('/api/admin-permissions', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    const ownerId = getOwnerId();
-
-    if (!ownerId || auth?.user?.id !== ownerId) {
-      return res.status(403).json({ error: 'owner_only' });
-    }
-
-    const { defaults } = req.body || {};
-    if (!defaults || typeof defaults !== 'object') {
-      return res.status(400).json({ error: 'invalid_permissions' });
-    }
-
-    const updated = updateConfig({ adminPermissions: defaults });
-    return res.json({ defaults: updated.adminPermissions || {} });
-  });
-
-  app.post('/api/admin-permissions/:id', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    const ownerId = getOwnerId();
-
-    if (!ownerId || auth?.user?.id !== ownerId) {
-      return res.status(403).json({ error: 'owner_only' });
-    }
-
-    const userId = String(req.params.id || '').trim();
-    if (!userId) {
-      return res.status(400).json({ error: 'user_id_required' });
-    }
-
-    const { override } = req.body || {};
-    const cfg = getConfig();
-    const overrides = { ...(cfg.adminPermissionOverrides || {}) };
-    if (
-      !override ||
-      typeof override !== 'object' ||
-      !Object.keys(override).length
-    ) {
-      delete overrides[userId];
-    } else {
-      overrides[userId] = override;
-    }
-
-    const updated = updateConfig({ adminPermissionOverrides: overrides });
-    return res.json({ overrides: updated.adminPermissionOverrides || {} });
-  });
-
-  /* -------------------------------------------------------------------------- */
-  /* Tags                                                                       */
-  /* -------------------------------------------------------------------------- */
-  app.get('/api/tags', requireAuth, (req, res) => {
-    const auth = authenticateRequest(req);
-
-    if (!auth || auth.type === 'key') {
-      return res.status(401).json({ error: 'unauthorized' });
-    }
-    
-    return res.json({ tags: listTagCatalog(auth.user.id) });
-  });
-
-  app.post('/api/tags', requireAuth, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (!auth || auth.type === 'key') {
-      return res.status(401).json({ error: 'unauthorized' });
-    }
-    
-    const { name, color } = req.body || {};
-    try {
-      const tag = addTagToCatalog({ name, color, ownerId: auth.user.id });
-      return res.status(201).json({ tag });
-    } catch (error) {
-      if (error.message === 'tag_exists') {
-        return res.status(409).json({ error: 'Tag already exists.' });
-      }
-
-      if (error.message === 'name_required') {
-        return res.status(400).json({ error: 'Tag name required.' });
-      }
-      
-      return res.status(400).json({
-        error: error.message || 'Failed to create tag.'
-      });
-    }
-  });
-
-  app.patch('/api/tags/:id', requireAuth, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (!auth || auth.type === 'key') {
-      return res.status(401).json({ error: 'unauthorized' });
-    }
-
-    const tagId = String(req.params.id || '').trim();
-    if (!tagId) {
-      return res.status(400).json({ error: 'tag_id_required' });
-    }
-    
-    const { name, color } = req.body || {};
-    try {
-      const updated = updateTagInCatalog(tagId, { name, color }, auth.user.id);
-      if (!updated) {
-        return res.status(404).json({ error: 'tag_not_found' });
-      }
-      return res.json({ tag: updated });
-    } catch (error) {
-      if (error.message === 'tag_exists') {
-        return res.status(409).json({ error: 'Tag already exists.' });
-      }
-
-      if (error.message === 'name_required') {
-        return res.status(400).json({ error: 'Tag name required.' });
-      }
-
-      return res.status(400).json({
-        error: error.message || 'Failed to update tag.'
-      });
-    }
-  });
-
-  app.delete('/api/tags/:id', requireAuth, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (!auth || auth.type === 'key') {
-      return res.status(401).json({ error: 'unauthorized' });
-    }
-
-    const tagId = String(req.params.id || '').trim();
-    if (!tagId) {
-      return res.status(400).json({ error: 'tag_id_required' });
-    }
-
-    const removed = removeTagFromCatalog(tagId, auth.user.id);
-    if (!removed) {
-      return res.status(404).json({ error: 'tag_not_found' });
-    }
-    
-    const cleared = removeTagAssignments(tagId);
-    return res.json({ ok: true, removed, cleared });
-  });
-
-  /* -------------------------------------------------------------------------- */
-  /* API keys                                                                   */
-  /* -------------------------------------------------------------------------- */
-  app.get('/api/api-keys', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
-      return res.status(403).json({ error: 'admin_permission_denied' });
-    }
-    const keys = listApiKeys();
-    return res.json({ keys });
-  });
-
-  app.post('/api/api-keys', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
-      return res.status(403).json({ error: 'admin_permission_denied' });
-    }
-
-    // only let admins create api limited keys for their counters
-    const ownerId = getOwnerId();
-    const requesterIsOwner = Boolean(ownerId && auth?.user?.id === ownerId);
-    const { name, scope = 'global', counters } = req.body || {};
-    if (
-      auth?.type === 'admin' &&
-      scope !== 'limited' &&
-      !hasAdminPermission(auth, 'danger')
-    ) {
-      return res.status(403).json({ error: 'danger_permission_required' });
-    }
-    try {
-      const allowed = Array.isArray(counters)
-        ? counters
-        : typeof counters === 'string'
-          ? counters
-              .split(/[\n,]/)
-              .map((value) => value.trim())
-              .filter(Boolean)
-          : [];
-      if (
-        auth?.type === 'admin' &&
-        scope === 'limited' &&
-        !requesterIsOwner &&
-        !hasAdminPermission(auth, 'danger')
-      ) {
-        const hasForbiddenCounter = allowed.some((counterId) => {
-          const counter = getCounter(counterId);
-          return !counter || counter.owner_id !== auth.user?.id;
-        });
-        if (hasForbiddenCounter) {
-          return res.status(403).json({ error: 'forbidden_counter_scope' });
-        }
-      }
-
-      const result = createApiKey({ name, scope, counters: allowed });
-      return res.status(201).json({ key: result.key, token: result.token });
-    } catch (error) {
-      const message =
-        error.message === 'counters_required'
-          ? 'Provide at least one counter ID for limited keys.'
-          : error.message === 'name_required'
-            ? 'Name is required.'
-            : error.message || 'failed_to_create_key';
-      return res.status(400).json({ error: message });
-    }
-  });
-
-  app.delete('/api/api-keys/:id', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-    if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
-      return res.status(403).json({ error: 'admin_permission_denied' });
-    }
-
-    const removed = deleteApiKey(req.params.id);
-    if (!removed) {
-      return res.status(404).json({ error: 'api_key_not_found' });
-    }
-
-    return res.json({ ok: true });
-  });
-
-  /* -------------------------------------------------------------------------- */
-  /* Counter cleanup                                                            */
-  /* -------------------------------------------------------------------------- */
-  app.post('/api/counters/purge-inactive', requireAdmin, (req, res) => {
-    const auth = authenticateRequest(req);
-
-    const requestedDays = Number(req.body?.days);
-    const safeDays = Math.max(
-      1,
-      Number.isFinite(requestedDays)
-        ? Math.round(requestedDays)
-        : INACTIVE_THRESHOLD_DAYS
-    );
-    const ownerId = getOwnerId();
-    const requesterIsOwner = Boolean(ownerId && auth?.user?.id === ownerId);
-    const canDanger = auth?.type === 'admin' && hasAdminPermission(auth, 'danger');
-    const removed =
-      requesterIsOwner || canDanger
-        ? deleteInactiveCountersOlderThan(safeDays)
-        : deleteInactiveCountersOlderThanForOwner(safeDays, auth?.user?.id);
-    return res.json({
-      ok: true,
-      removed,
-      days: safeDays,
-      scope: requesterIsOwner || canDanger ? 'global' : 'own'
-    });
   });
 }
 

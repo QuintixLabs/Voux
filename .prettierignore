@@ -1,6 +1,7 @@
 # Misc
 node_modules/
-data/
+/data/
+dist/
 .env
 .env.*
 package-lock.json
