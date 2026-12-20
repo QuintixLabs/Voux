@@ -149,6 +149,9 @@ function initializeSchema(db) {
   db.exec(
     'CREATE INDEX IF NOT EXISTS idx_counters_owner ON counters(owner_id)'
   );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_counters_created ON counters(created_at)'
+  );
   db.exec('CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)');
   db.exec(
     'CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash)'
