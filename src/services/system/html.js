@@ -12,6 +12,8 @@ const {
   inlineScripts
 } = require('../../utils/build/assets');
 
+const PAGE_DATA = '<!-- page data -->';
+
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
@@ -28,6 +30,8 @@ function createHtmlService(deps) {
     isDev,
     getConfig,
     getAppVersion,
+    authenticateRequest,
+    getPageData,
     isSignedIn
   } = deps;
   const htmlCache = new Map();
@@ -111,16 +115,19 @@ function createHtmlService(deps) {
   }
 
   function serveHtml(filename, status = 200) {
-    return (req, res) => {
+    return async (req, res) => {
       const html = loadHtmlTemplate(filename);
       if (!html) {
         return res.status(404).sendFile(notFoundPage);
       }
       res.set('Cache-Control', 'no-store'); // always fetch fresh HTML so versioned assets update
       // tells nav.js you're logged in, even when the browser saved nothing yet
-      const page = isSignedIn(req)
-        ? html.replace('<html', '<html data-signed-in')
-        : html;
+      const auth = isSignedIn(req) && authenticateRequest(req);
+      let page = auth ? html.replace('<html', '<html data-signed-in') : html;
+      if (auth && page.includes(PAGE_DATA)) {
+        const data = await getPageData(req, res, auth);
+        page = page.replace(PAGE_DATA, () => data);
+      }
       res.status(status).send(page);
     };
   }

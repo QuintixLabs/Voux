@@ -44,6 +44,7 @@ const createCounterCreationLimiter = require('./services/limits/creation');
 const createBackupService = require('./services/system/backups');
 const createAvatarService = require('./services/system/avatars');
 const createHtmlService = require('./services/system/html');
+const createPageData = require('./services/system/pageData');
 const loadPlugin = require('./services/system/plugin');
 const { checkPassword } = require('./services/auth/passwords');
 const { FOOTER_LINKS } = require('./config/app/footer');
@@ -165,6 +166,12 @@ const isSignedIn = (req) => {
   return Boolean(auth && auth.type !== 'key');
 };
 
+const pageData = createPageData({
+  app,
+  pageSize: constants.DEFAULT_PAGE_SIZE,
+  getExtra: plugin.getPageData
+});
+
 const { htmlCache, serveHtml } = createHtmlService({
   staticDir: HTML_DIR,
   notFoundPage: NOT_FOUND_PAGE,
@@ -173,6 +180,8 @@ const { htmlCache, serveHtml } = createHtmlService({
   getConfig,
   getAppVersion: runtime.getAppVersion,
   isSignedIn,
+  authenticateRequest: requireAdmin.authenticateRequest,
+  getPageData: pageData.build,
   footerLinks: FOOTER_LINKS,
   getPage: plugin.getPage
 });
