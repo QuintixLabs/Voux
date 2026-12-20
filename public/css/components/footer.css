@@ -114,8 +114,13 @@
   min-height: 200px;
 }
 
-body[data-page="settings"].settings-footer-hidden [data-footer-root] {
+html:not([data-height]) body[data-page="settings"].settings-footer-hidden [data-footer-root] {
   display: none;
+}
+
+/* js/layout/footer/height.js knows how tall the page was */
+html[data-height] body:is(.dashboard-initializing, .settings-footer-hidden) main.page {
+  min-height: var(--page-height);
 }
 
 .footer__social-links {

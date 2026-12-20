@@ -6,7 +6,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { inlineIcons } = require('../../utils/build/assets');
+const {
+  inlineIcons,
+  inlineLogos,
+  inlineScripts
+} = require('../../utils/build/assets');
+
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 function createHtmlService(deps) {
   const {
@@ -65,16 +72,33 @@ function createHtmlService(deps) {
     );
   }
 
+  const readPage = (filename) =>
+    getPage(filename, () =>
+      fs.readFileSync(path.join(staticDir, filename), 'utf8')
+    );
+
+  // The footer is in every page, footer.js only keeps it up to date
+  function injectFooter(html) {
+    const root = '<div data-footer-root></div>';
+    if (!html.includes(root)) return html;
+    const brand = escapeHtml(getConfig()?.brandName || 'Voux');
+    const footer = readPage('shared/footer.html')
+      .replace('About Voux', () => `About ${brand}`)
+      .replace('Voux is an open source', () => `${brand} is an open source`)
+      .replace('v?.?.?', () => `v${getAppVersion()}`)
+      .replace('data-footer-year>', `$&${new Date().getFullYear()}`);
+    return html.replace(root, () => `<div data-footer-root>${footer}</div>`);
+  }
+
   // Read and cache HTML templates with version tokens applied
   function loadHtmlTemplate(filename) {
     if (!isDev && htmlCache.has(filename)) {
       return htmlCache.get(filename);
     }
     try {
-      const filePath = path.join(staticDir, filename);
-      const raw = getPage(filename, () => fs.readFileSync(filePath, 'utf8'));
-      const compiled = inlineIcons(
-        injectFooterLinks(injectTheme(injectVersion(raw)))
+      const raw = inlineScripts(injectFooter(readPage(filename)), builtAssets);
+      const compiled = inlineLogos(
+        inlineIcons(injectFooterLinks(injectTheme(injectVersion(raw))))
       );
       if (!isDev) {
         htmlCache.set(filename, compiled);

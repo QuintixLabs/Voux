@@ -8,7 +8,7 @@
 /* Layout                                                                     */
 /* -------------------------------------------------------------------------- */
 body[data-page="dashboard"].dashboard-initializing .page,
-body[data-page="dashboard"].dashboard-initializing [data-footer-root] {
+html:not([data-height]) body[data-page="dashboard"].dashboard-initializing [data-footer-root] {
   visibility: hidden;
 }
 

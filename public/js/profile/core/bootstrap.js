@@ -1,7 +1,7 @@
 /*
   public/js/profile/core/bootstrap.js
 
-  Early profile field hydration from cached session data.
+  Fills in the profile before the page is drawn.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -75,7 +75,16 @@
 
     if (avatarPreview && avatarFallback) {
       if (avatarUrl) {
+        avatarPreview.dataset.url = avatarUrl;
         avatarPreview.src = avatarUrl;
+        // the saved copy covers it until it's loaded
+        const copy = window.VouxAccount.readPicture(avatarUrl);
+        if (copy) {
+          copy.className = 'ui-avatar__copy';
+          avatarPreview.after(copy);
+          const remove = () => copy.remove();
+          avatarPreview.decode().then(remove, remove);
+        }
         avatarPreview.classList.remove('hidden');
         avatarFallback.classList.add('hidden');
       } else {

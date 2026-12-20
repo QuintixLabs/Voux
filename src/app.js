@@ -101,8 +101,6 @@ function registerPageRoutes(app, serveHtml, deps = {}) {
   app.get('/about', serveHtml('about.html'));
   app.get('/privacy', serveHtml('privacy.html'));
   app.get('/terms', serveHtml('terms.html'));
-  // Loaded by footer.js, served from here so its icons get inlined too
-  app.get('/footer.html', serveHtml('shared/footer.html'));
 }
 
 /* -------------------------------------------------------------------------- */

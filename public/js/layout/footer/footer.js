@@ -1,7 +1,7 @@
 /*
   public/js/layout/footer/footer.js
 
-  Injects footer markup and sets year, version, branding text.
+  Keeps the year, version and name in the footer up to date.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -17,7 +17,7 @@ let footerSessionUser = null;
 /* -------------------------------------------------------------------------- */
 /* Footer bootstrap                                                           */
 /* -------------------------------------------------------------------------- */
-async function injectFooter() {
+async function updateFooter() {
   const roots = document.querySelectorAll('[data-footer-root]');
   if (!roots.length) return;
   footerRoots = Array.from(roots);
@@ -31,28 +31,19 @@ async function injectFooter() {
       window.VouxState?.peekSession ? window.VouxState.peekSession() : null
     );
 
-    const footerMarkup = await fetch('/footer.html').then((res) => {
-      if (!res.ok) throw new Error('footer_load_failed');
-      return res.text();
-    });
-
-    footerRoots.forEach((root) => {
-      root.innerHTML = footerMarkup;
-      hydrateFooter(root, null, null);
-    });
-
     const [config, session] = await Promise.all([
       configPromise,
       sessionPromise
     ]);
     footerConfig = config || null;
     footerSessionUser = session?.user || footerSessionUser || null;
+    if (!footerConfig) return;
     footerRoots.forEach((root) => {
       hydrateFooter(root, footerConfig, footerSessionUser);
     });
   } catch (error) {
     if (error?.name !== 'AbortError') {
-      console.warn('Footer failed to load', error);
+      console.warn('Footer failed to update', error);
     }
   }
 }
@@ -66,9 +57,8 @@ function hydrateFooter(root, config, user) {
     yearEl.textContent = new Date().getFullYear();
   }
   const versionEl = root.querySelector('[data-footer-version]');
-  if (versionEl) {
-    const version = config?.version;
-    versionEl.textContent = version ? `v${version}` : 'v?.?.?';
+  if (versionEl && config?.version) {
+    versionEl.textContent = `v${config.version}`;
   }
   const updateEl = root.querySelector('[data-footer-update]');
   if (updateEl) {
@@ -221,9 +211,9 @@ function setupUpdateTooltip(updateEl) {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', injectFooter);
+  document.addEventListener('DOMContentLoaded', updateFooter);
 } else {
-  injectFooter();
+  updateFooter();
 }
 
 document.addEventListener('voux:session-updated', (event) => {

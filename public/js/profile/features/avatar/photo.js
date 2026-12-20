@@ -46,7 +46,11 @@ function createProfileAvatarFeature(deps) {
       profileAvatarRemove.disabled = !url;
     }
     if (profileAvatarPreview) {
-      profileAvatarPreview.src = url;
+      // the same one again would flash
+      if (profileAvatarPreview.dataset.url !== url) {
+        profileAvatarPreview.dataset.url = url;
+        profileAvatarPreview.src = url;
+      }
       profileAvatarPreview.classList.toggle('hidden', !url);
     }
     if (profileAvatarFallback) {
@@ -113,6 +117,7 @@ function createProfileAvatarFeature(deps) {
     });
 
     profileAvatarPreview?.addEventListener('error', () => {
+      delete profileAvatarPreview.dataset.url;
       profileAvatarPreview.classList.add('hidden');
       if (profileAvatarFallback) {
         profileAvatarFallback.classList.remove('hidden');

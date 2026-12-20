@@ -59,6 +59,34 @@ function inlineIcons(text) {
   );
 }
 
+// Small pictures go into the page, so they're there from the first moment
+function inlineLogos(html) {
+  return html.replace(
+    /src="(\/assets\/logos\/png\/[\w-]+\.png)"/g,
+    (original, url) => {
+      const file = path.join(PUBLIC_DIR, url);
+      if (!fs.existsSync(file)) return original;
+      const data = fs.readFileSync(file).toString('base64');
+      return `src="data:image/png;base64,${data}" decoding="sync"`;
+    }
+  );
+}
+
+// <script data-inline> runs before the page is drawn
+function inlineScripts(html, builtAssets) {
+  return html.replace(
+    /<script src="([^"?]+)\?v=%APP_VERSION%" data-inline><\/script>/g,
+    (_match, url) => {
+      const built = builtAssets?.[url];
+      const file = built
+        ? path.join(ROOT_DIR, built)
+        : path.join(PUBLIC_DIR, url);
+      const code = fs.readFileSync(file, 'utf8').trim();
+      return `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`;
+    }
+  );
+}
+
 // The built files, or null when there is no fresh build
 function loadBuiltAssets() {
   try {
@@ -83,5 +111,7 @@ module.exports = {
   // Build helpers
   computeSourceHash,
   inlineIcons,
+  inlineLogos,
+  inlineScripts,
   loadBuiltAssets
 };

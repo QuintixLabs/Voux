@@ -145,7 +145,8 @@ function registerSettingsRoutes(app, deps) {
       backupService.restartScheduler();
     }
 
-    if (patch.theme) {
+    // both are in the saved pages
+    if (patch.theme || patch.brandName !== undefined) {
       htmlCache.clear();
     }
 

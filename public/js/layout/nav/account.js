@@ -27,6 +27,70 @@ function retryAvatar(button, fallback, url, attempt = 0) {
   }, AVATAR_RETRY_MS[attempt]);
 }
 
+// A small copy of the picture as plain pixels, the browser can draw it at once
+const PICTURE_KEY = 'voux_nav_picture';
+const PICTURE_SIZE = 144; // twice the size on the profile, for sharp screens
+
+function makeCanvas(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  return { canvas, context };
+}
+
+// Some browsers give back wrong pixels on purpose, against tracking
+function canReadPixels() {
+  const { context } = makeCanvas(1);
+  context.fillStyle = 'rgb(20, 120, 220)';
+  context.fillRect(0, 0, 1, 1);
+  const { data } = context.getImageData(0, 0, 1, 1);
+  return [20, 120, 220].every((value, i) => Math.abs(data[i] - value) < 4);
+}
+
+// A canvas with the picture, or null
+function readPicture(url) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PICTURE_KEY) || 'null');
+    if (!saved?.pixels || saved.url !== url) return null;
+    const pixels = Uint8ClampedArray.from(atob(saved.pixels), (char) =>
+      char.charCodeAt(0)
+    );
+    const { canvas, context } = makeCanvas(PICTURE_SIZE);
+    context.putImageData(new ImageData(pixels, PICTURE_SIZE), 0, 0);
+    return canvas;
+  } catch {
+    return null;
+  }
+}
+
+function savePicture(img, url) {
+  try {
+    if (!canReadPixels()) return;
+    const { context } = makeCanvas(PICTURE_SIZE);
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    context.drawImage(
+      img,
+      (img.naturalWidth - side) / 2,
+      (img.naturalHeight - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      PICTURE_SIZE,
+      PICTURE_SIZE
+    );
+    const { data } = context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE);
+    let text = '';
+    for (const value of data) text += String.fromCharCode(value);
+    localStorage.setItem(
+      PICTURE_KEY,
+      JSON.stringify({ url, pixels: btoa(text) })
+    );
+  } catch {}
+}
+
 function setNavAuthCachedClass(active) {
   document.documentElement.classList.toggle('nav-auth-cached', Boolean(active));
 }
@@ -72,8 +136,18 @@ function drawAccountButton(menuButton, user) {
   }
 
   fallback.classList.add('hidden');
+  const picture = readPicture(user.avatarUrl);
+  if (picture) {
+    const { canvas, context } = makeCanvas(88);
+    context.drawImage(picture, 0, 0, 88, 88);
+    canvas.className = 'nav-account__avatar nav-account__avatar--image';
+    canvas.setAttribute('aria-hidden', 'true');
+    menuButton.append(fallback, canvas);
+    return;
+  }
   const img = document.createElement('img');
   img.className = 'nav-account__avatar nav-account__avatar--image';
+  img.addEventListener('load', () => savePicture(img, user.avatarUrl));
   img.src = user.avatarUrl;
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
@@ -110,6 +184,7 @@ function writeCachedUser(user) {
     if (!user) {
       localStorage.removeItem('voux_nav_user');
       localStorage.removeItem('voux_session_hint');
+      localStorage.removeItem(PICTURE_KEY);
       return;
     }
     const payload = {
@@ -125,8 +200,13 @@ function writeCachedUser(user) {
   } catch {}
 }
 
-// for nav.js
-window.VouxAccount = { drawAccountButton, readCachedUser, writeCachedUser };
+// for nav.js and the profile
+window.VouxAccount = {
+  drawAccountButton,
+  readCachedUser,
+  writeCachedUser,
+  readPicture
+};
 
 /* -------------------------------------------------------------------------- */
 /* First paint                                                                */
