@@ -10,11 +10,16 @@ const { inlineIcons } = require('./utils/build/assets');
 
 function configureApp(app, deps) {
   const {
+    // Express
     express,
     compression,
+
+    // Security
     applyTrustProxy,
     createSecurityHeadersMiddleware,
     createCsrfGuard,
+
+    // Request info
     getSessionToken,
     getBaseUrl
   } = deps;
@@ -105,10 +110,15 @@ function registerPageRoutes(app, serveHtml, deps = {}) {
 /* -------------------------------------------------------------------------- */
 function registerStaticAndErrorHandlers(app, deps) {
   const {
+    // Express
     express,
+
+    // Folders
     uploadsDir,
     staticDir,
     distDir,
+
+    // Pages
     isDev,
     hasBuild,
     serveHtml
@@ -151,8 +161,7 @@ function registerStaticAndErrorHandlers(app, deps) {
     })
   );
 
-  // npm run dev serves the files from public/. Put the icons in those too, so
-  // they don't flash while they load
+  // npm run dev: icons go in the files too, so they don't flash
   if (!hasBuild) {
     app.get(/^\/(?:js|css)\/.+\.(?:js|css)$/, (req, res, next) => {
       const filePath = path.join(staticDir, req.path);
@@ -211,8 +220,12 @@ function registerStaticAndErrorHandlers(app, deps) {
   });
 
   app.use((err, req, res, _next) => {
+    // broken or too big, so nothing is wrong here
+    if (err.status >= 400 && err.status < 500) {
+      return res.status(err.status).json({ error: 'bad_request' });
+    }
     console.error(err);
-    res.status(500).json({ error: 'internal_error' });
+    return res.status(500).json({ error: 'internal_error' });
   });
 }
 

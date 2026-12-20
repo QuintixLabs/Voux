@@ -28,7 +28,8 @@ function createCsrfGuard(options = {}) {
     if (!isUnsafeMethod(req.method)) {
       return next();
     }
-    if (!req.path.startsWith('/api/')) {
+    // addresses also work in capital letters
+    if (!req.path.toLowerCase().startsWith('/api/')) {
       return next();
     }
     if (!getSessionToken || !getSessionToken(req)) {

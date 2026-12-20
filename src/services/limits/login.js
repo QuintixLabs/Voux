@@ -1,8 +1,11 @@
 /*
   src/services/limits/login.js
 
-  Tracks admin login attempts and blocks after too many failures.
+  Limits password tries.
 */
+
+const createLimiter = require('./creation');
+const { PASSWORD_CHECKS_PER_MINUTE } = require('../../config/app/constants');
 
 /* -------------------------------------------------------------------------- */
 /* Settings                                                                   */
@@ -41,6 +44,10 @@ const TRACKER_EVICT_PERCENT = Math.min(
 // State
 const attempts = new Map();
 let nextMaintenanceAt = 0;
+const passwordChecks = createLimiter({
+  limitCount: PASSWORD_CHECKS_PER_MINUTE,
+  limitWindowMs: 60 * 1000
+});
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -80,7 +87,17 @@ function ensureEntry(ip) {
   return entry;
 }
 
-function checkLoginBlock(ip, now = Date.now()) {
+// Call it once before each password check, it counts them too
+function checkLoginBlock(ip) {
+  const block = getFailureBlock(ip);
+  if (block.blocked) return block;
+  const { allowed, retryAfterSeconds } = passwordChecks.check(ip);
+  if (!allowed) return { blocked: true, retryAfterSeconds };
+  passwordChecks.record(ip);
+  return block;
+}
+
+function getFailureBlock(ip, now = Date.now()) {
   maybeRunMaintenance(now);
   if (!ip || !attempts.has(ip)) {
     return { blocked: false, retryAfterSeconds: 0 };
@@ -119,12 +136,7 @@ function recordLoginFailure(ip, now = Date.now()) {
   }
 
   attempts.set(ip, entry);
-  return checkLoginBlock(ip, now);
-}
-
-function clearLoginFailures(ip) {
-  if (!ip) return;
-  attempts.delete(ip);
+  return getFailureBlock(ip, now);
 }
 
 function maybeRunMaintenance(now) {
@@ -170,6 +182,5 @@ function enforceMaxSize() {
 /* -------------------------------------------------------------------------- */
 module.exports = {
   checkLoginBlock,
-  recordLoginFailure,
-  clearLoginFailures
+  recordLoginFailure
 };

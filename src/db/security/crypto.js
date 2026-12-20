@@ -14,8 +14,7 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
 
-// OWASP's number for PBKDF2-SHA256. Older passwords used 120,000 and get
-// saved again with this the next time that person logs in
+// OWASP's number. Older passwords are updated at the next login
 const PASSWORD_ITERATIONS = 600000;
 
 function hashPassword(password, salt = null) {
@@ -60,8 +59,7 @@ function needsRehash(storedHash) {
   return Number.isFinite(iterations) && iterations < PASSWORD_ITERATIONS;
 }
 
-// The rounds an old password skipped, so checking it takes as long as a new
-// one and the time doesn't tell which names exist
+// So old and new passwords take the same time to check
 function padPasswordCheck(storedHash) {
   const iterations = Number(String(storedHash || '').split('$')[1]);
   if (!Number.isFinite(iterations) || iterations >= PASSWORD_ITERATIONS) return;
@@ -69,10 +67,13 @@ function padPasswordCheck(storedHash) {
 }
 
 module.exports = {
-  needsRehash,
-  padPasswordCheck,
+  // Tokens
   generateApiKeyToken,
   hashToken,
+
+  // Passwords
   hashPassword,
-  verifyPassword
+  verifyPassword,
+  needsRehash,
+  padPasswordCheck
 };
