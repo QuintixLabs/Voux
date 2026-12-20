@@ -66,9 +66,11 @@ function createDashboardCounters(deps) {
     getRangeText,
     getModeMarkup,
     getLastHitText,
+    getOwnerText,
     isInactive,
     buildCounterTop,
     buildCounterBottom,
+    buildOwner,
     buildNote,
 
     // Activity
@@ -198,7 +200,9 @@ const { canPatchCounters, patchCounterRows } = createCounterRowPatcher({
   getRangeText,
   getModeMarkup,
   getLastHitText,
+  getOwnerText,
   isInactive,
+  buildOwner,
   buildNote,
   buildActivityBlock,
   updateActivityBlockData

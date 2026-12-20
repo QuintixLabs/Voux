@@ -23,7 +23,9 @@ function createCounterRowPatcher(deps) {
     getRangeText,
     getModeMarkup,
     getLastHitText,
+    getOwnerText,
     isInactive,
+    buildOwner,
     buildNote,
     buildActivityBlock,
     updateActivityBlockData
@@ -83,6 +85,7 @@ function createCounterRowPatcher(deps) {
       modeEl.innerHTML = getModeMarkup(counter);
     }
 
+    updateOwner(row, counter);
     updateTags(row, counter);
     updateNote(row, counter);
     updateActivity(row, counter);
@@ -91,6 +94,14 @@ function createCounterRowPatcher(deps) {
   /* -------------------------------------------------------------------------- */
   /* Section updates                                                            */
   /* -------------------------------------------------------------------------- */
+  function updateOwner(row, counter) {
+    const current = row.querySelector('.counter-fact--owner');
+    if ((current?.title || '') === getOwnerText(counter)) return;
+    current?.remove();
+    const owner = buildOwner(counter);
+    if (owner) row.querySelector('.counter-fact--last')?.after(owner);
+  }
+
   function updateTags(row, counter) {
     const current = row.querySelector('.counter-tags');
     const hasTags = Array.isArray(counter.tags) && counter.tags.length > 0;

@@ -35,7 +35,8 @@ function buildCounterQuery({
   sort = 'newest',
   inactiveBefore = null,
   ownerId = null,
-  ids = null
+  ids = null,
+  searchOwners = false
 }) {
   let fields = baseSelectFields;
   if (count) fields = 'COUNT(*) as total';
@@ -45,9 +46,17 @@ function buildCounterQuery({
   const params = {};
   const normalized = normalizeSearch(search);
   if (normalized) {
-    conditions.push(
-      '(LOWER(id) LIKE @pattern OR LOWER(label) LIKE @pattern OR (note IS NOT NULL AND LOWER(note) LIKE @pattern))'
-    );
+    const places = [
+      'LOWER(id) LIKE @pattern',
+      'LOWER(label) LIKE @pattern',
+      'LOWER(note) LIKE @pattern'
+    ];
+    if (searchOwners) {
+      places.push(
+        'owner_id IN (SELECT id FROM users WHERE LOWER(username) LIKE @pattern)'
+      );
+    }
+    conditions.push(`(${places.join(' OR ')})`);
     params.pattern = normalized;
   }
 
@@ -121,7 +130,8 @@ function listCountersPage(
   sort,
   inactiveBefore,
   ownerId,
-  ids
+  ids,
+  searchOwners
 ) {
   const { sql, params } = buildCounterQuery({
     search,
@@ -132,13 +142,22 @@ function listCountersPage(
     sort,
     inactiveBefore,
     ownerId,
-    ids
+    ids,
+    searchOwners
   });
   const rows = db.prepare(sql).all(params);
   return tagsApi.attachTagsToCounters(rows);
 }
 
-function countCounters(search, mode, tags, inactiveBefore, ownerId, ids) {
+function countCounters(
+  search,
+  mode,
+  tags,
+  inactiveBefore,
+  ownerId,
+  ids,
+  searchOwners
+) {
   const { sql, params } = buildCounterQuery({
     search,
     mode,
@@ -146,7 +165,8 @@ function countCounters(search, mode, tags, inactiveBefore, ownerId, ids) {
     count: true,
     inactiveBefore,
     ownerId,
-    ids
+    ids,
+    searchOwners
   });
   const { total } = db.prepare(sql).get(params);
   const normalized = typeof total === 'bigint' ? Number(total) : total;
@@ -154,14 +174,22 @@ function countCounters(search, mode, tags, inactiveBefore, ownerId, ids) {
 }
 
 // Every match on every page, for "Select all"
-function listCounterIds(search, mode, tags, inactiveBefore, ownerId) {
+function listCounterIds(
+  search,
+  mode,
+  tags,
+  inactiveBefore,
+  ownerId,
+  searchOwners
+) {
   const { sql, params } = buildCounterQuery({
     search,
     mode,
     tags,
     idsOnly: true,
     inactiveBefore,
-    ownerId
+    ownerId,
+    searchOwners
   });
   return db.prepare(sql).pluck().all(params);
 }

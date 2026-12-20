@@ -606,6 +606,7 @@ html:not([data-height]) body[data-page="dashboard"].dashboard-initializing [data
 /* -------------------------------------------------------------------------- */
 .app .counter-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin-bottom: 12px;
   padding: 18px 20px;
@@ -754,6 +755,22 @@ html:not([data-height]) body[data-page="dashboard"].dashboard-initializing [data
 
 .app .counter-fact .icon {
   color: inherit;
+}
+
+/* Only takes the space that is left, so a long name never reaches the buttons */
+.app .counter-fact--owner {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+
+.app .counter-fact--owner .icon {
+  flex: none;
+}
+
+.app .counter-fact__owner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app .counter-actions {

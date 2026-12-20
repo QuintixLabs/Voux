@@ -95,7 +95,28 @@ function createCounterMetaHelpers(deps) {
     return top;
   }
 
-  // Counting mode, last hit and the action buttons
+  // Whose counter it is, only on counters of other people
+  function getOwnerText(counter) {
+    if (!state.isAdmin) return '';
+    if (counter.ownerId && counter.ownerId === state.user?.id) return '';
+    return counter.ownerUsername || 'No owner';
+  }
+
+  function buildOwner(counter) {
+    const text = getOwnerText(counter);
+    if (!text) return null;
+    const owner = document.createElement('span');
+    owner.className = 'counter-fact counter-fact--owner';
+    owner.title = text;
+    owner.innerHTML = `<i class="icon" style="--icon:url('/assets/icons/ui/account-circle-fill.svg')" aria-hidden="true"></i>`;
+    const name = document.createElement('span');
+    name.className = 'counter-fact__owner';
+    name.textContent = text;
+    owner.append(name);
+    return owner;
+  }
+
+  // Counting mode, last hit, owner and the action buttons
   function buildCounterBottom(counter, actions) {
     const bottom = document.createElement('div');
     bottom.className = 'counter-bottom';
@@ -114,7 +135,9 @@ function createCounterMetaHelpers(deps) {
     lastHitText.textContent = getLastHitText(counter);
     lastHit.append(lastHitText);
 
-    bottom.append(mode, lastHit, actions);
+    bottom.append(
+      ...[mode, lastHit, buildOwner(counter), actions].filter(Boolean)
+    );
     return bottom;
   }
 
@@ -208,11 +231,13 @@ function createCounterMetaHelpers(deps) {
     getRangeText,
     getModeMarkup,
     getLastHitText,
+    getOwnerText,
     isInactive,
 
     // Counter details
     buildCounterTop,
     buildCounterBottom,
+    buildOwner,
     buildNote,
 
     // Activity

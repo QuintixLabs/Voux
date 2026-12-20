@@ -81,7 +81,9 @@ function registerCounterReadRoutes(app, deps) {
       inactiveOnly,
       tagFilter,
       searchQuery,
-      inactiveBefore
+      inactiveBefore,
+      // not for keys, they don't show owners
+      searchOwners: auth?.type === 'admin'
     };
   }
 
@@ -101,7 +103,8 @@ function registerCounterReadRoutes(app, deps) {
       inactiveOnly,
       tagFilter,
       searchQuery,
-      inactiveBefore
+      inactiveBefore,
+      searchOwners
     } = filters;
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const pageSizeRaw = parseInt(req.query.pageSize, 10);
@@ -126,7 +129,8 @@ function registerCounterReadRoutes(app, deps) {
             tagFilter,
             inactiveBefore,
             ownerId,
-            keyCounters
+            keyCounters,
+            searchOwners
           )
         : totalOverall;
     const totalPages = Math.max(
@@ -155,7 +159,8 @@ function registerCounterReadRoutes(app, deps) {
       sort || 'newest',
       inactiveBefore,
       ownerId,
-      keyCounters
+      keyCounters,
+      searchOwners
     ).map((counter) => {
       const ownerKnown = isKnownOwner(counter.owner_id);
       const isAdmin = auth?.type === 'admin';
@@ -211,8 +216,14 @@ function registerCounterReadRoutes(app, deps) {
   app.get('/api/counters/ids', requireAuth, (req, res) => {
     const filters = readFilters(req);
     if (filters.error) return res.status(400).json({ error: filters.error });
-    const { auth, searchQuery, modeFilter, tagFilter, inactiveBefore } =
-      filters;
+    const {
+      auth,
+      searchQuery,
+      modeFilter,
+      tagFilter,
+      inactiveBefore,
+      searchOwners
+    } = filters;
     const ownOnly =
       auth?.type === 'admin' && !hasAdminPermission(auth, 'danger');
     const list = (ownerId) =>
@@ -221,7 +232,8 @@ function registerCounterReadRoutes(app, deps) {
         modeFilter,
         tagFilter,
         inactiveBefore,
-        ownerId
+        ownerId,
+        searchOwners
       );
     return res.json({ ids: list(ownOnly ? auth.user.id : filters.ownerId) });
   });
