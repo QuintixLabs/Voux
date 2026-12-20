@@ -19,6 +19,7 @@ function createConfirm(deps) {
     authenticateRequest,
     verifyPassword,
     useTotpCode,
+    isTotpCodeUsed,
 
     // Rate limit
     checkLoginBlock,
@@ -60,6 +61,13 @@ function createConfirm(deps) {
       return false;
     }
     if (useTotpCode(userId, code)) return true;
+    if (isTotpCodeUsed(userId, code)) {
+      res.status(401).json({
+        error: 'totp_used',
+        message: 'You already used that code. Wait for the next one.'
+      });
+      return false;
+    }
     codeLimiter.record(userId);
     res.status(401).json({ error: 'totp_invalid' });
     return false;

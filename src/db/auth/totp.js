@@ -92,6 +92,14 @@ function createTotpApi(db, cryptoApi) {
     return true;
   }
 
+  // a right code, but it was used already
+  function isTotpCodeUsed(userId, code) {
+    const totp = getTotp(userId);
+    if (!totp?.enabled) return false;
+    const step = findStep(totp.secret, code);
+    return step !== null && step <= totp.lastStep;
+  }
+
   const removeTotp = (userId) => removeStmt.run(userId).changes > 0;
 
   return {
@@ -103,6 +111,7 @@ function createTotpApi(db, cryptoApi) {
 
     // Codes
     useTotpCode,
+    isTotpCodeUsed,
     isTotpClockOff,
 
     // Backup codes

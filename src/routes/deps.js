@@ -153,6 +153,7 @@ function buildRouteDeps(input) {
     renewBackupCodes: input.renewBackupCodes,
     isTotpClockOff: input.isTotpClockOff,
     useTotpCode: input.useTotpCode,
+    isTotpCodeUsed: input.isTotpCodeUsed,
     removeTotp: input.removeTotp,
     SESSION_TTL_MS: input.SESSION_TTL_MS,
     recordUserLogin: input.recordUserLogin,
