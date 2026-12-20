@@ -50,8 +50,7 @@ function attachPasswordMeter(input, getUsername = () => '') {
   word.setAttribute('aria-live', 'polite');
 
   if (row && title) {
-    // side-by-side rows (setup): the line in the space under the box and the
-    // word after the title, so the row keeps its size
+    // on the setup page the word goes after the title
     bar.classList.add('pw-meter--under');
     field.append(bar);
     word.classList.add('pw-meter__text--title');

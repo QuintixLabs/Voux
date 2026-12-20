@@ -263,8 +263,7 @@ function initDashboardBootstrap(deps) {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeCopyMenus();
     });
-    // Esc unselects everything, unless it has something else to close first.
-    // Runs before the other Esc handlers, so it still sees what is open
+    // Esc unselects everything, when nothing else is open
     window.addEventListener(
       'keydown',
       (event) => {

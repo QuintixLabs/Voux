@@ -257,9 +257,12 @@ function createTagSelectorHelpers(deps) {
 }
 
 export {
+  // Tag badges
   buildTagChip,
   buildTagBadges,
   fitTagBadges,
   getTagsKey,
+
+  // Tag picker
   createTagSelectorHelpers
 };

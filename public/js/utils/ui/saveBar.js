@@ -47,8 +47,7 @@ function createSaveBar() {
     update();
   }
 
-  // Someone tried to leave: turn the bar red for 3 seconds and make sure it's
-  // on screen. Trying again starts the 3 seconds over
+  // Turns red for 3 seconds when you try to leave
   function warn() {
     bar.classList.add('is-warning');
     clearTimeout(warningTimer);

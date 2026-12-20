@@ -6,10 +6,13 @@
 
 function registerPublicRoutes(app, deps) {
   const {
+    // Config
     getConfig,
     getDefaultMode,
     getAppVersion,
     describeModeLabel,
+
+    // Pagination + inactivity
     DEFAULT_PAGE_SIZE,
     DEFAULT_USERS_PAGE_SIZE,
     INACTIVE_THRESHOLD_DAYS

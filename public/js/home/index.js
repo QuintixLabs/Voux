@@ -1,7 +1,7 @@
 /*
   public/js/home/index.js
 
-  Home page wiring for counter creation, embed preview, and guide interactions.
+  Starts the homepage.
 */
 
 /* -------------------------------------------------------------------------- */

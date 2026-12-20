@@ -66,8 +66,7 @@ function createHomeEmbedManager(deps) {
     previewTarget.appendChild(wrapper);
   }
 
-  // The real SVG, trimmed to its text so the box can center it. The SVG is
-  // at least 160px wide with its text on the left, which looks off-center
+  // The real SVG, cut to its text so it sits in the middle
   async function renderSvgPreview(url) {
     const root =
       previewSvgTarget.shadowRoot || previewSvgTarget.attachShadow({ mode: 'open' });

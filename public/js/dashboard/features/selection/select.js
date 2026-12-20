@@ -35,8 +35,7 @@ function createDashboardSelection(deps) {
   /* -------------------------------------------------------------------------- */
   /* Selection state updates                                                    */
   /* -------------------------------------------------------------------------- */
-  // Counters from other pages aren't in the cache. Those only get selected
-  // through selectAllPages(), where the server already checked the permission
+  // Counters from other pages, the server checked those already
   function canSelect(id) {
     const counter = state.counterCache?.get(id);
     return counter ? canDangerOnCounter(counter) : true;

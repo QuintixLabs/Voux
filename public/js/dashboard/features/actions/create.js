@@ -13,20 +13,29 @@ import {
 
 function createCounterCreator(deps) {
   const {
+    // State + requests
     state,
     authFetch,
     assertAuthorizedResponse,
+    ensureSessionForAction,
+
+    // Counter list
     refreshCounters,
     canInsertCreatedCounter,
     prependCreatedCounter,
-    ensureSessionForAction,
+
+    // Messages
     showAlert,
     normalizeAuthMessage,
+
+    // Form
     readStartValue,
     createLabelInput,
     createNoteInput,
     createStartInput,
     adminCooldownSelect,
+
+    // Modes + tags
     isModeAllowed,
     getFirstAllowedMode,
     refreshTagSelectors

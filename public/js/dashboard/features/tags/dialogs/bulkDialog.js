@@ -10,9 +10,7 @@ function createBulkTagDialog(deps) {
 /* -------------------------------------------------------------------------- */
 /* Bulk tag dialog                                                            */
 /* -------------------------------------------------------------------------- */
-// One counter: edit its tags. More: add tags to them, or remove tags from them.
-// usedTags: the tags at least one of them has, or null when not known
-// Stays open until save() works
+// One counter: edit its tags. More: add or remove tags
 function openBulkTagDialog(selectedCount, currentTags, usedTags, save) {
   const single = Array.isArray(currentTags);
   let mode = 'add';

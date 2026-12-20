@@ -1,11 +1,7 @@
 /*
   public/js/utils/ui/select.js
 
-  Dropdowns in the Voux design. Browsers don't let CSS style the list a
-  <select> opens, so every <select> on the page gets a button and a menu.
-
-  The real <select> stays in the page and keeps the value, so other code can
-  keep using select.value, select.disabled and "change" events as usual.
+  Our own dropdowns in place of the browser ones.
 */
 
 (() => {
@@ -66,8 +62,7 @@
       const selected = select.options[select.selectedIndex];
       const text = selected?.textContent || '';
 
-      // every label is in the button (only one is visible), so its width
-      // doesn't jump around when the value changes
+      // every label is in the button, so its width doesn't jump
       button.replaceChildren(
         ...getChoices().map((option) => {
           const span = document.createElement('span');
@@ -153,8 +148,7 @@
       if (event.target !== menu) close();
     }
 
-    // picking an option redraws the list, so a menu around this one would think
-    // the click happened outside of it
+    // so a menu around this one stays open
     menu.addEventListener('click', (event) => event.stopPropagation());
 
     // the highlight follows the mouse, so it doesn't stay behind when the mouse leaves

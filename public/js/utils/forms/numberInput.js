@@ -37,8 +37,7 @@ function formatDigitsInput(input, limit = 18) {
     }
     if (document.activeElement === input) input.setSelectionRange(pos, pos);
   };
-  // Our own undo, because changing the text wipes the browser's. Typing done
-  // in one go is one step, like a normal text box
+  // Our own undo, the browser's doesn't work here
   let history = [input.value];
   let index = 0;
   let lastChange = 0;

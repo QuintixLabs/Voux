@@ -7,8 +7,7 @@
 /* -------------------------------------------------------------------------- */
 /* Expanders                                                                  */
 /* -------------------------------------------------------------------------- */
-// Moves the clicked guide's title from where it is on screen up to the top,
-// in one smooth move
+// Moves the clicked guide up to the top
 function glideToTop(element, duration = 600) {
   const startTop = element.getBoundingClientRect().top;
   const endTop = 16;
@@ -80,8 +79,7 @@ function initGuideExpanders(root = document) {
       if (details.open) {
         close();
       } else {
-        // a guide above closes at once and the page is moved back before the
-        // screen updates, so nothing jumps; then the clicked one glides up
+        // a guide above closes at once, so the page doesn't jump
         const topBefore = summary.getBoundingClientRect().top;
         let closedAbove = false;
         closers.forEach((closeOther, other) => {

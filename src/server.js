@@ -55,8 +55,11 @@ const registerAllRoutes = require('./routes');
 const buildRouteDeps = require('./routes/deps');
 
 const {
+  // Server
   PORT,
   IS_DEV,
+
+  // Folders
   STATIC_DIR,
   HTML_DIR,
   DATA_DIR,

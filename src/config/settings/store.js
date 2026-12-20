@@ -11,12 +11,21 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('../app/constants');
 const {
+  // Themes
   sanitizeTheme,
+
+  // Runtime + branding
   normalizeAllowedModes,
   sanitizeText,
   sanitizeThrottle,
+
+  // Backups
   sanitizeAutoBackup,
+
+  // Old tag list
   sanitizeTagCatalog,
+
+  // Admin permissions
   sanitizeAdminPermissions,
   sanitizeAdminPermissionOverrides
 } = require('./sanitize');

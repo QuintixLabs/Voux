@@ -1,7 +1,7 @@
 /*
   public/js/dashboard/features/counters/index.js
 
-  Renders the list, wires row helpers together, and handles row patching.
+  The list of counters.
 */
 
 import {
@@ -173,9 +173,7 @@ function fitAllTags() {
   counterListEl.querySelectorAll('.counter-tags').forEach(fitTagBadges);
 }
 
-// How many tags fit depends on the width of the list. This empty line has the
-// same width, but never a height, so hiding tags doesn't trigger it again. That
-// way it can run before the browser paints, and you never see too many tags
+// Measures how many tags fit in a row
 if (counterListEl) {
   const ruler = document.createElement('div');
   counterListEl.before(ruler);

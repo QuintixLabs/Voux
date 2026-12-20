@@ -1,8 +1,7 @@
 /*
   src/config/app/footer.js
 
-  The footer links. With a .env, only the links in it show. Without one
-  (like in Docker) the Voux links show, and an empty value hides them.
+  The footer links.
 */
 
 const fs = require('fs');

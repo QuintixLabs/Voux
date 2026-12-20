@@ -1,8 +1,7 @@
 /*
   src/services/system/plugin.js
 
-  Loads the optional file in VOUX_PLUGIN, which can add to Voux without
-  changing it. Without one, every hook here does nothing.
+  Loads the file in VOUX_PLUGIN, which can add to Voux.
 */
 
 const path = require('path');

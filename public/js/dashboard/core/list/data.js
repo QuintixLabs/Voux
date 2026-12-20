@@ -42,8 +42,7 @@ function createDashboardData(deps) {
 
   function applyCounterResponse(data, counters, options = {}) {
     const { silent = false } = options;
-    // Searching or filtering unselects everything. Otherwise "Delete" could
-    // remove counters that aren't in the list anymore
+    // Unselects everything, so you can't delete what you don't see
     const filters = getFilterParams().toString();
     if (lastFilters !== null && filters !== lastFilters) {
       state.selectedIds.clear();
@@ -362,10 +361,15 @@ function createDashboardData(deps) {
   }
 
   return {
+    // Loading
     applyCounterResponse,
     fetchCounters,
     getFilterParams,
+
+    // Cache
     updateCounterCache,
+
+    // New counters
     canInsertCreatedCounter,
     prependCreatedCounter
   };

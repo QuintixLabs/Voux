@@ -1,8 +1,7 @@
 /*
   public/js/settings/core/tabs.js
 
-  Settings pages. /settings lists every section the user can open, and each
-  section has its own address like /settings/branding.
+  Switching between the settings pages.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -75,8 +74,7 @@ function createSettingsTabsManager(deps) {
     );
     window.addEventListener('popstate', render);
 
-    // Esc goes back to the list, after it closed whatever is open first.
-    // Runs before the other Esc handlers, so it still sees what is open
+    // Esc goes back to the list, when nothing else is open
     window.addEventListener(
       'keydown',
       (event) => {

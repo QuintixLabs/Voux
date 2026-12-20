@@ -1,21 +1,20 @@
 /*
   scripts/build.js
 
-  Bundles and minifies the frontend into dist/ with hashed filenames.
-  Any script or stylesheet an HTML page loads with ?v=%APP_VERSION% is built.
-
-  npm run build   always builds, fails on errors
-  npm start       runs this with --if-needed: skips when dist/ is up to date,
-                  and never blocks startup (the server falls back to public/)
+  Builds the frontend into dist/.
+  Run `npm run build`. `npm start` only does it when needed.
 */
 
 const fs = require('fs');
 const path = require('path');
 const {
+  // Folders
   ROOT_DIR,
   PUBLIC_DIR,
   DIST_DIR,
   MANIFEST_PATH,
+
+  // Build helpers
   computeSourceHash,
   inlineIcons,
   loadBuiltAssets

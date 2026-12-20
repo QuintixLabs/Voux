@@ -10,15 +10,20 @@ import {
   formatDigitsInput
 } from '../../../../utils/forms/numberInput.js';
 import {
+  // Popup
   editModal,
   editForm,
+  editSaveBtn,
+
+  // Fields
   editLabelInput,
   editValueInput,
   editNoteInput,
+
+  // Tags
   editTagPicker,
   editTagCreateBtn,
-  editTagDisabledHint,
-  editSaveBtn
+  editTagDisabledHint
 } from '../../../shared/dom.js';
 
 function createCounterEditHandlers(deps) {

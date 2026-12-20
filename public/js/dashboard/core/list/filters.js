@@ -262,8 +262,7 @@ function createDashboardFilters(deps) {
     pageInput.addEventListener('click', () => pageInput.select());
     pageInput.addEventListener('focus', () => pageInput.select());
 
-    // Make room before the digit is there. Afterwards is too late, the browser
-    // would scroll the number sideways and cut it off for a moment
+    // Makes room first, so the number doesn't get cut off
     pageInput.addEventListener('beforeinput', (event) => {
       if (event.data && /\D/.test(event.data)) {
         event.preventDefault();

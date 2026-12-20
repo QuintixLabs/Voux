@@ -6,9 +6,12 @@
 
 function createAutoBackup(deps) {
   const {
+    // Automatic backups
     autoBackupSection,
     autoBackupPath,
     autoBackupPathValue,
+
+    // Form
     autoBackupFrequencyInput,
     autoBackupTimeInput,
     autoBackupWeekdayField,
@@ -16,11 +19,17 @@ function createAutoBackup(deps) {
     autoBackupRetentionInput,
     autoBackupIncludeJsonInput,
     runAutoBackupNowBtn,
+
+    // Requests
     authFetch,
     assertSession,
+
+    // Messages
     showToast,
     showAlert,
     normalizeAuthMessage,
+
+    // Saving
     saveBar,
     applyConfigUpdate,
     lock
@@ -63,8 +72,7 @@ function createAutoBackup(deps) {
     syncAutoBackupUiState();
   }
 
-  // The clock button opens the browser's time picker, or puts you in the
-  // field where there is none
+  // The clock button opens the browser's time picker
   function openTimePicker() {
     const input = autoBackupTimeInput;
     if (!input) return;
@@ -199,9 +207,7 @@ function createAutoBackup(deps) {
       // a spinner and text while it runs, so the click visibly does something
       runAutoBackupNowBtn.setAttribute('aria-busy', 'true');
       runAutoBackupNowBtn.innerHTML = `<svg class="ui-spinner" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="18" d="M12 3c4.97 0 9 4.03 9 9"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="18;0" /><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12" /></path><path d="M12 3c4.97 0 9 4.03 9 9c0 4.97 -4.03 9 -9 9c-4.97 0 -9 -4.03 -9 -9c0 -4.97 4.03 -9 9 -9Z" opacity=".3"></path></g></svg> Backing up...`;
-      // loading.svg drawn in the button, so the white part starts from the top
-      // every time. The gray circle is there right away instead of drawing in
-      // (as an image every use would share one clock and start somewhere else)
+      // starts from the top every time
       runAutoBackupNowBtn.querySelector('svg')?.setCurrentTime?.(0);
       const res = await authFetch('/api/backups/run', { method: 'POST' });
       // small backups finish at once, keep the spinner long enough to see it

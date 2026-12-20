@@ -1,8 +1,7 @@
 /*
   src/utils/build/assets.js
 
-  Helpers for the built frontend files in dist/.
-  Shared by scripts/build.js (writes them) and the server (serves them).
+  Helpers for the built files in dist/.
 */
 
 const fs = require('fs');
@@ -44,8 +43,7 @@ function computeSourceHash() {
   return hash.digest('hex');
 }
 
-// Put icons directly in the file so they never load late and flash.
-// Every quote and bracket is escaped, so this is safe in HTML, JS and CSS.
+// Puts icons in the file, so they don't flash
 function inlineIcons(text) {
   return text.replace(
     /url\('(\/assets\/icons\/[\w/-]+\.svg)'\)/g,
@@ -61,8 +59,7 @@ function inlineIcons(text) {
   );
 }
 
-// Returns { '/js/x.js': '/dist/x-HASH.js' }, or null when the build is
-// missing or was made from different source files.
+// The built files, or null when there is no fresh build
 function loadBuiltAssets() {
   try {
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
@@ -77,10 +74,13 @@ function loadBuiltAssets() {
 }
 
 module.exports = {
+  // Folders
   ROOT_DIR,
   PUBLIC_DIR,
   DIST_DIR,
   MANIFEST_PATH,
+
+  // Build helpers
   computeSourceHash,
   inlineIcons,
   loadBuiltAssets

@@ -1,7 +1,7 @@
 /*
   public/js/dashboard/index.js
 
-  Admin dashboard logic: login, list/manage counters, create counters, tags, and previews.
+  Starts the dashboard.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -397,15 +397,18 @@ const selectionManager = createDashboardSelection({
 });
 
 const {
+  // Selecting
   toggleSelection,
   clearSelection,
   updateSelectionToolbar,
+  handleSelectAll,
+  togglePageSelection,
+
+  // Actions
   handleDownloadSelected,
   handleAddTagsSelected,
   handleDownloadSingle,
-  handleDeleteSelected,
-  handleSelectAll,
-  togglePageSelection
+  handleDeleteSelected
 } = selectionManager;
 
 /* -------------------------------------------------------------------------- */
@@ -538,14 +541,19 @@ const filtersManager = createDashboardFilters({
 });
 
 const {
+  // Search + filters
   handleSearchInput,
   handleSearchClear,
+  toggleSearchClear,
   handleOwnerFilterToggle,
   handleModeFilterChange,
   handleSortChange,
-  toggleSearchClear,
+
+  // Activity range
   handleActivityRangeClick,
   updateActivityRangeButtons,
+
+  // Pagination
   updatePagination,
   updateCounterTotal,
   handlePaginationHotkeys,
@@ -581,9 +589,12 @@ const dataManager = createDashboardData({
 });
 
 const {
+  // Loading
   applyCounterResponse,
   fetchCounters,
   getFilterParams,
+
+  // New counters
   canInsertCreatedCounter,
   prependCreatedCounter
 } = dataManager;

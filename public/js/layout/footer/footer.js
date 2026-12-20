@@ -82,7 +82,7 @@ function hydrateFooter(root, config, user) {
   }
   const brandDesc = root.querySelector('[data-brand-description]');
   if (brandDesc) {
-    brandDesc.textContent = `${brandName} is a free and open source counter for blogs and websites.`;
+    brandDesc.textContent = `${brandName} is an open source counter for blogs and websites.`;
   }
   if (user?.isAdmin) {
     checkForUpdates(updateEl, config?.version);
@@ -117,8 +117,7 @@ function compareVersions(a, b) {
   return 0;
 }
 
-// GitHub only answers 60 times an hour, so the answer is kept for 6 hours
-// (a failed check for 1 hour) instead of asking on every page
+// Saved for 6 hours, so GitHub isn't asked on every page
 const UPDATE_CACHE_KEY = 'voux_latest_release';
 const UPDATE_CACHE_MS = 6 * 60 * 60 * 1000;
 const UPDATE_RETRY_MS = 60 * 60 * 1000;

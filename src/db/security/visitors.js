@@ -1,10 +1,7 @@
 /*
   src/db/security/visitors.js
 
-  Turns a visitor's IP into the key a hit is saved under. The IP is scrambled
-  with a secret that stays on this server, so the database never holds real
-  IPs, and IPv6 addresses from one connection (the same /64) count as one
-  visitor.
+  Saves visitors without their real IP.
 */
 
 const crypto = require('crypto');

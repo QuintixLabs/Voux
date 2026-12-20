@@ -95,8 +95,7 @@ function openModal(overlay, focusTarget) {
   focusTarget?.focus();
 }
 
-// Wires close buttons and the backdrop, returns the close function.
-// Escape is handled by utils/ui/modal.js, which clicks [data-close].
+// The close buttons and clicking outside
 function bindModal(overlay, onClose) {
   function close() {
     if (!overlay?.classList.contains(OPEN_CLASS)) return;

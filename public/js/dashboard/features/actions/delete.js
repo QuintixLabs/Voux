@@ -6,20 +6,29 @@
 
 function createCounterDeleter(deps) {
   const {
+    // State + requests
     state,
     authFetch,
     assertAuthorizedResponse,
-    refreshCounters,
+
+    // Messages
     showAlert,
     showConfirm,
     showConfirmWithInput,
     showToast,
     normalizeAuthMessage,
+
+    // Counter list
+    refreshCounters,
+    counterListEl,
+
+    // Selection
     clearSelection,
     updateSelectionToolbar,
+
+    // Delete buttons
     deleteAllBtn,
     deleteFilteredBtn,
-    counterListEl,
     updateDeleteFilteredState
   } = deps;
 

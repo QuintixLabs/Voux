@@ -69,8 +69,7 @@ function createSelectionActions(deps) {
     }
     addTagsSelectedBtn.disabled = true;
     try {
-      // One counter: its tags are picked already and you can remove them too.
-      // More: you pick tags to add, the ones they already have stay
+      // One counter: change its tags. More: only add tags
       const current = ids.length === 1 ? state.knownTags.get(ids[0]) : null;
       const single = Array.isArray(current);
       // for Remove: only the tags they have, when all of them were on screen

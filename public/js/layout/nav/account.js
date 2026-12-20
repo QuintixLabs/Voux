@@ -6,8 +6,7 @@
 
 const GUEST_BUTTON_MARKUP = `<i class="icon" style="--icon:url('/assets/icons/ui/account-circle-fill.svg')" aria-hidden="true"></i>`;
 
-// The picture can fail to load, for example while the server is starting.
-// Show the letter for now and try again a few times
+// Shows the letter when the picture doesn't load, and tries again
 const AVATAR_RETRY_MS = [1000, 3000, 8000, 20000];
 
 function retryAvatar(button, fallback, url, attempt = 0) {

@@ -1,8 +1,7 @@
 /*
   public/js/utils/ui/toast.js
 
-  Toasts for every page. A toast closes when its line at the bottom runs out,
-  and hovering any toast stops all of them.
+  The small messages in the corner.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -132,8 +131,7 @@ function createToast({ message, variant, duration, actionLabel, onAction }) {
     toast.append(action);
   }
 
-  // The line runs out, the toast closes. Both use the same clock, so a
-  // paused line also keeps the toast open
+  // The toast closes when its line runs out
   const timer = document.createElement('span');
   timer.className = 'toast__timer';
   toast.append(timer);

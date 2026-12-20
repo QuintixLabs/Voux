@@ -136,8 +136,7 @@
           sessionGraceUntil = 0;
           sessionChecked = true;
           if (!data?.unauthorized && hasHint) {
-            // the server didn't answer (still starting?): you're not logged
-            // out, so keep showing your account and ask again a bit later
+            // the server didn't answer, so ask again a bit later
             updateMenuState();
             scheduleRecheck();
             return sessionUser;

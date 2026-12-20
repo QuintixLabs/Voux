@@ -1,8 +1,7 @@
 /*
   public/js/settings/features/runtime/toggles.js
 
-  Runtime form: the checkboxes and the every-visit throttle. Nothing is saved
-  until the save bar is used.
+  The Runtime form.
 */
 
 /* -------------------------------------------------------------------------- */

@@ -47,8 +47,11 @@ function isModeAllowed(mode, runtimeConfig = getConfig()) {
 }
 
 module.exports = {
+  // Version
   getVersion,
   getAppVersion,
+
+  // Settings helpers
   isPrivateMode,
   getDefaultMode,
   isModeAllowed

@@ -6,15 +6,20 @@
 
 function createManualBackup(deps) {
   const {
+    // Buttons
     downloadBackupBtn,
     restoreFileInput,
+
+    // Requests
     authFetch,
     assertSession,
+    lock,
+
+    // Messages
     showToast,
     showAlert,
     normalizeAuthMessage,
-    modalConfirm,
-    lock
+    modalConfirm
   } = deps;
 
   async function handleBackupDownload() {

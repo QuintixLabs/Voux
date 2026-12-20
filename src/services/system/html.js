@@ -10,15 +10,18 @@ const { inlineIcons } = require('../../utils/build/assets');
 
 function createHtmlService(deps) {
   const {
+    // Pages
     staticDir,
     notFoundPage,
-    isDev,
     builtAssets,
+    footerLinks,
+    getPage,
+
+    // App state
+    isDev,
     getConfig,
     getAppVersion,
-    isSignedIn,
-    footerLinks,
-    getPage
+    isSignedIn
   } = deps;
   const htmlCache = new Map();
 

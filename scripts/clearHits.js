@@ -1,8 +1,8 @@
 /*
   clearHits.js
 
-  Wipes the hits table so last hit + activity stats restart. Counter values stay the same.
-  Run `npm run clear-hits` to clear dedupe entries without touching counters.
+  Clears the saved visitors, the numbers stay.
+  Run `npm run clear-hits`.
 */
 
 const fs = require('fs');

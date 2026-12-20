@@ -1,7 +1,7 @@
 /*
   public/js/settings/core/refresh.js
 
-  Gets the newest settings when you open a section or come back to the tab.
+  Keeps the settings up to date.
 */
 
 function createSettingsRefresh(deps) {

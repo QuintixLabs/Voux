@@ -216,12 +216,21 @@ function sanitizeAdminPermissionOverrides(overrides = {}, fallback = {}) {
 }
 
 module.exports = {
+  // Themes
   sanitizeTheme,
+
+  // Runtime + branding
   normalizeAllowedModes,
   sanitizeText,
   sanitizeThrottle,
+
+  // Backups
   sanitizeAutoBackup,
+
+  // Old tag list
   sanitizeTagCatalog,
+
+  // Admin permissions
   sanitizeAdminPermissions,
   sanitizeAdminPermissionOverrides
 };
