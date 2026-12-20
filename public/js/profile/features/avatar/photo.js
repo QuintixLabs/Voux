@@ -163,7 +163,7 @@ function createProfileAvatarFeature(deps) {
         const result = typeof reader.result === 'string' ? reader.result : '';
         if (!result) return;
         if (!crop.available) setPending(result);
-        else crop.open(result, file.type);
+        else crop.open(result);
       };
       reader.readAsDataURL(file);
       // lets the same file be picked again after Discard

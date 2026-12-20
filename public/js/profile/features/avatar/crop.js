@@ -12,7 +12,7 @@ function createPhotoCrop({ onApply }) {
   const cropZoom = document.getElementById('profileCropZoom');
   const CROP_OUT = 256;
   const MAX_ZOOM = 4;
-  const crop = { width: 0, height: 0, base: 1, zoom: 1, x: 0, y: 0, size: 280, type: '' };
+  const crop = { width: 0, height: 0, base: 1, zoom: 1, x: 0, y: 0, size: 280 };
 
   // the image always covers the whole circle
   function drawCrop() {
@@ -35,8 +35,7 @@ function createPhotoCrop({ onApply }) {
     drawCrop();
   }
 
-  function openCrop(src, type) {
-    crop.type = type;
+  function openCrop(src) {
     cropImage.onload = () => {
       crop.width = cropImage.naturalWidth;
       crop.height = cropImage.naturalHeight;
@@ -60,29 +59,33 @@ function createPhotoCrop({ onApply }) {
     document.body.classList.remove('modal-open');
   }
 
+  // without the edges, scaling makes those a bit see-through
+  function isSeeThrough(context) {
+    const { data } = context.getImageData(1, 1, CROP_OUT - 2, CROP_OUT - 2);
+    return data.some((value, i) => i % 4 === 3 && value < 250);
+  }
+
   function applyCrop() {
     const scale = crop.base * crop.zoom;
     const canvas = document.createElement('canvas');
     canvas.width = CROP_OUT;
     canvas.height = CROP_OUT;
-    canvas
-      .getContext('2d')
-      .drawImage(
-        cropImage,
-        -crop.x / scale,
-        -crop.y / scale,
-        crop.size / scale,
-        crop.size / scale,
-        0,
-        0,
-        CROP_OUT,
-        CROP_OUT
-      );
-    // photos get smaller as JPG, PNG keeps see-through parts
-    const url =
-      crop.type === 'image/jpeg'
-        ? canvas.toDataURL('image/jpeg', 0.9)
-        : canvas.toDataURL('image/png');
+    const context = canvas.getContext('2d');
+    context.drawImage(
+      cropImage,
+      -crop.x / scale,
+      -crop.y / scale,
+      crop.size / scale,
+      crop.size / scale,
+      0,
+      0,
+      CROP_OUT,
+      CROP_OUT
+    );
+    // JPG is a lot smaller, only PNG can have see-through parts
+    const url = isSeeThrough(context)
+      ? canvas.toDataURL('image/png')
+      : canvas.toDataURL('image/jpeg', 0.9);
     closeCrop();
     onApply(url);
   }
