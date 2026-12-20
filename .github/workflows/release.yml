@@ -88,9 +88,10 @@ jobs:
               echo "$tag is already published. Change the version in package.json to make a new release." >&2
               exit 1
             fi
-            # Keep the notes, but tag the commit that is built now.
+            # Keep the notes, but tag the commit that is built now. Without the
+            # tag name GitHub drops it from the draft.
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
-              -f target_commitish="$GITHUB_SHA" --silent
+              -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --silent
             echo "$tag already has a draft, building it again"
             exit 0
           fi
