@@ -92,6 +92,8 @@ function registerEmbedRoutes(app, deps) {
   /* -------------------------------------------------------------------------- */
   app.get('/embed/:id.svg', (req, res) => {
     res.type('image/svg+xml');
+    // a saved copy, like at Cloudflare or GitHub, would stop visits from counting
+    res.set('Cache-Control', 'max-age=0, no-cache, no-store, must-revalidate');
 
     const isPreview = isPreviewRequest(req);
     const ua = String(req.get('user-agent') || '').toLowerCase();
@@ -130,14 +132,6 @@ function registerEmbedRoutes(app, deps) {
       req.query
     );
 
-    if (isGitHubCamo && counter.count_mode === 'unlimited') {
-      res.set(
-        'Cache-Control',
-        'max-age=0, no-cache, no-store, must-revalidate'
-      );
-    } else if (!isGitHubCamo) {
-      res.set('Cache-Control', 'no-store');
-    }
     return res.send(svg);
   });
 }
