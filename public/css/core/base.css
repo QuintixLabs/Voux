@@ -70,6 +70,17 @@ img {
   mask: var(--icon) center / contain no-repeat;
 }
 
+/* starts at the top every time */
+.icon--spin {
+  animation: icon-spin 1.5s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Selection                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -183,28 +194,6 @@ button.ghost:hover {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.field textarea {
-  font: inherit;
-  min-height: 20px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-primary);
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  color: var(--text-primary);
-  transition: all 0.15s ease;
-  outline: none;
-}
-
-.field textarea::placeholder {
-  color: var(--text-secondary);
 }
 
 /* Plain inline text, so the gap is always one normal space */

@@ -320,13 +320,6 @@
   align-self: flex-start;
 }
 
-/* public/assets/icons/ui/loading.svg, drawn into the button */
-.app .ui-spinner {
-  flex: none;
-  width: 1em;
-  height: 1em;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Small screens                                                              */
 /* -------------------------------------------------------------------------- */

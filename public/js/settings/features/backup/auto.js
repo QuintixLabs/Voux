@@ -206,9 +206,7 @@ function createAutoBackup(deps) {
       lock.busy = true;
       // a spinner and text while it runs, so the click visibly does something
       runAutoBackupNowBtn.setAttribute('aria-busy', 'true');
-      runAutoBackupNowBtn.innerHTML = `<svg class="ui-spinner" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="18" d="M12 3c4.97 0 9 4.03 9 9"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="18;0" /><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12" /></path><path d="M12 3c4.97 0 9 4.03 9 9c0 4.97 -4.03 9 -9 9c-4.97 0 -9 -4.03 -9 -9c0 -4.97 4.03 -9 9 -9Z" opacity=".3"></path></g></svg> Backing up...`;
-      // starts from the top every time
-      runAutoBackupNowBtn.querySelector('svg')?.setCurrentTime?.(0);
+      runAutoBackupNowBtn.innerHTML = `<i class="icon icon--spin" style="--icon:url('/assets/icons/ui/loading.svg')" aria-hidden="true"></i> Backing up...`;
       const res = await authFetch('/api/backups/run', { method: 'POST' });
       // small backups finish at once, keep the spinner long enough to see it
       await new Promise((resolve) =>

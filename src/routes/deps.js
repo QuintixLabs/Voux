@@ -115,7 +115,6 @@ function buildRouteDeps(input) {
     checkNewCounters: input.checkNewCounters,
     recordCreationAttempt: input.recordCreationAttempt,
     getBaseUrl: input.getBaseUrl,
-    serializeCounter: input.serializeCounter,
 
     /* -------------------------------------------------------------------------- */
     /* Tags + API Keys                                                            */
