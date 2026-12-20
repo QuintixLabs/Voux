@@ -5,7 +5,9 @@
 */
 
 function escapeXml(value) {
-  return String(value).replace(
+  // hidden characters aren't allowed in an SVG
+  const text = String(value).replace(/[^\t\n\r\P{Cc}]|[\uFFFE\uFFFF]/gu, '');
+  return text.replace(
     /[<>&'"]/g,
     (char) =>
       ({
@@ -61,6 +63,12 @@ const parseSize = (raw, fallback) => {
   return Math.min(48, Math.max(12, Math.round(num)));
 };
 
+const parseWeight = (raw, fallback) => {
+  const num = Number(raw);
+  if (!raw || !Number.isFinite(num)) return fallback;
+  return Math.min(900, Math.max(100, Math.round(num / 100) * 100));
+};
+
 const parseAlign = (raw) => {
   if (!raw) return 'left';
   const normalized = String(raw).trim().toLowerCase();
@@ -87,12 +95,9 @@ const measure = (text, size) =>
 /* Counter image                                                              */
 /* -------------------------------------------------------------------------- */
 function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
-  const valueFormatted = String(valueRaw).replace(
-    /\B(?=(\d{3})+(?!\d))/g,
-    ','
-  );
-  const label = escapeXml(labelRaw);
-  const valueText = escapeXml(valueFormatted);
+  const valueFormatted = String(valueRaw).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const label = String(labelRaw);
+  const valueText = valueFormatted;
 
   const queryValue = (key) => {
     const raw = query[key];
@@ -114,12 +119,23 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
     Math.max(10, Math.round(baseSize * 0.6))
   );
   const labelFontSize = labelSize;
+  const baseWeight = queryValue('weight');
+  const valueWeight = parseWeight(
+    queryValue('weightValue'),
+    parseWeight(baseWeight, 600)
+  );
+  const labelWeight = parseWeight(
+    queryValue('weightLabel'),
+    parseWeight(baseWeight, 500)
+  );
   const radius = Math.max(
     0,
     Math.min(24, Math.round(Number(queryValue('radius')) || 0))
   );
   const maxWidthRaw = Math.round(Number(queryValue('maxWidth')) || 0);
-  const maxWidthDefault = wrapEnabled ? Math.round(360 * (valueSize / 20)) : 900;
+  const maxWidthDefault = wrapEnabled
+    ? Math.round(360 * (valueSize / 20))
+    : 900;
   const maxWidth = Math.max(
     160,
     Math.min(900, maxWidthRaw > 0 ? maxWidthRaw : maxWidthDefault)
@@ -207,18 +223,28 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
         )
       : Math.max(
           160,
-          Math.min(maxWidth, padX * 2 + Math.round(longestLine * valueCharWidth))
+          Math.min(
+            maxWidth,
+            padX * 2 + Math.round(longestLine * valueCharWidth)
+          )
         );
   const labelBlockHeight = labelLines.length
     ? labelLines.length * labelLineHeight + 6
     : 0;
-  const valueBlockHeight = valueLines.length * valueLineHeight - 2;
+  // on one line the bigger text sets the height
+  const lineSize =
+    hasLabel && inlineLabel && !inlineSplit
+      ? Math.max(valueSize, labelFontSize)
+      : valueSize;
+  const valueBlockHeight = lineSize + (valueLines.length - 1) * valueLineHeight;
   const height = padY * 2 + labelBlockHeight + valueBlockHeight;
   const labelY = padY + labelFontSize;
-  const valueY = padY + labelBlockHeight + valueSize;
+  let valueY = padY + labelBlockHeight + lineSize;
   // even space on both sides, fonts are not all as wide
   if (inlineLabel && !inlineSplit && bgColor !== 'transparent') {
     if (!queryValue('align')) align = 'center';
+    // numbers are about 0.72 of the font size, this puts them in the middle
+    valueY = Math.round(height / 2 + lineSize * 0.36);
   }
   const anchor =
     align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
@@ -233,24 +259,24 @@ function renderCounterSvg({ label: labelRaw, value: valueRaw }, query = {}) {
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <style>
     text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: ${baseColor}; }
-    .label { font-size: ${labelFontSize}px; font-weight: 500; fill: ${labelColor}; }
-    .value { font-size: ${valueSize}px; font-weight: 600; fill: ${valueColor}; }
+    .label { font-size: ${labelFontSize}px; font-weight: ${labelWeight}; fill: ${labelColor}; }
+    .value { font-size: ${valueSize}px; font-weight: ${valueWeight}; fill: ${valueColor}; }
   </style>
   ${bgColor !== 'transparent' ? `<rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="${bgColor}"/>` : ''}
   ${
     labelLines.length
       ? `<text class="label" x="${textX}" y="${labelY}" text-anchor="${anchor}">
-  ${labelLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : labelLineHeight}">${line}</tspan>`).join('')}
+  ${labelLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : labelLineHeight}">${escapeXml(line)}</tspan>`).join('')}
 </text>`
       : ''
   }
   ${
     hasLabel && inlineLabel && !inlineSplit
       ? `<text class="value" x="${textX}" y="${valueY}" text-anchor="${anchor}">
-  <tspan fill="${labelColor}" font-weight="500" font-size="${labelFontSize}px">${inlineLabelText}${inlineLabelText ? ' ' : ''}</tspan><tspan fill="${valueColor}">${valueText}</tspan>
+  <tspan fill="${labelColor}" font-weight="${labelWeight}" font-size="${labelFontSize}px">${escapeXml(inlineLabelText)}${inlineLabelText ? ' ' : ''}</tspan><tspan fill="${valueColor}">${valueText}</tspan>
 </text>`
       : `<text class="value" x="${textX}" y="${valueY}" text-anchor="${anchor}">
-  ${valueLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : valueLineHeight}">${line}</tspan>`).join('')}
+  ${valueLines.map((line, idx) => `<tspan x="${textX}" dy="${idx === 0 ? 0 : valueLineHeight}">${escapeXml(line)}</tspan>`).join('')}
 </text>`
   }
 </svg>`;
