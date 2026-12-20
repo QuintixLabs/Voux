@@ -96,7 +96,7 @@ function createCounterRowPatcher(deps) {
   /* -------------------------------------------------------------------------- */
   function updateOwner(row, counter) {
     const current = row.querySelector('.counter-fact--owner');
-    if ((current?.title || '') === getOwnerText(counter)) return;
+    if ((current?.textContent || '') === getOwnerText(counter)) return;
     current?.remove();
     const owner = buildOwner(counter);
     if (owner) row.querySelector('.counter-fact--last')?.after(owner);
