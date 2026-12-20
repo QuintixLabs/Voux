@@ -4,8 +4,8 @@
   Logged-in profile routes.
 */
 
-const { visitorNetwork } = require('../../db/security/visitors');
 const { checkPassword } = require('../../services/auth/passwords');
+const createConfirm = require('../../services/auth/confirm');
 
 function registerProfileRoutes(app, deps) {
   const {
@@ -20,47 +20,18 @@ function registerProfileRoutes(app, deps) {
 
     // User lookup + verification
     getUserByUsername,
-    verifyPassword,
     resolveAvatarUrl,
 
     // User updates
     updateUser,
     deleteUser,
 
-    // Sessions + wrong-password limits
+    // Sessions
     deleteUserSessions,
     getSessionToken,
-    clearSessionCookie,
-    getClientIp,
-    checkLoginBlock,
-    recordLoginFailure,
-    clearLoginFailures,
-    setRetryAfter,
-    rateLimitPayload
+    clearSessionCookie
   } = deps;
-
-  // Wrong passwords count toward the same limit as logging in
-  function confirmPassword(req, res, userRow, password) {
-    const limitKey = `profile:${visitorNetwork(getClientIp(req))}`;
-    const block = checkLoginBlock(limitKey);
-    if (block.blocked) {
-      setRetryAfter(res, block.retryAfterSeconds);
-      res.status(429).json(rateLimitPayload(block.retryAfterSeconds));
-      return false;
-    }
-    if (!userRow || !verifyPassword(userRow.password_hash, password || '')) {
-      const result = recordLoginFailure(limitKey);
-      if (result.blocked) {
-        setRetryAfter(res, result.retryAfterSeconds);
-        res.status(429).json(rateLimitPayload(result.retryAfterSeconds));
-        return false;
-      }
-      res.status(401).json({ error: 'invalid_credentials' });
-      return false;
-    }
-    clearLoginFailures(limitKey);
-    return true;
-  }
+  const { confirmPassword } = createConfirm(deps);
 
   /* -------------------------------------------------------------------------- */
   /* Read Profile                                                               */

@@ -9,6 +9,7 @@
     "prestart": "node scripts/build.js --if-needed",
     "start": "node src/server.js",
     "clear-hits": "node scripts/clearHits.js",
+    "totp-off": "node scripts/removeTotp.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier \"public/js/**/*.js\" \"src/**/*.js\" \"scripts/**/*.js\" --write",
@@ -22,7 +23,8 @@
     "compression": "^1.8.2",
     "dotenv": "^17.2.3",
     "esbuild": "^0.28.2",
-    "express": "^5.2.0"
+    "express": "^5.2.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",

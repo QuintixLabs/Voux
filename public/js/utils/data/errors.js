@@ -38,6 +38,15 @@
     if (message === 'admin_permission_denied' || message === 'forbidden') {
       return "You don't have permission to do that.";
     }
+    if (message === 'totp_expired') {
+      return 'That took too long. Enter your password again.';
+    }
+    if (message === 'totp_clock') {
+      return "Your phone's clock is off. Turn on automatic time and try again.";
+    }
+    if (message === 'totp_invalid') {
+      return 'That code is wrong. Try again.';
+    }
     if (message === 'csrf_blocked') {
       return 'Request blocked (CSRF). Open this instance from its configured URL and try again.';
     }

@@ -11,6 +11,7 @@ const {
   padPasswordCheck
 } = require('../../db/security/crypto');
 const { checkPassword } = require('../../services/auth/passwords');
+const createConfirm = require('../../services/auth/confirm');
 
 const DUMMY_PASSWORD_HASH = hashPassword('voux-not-a-real-password');
 
@@ -37,20 +38,23 @@ function registerAuthRoutes(app, deps) {
     getUserByUsername,
     verifyPassword,
     recordLoginFailure,
-    clearLoginFailures,
 
     // Session creation
     createSession,
+    renewSession,
     SESSION_TTL_MS,
-    REMEMBER_DEVICE_TTL_MS,
     recordUserLogin,
     setSessionCookie,
 
     // Session cleanup
     deleteSession,
     getSessionToken,
-    clearSessionCookie
+    clearSessionCookie,
+
+    // Second step
+    hasTotp
   } = deps;
+  const { confirmCode } = createConfirm(deps);
 
   function isLoopbackSetupRequest(req) {
     const rawHost = String(req.hostname || req.get('host') || '')
@@ -109,6 +113,9 @@ function registerAuthRoutes(app, deps) {
     if (!auth || auth.type === 'key') {
       return res.status(401).json({ error: 'unauthorized' });
     }
+    // every page asks for this, so using Voux keeps you logged in
+    const token = getSessionToken(req);
+    if (renewSession(token, SESSION_TTL_MS)) setSessionCookie(res, token, req);
     const ownerId = getOwnerId();
     const user = serializeUser(auth.user, ownerId);
     const adminPermissions =
@@ -134,7 +141,7 @@ function registerAuthRoutes(app, deps) {
       return res.status(429).json(rateLimitPayload(block.retryAfterSeconds));
     }
 
-    const { username, password, rememberDevice } = req.body || {};
+    const { username, password, code } = req.body || {};
     const normalizedUsername =
       typeof username === 'string' ? username.trim().toLowerCase() : '';
     if (!normalizedUsername || !password) {
@@ -156,17 +163,20 @@ function registerAuthRoutes(app, deps) {
       }
       return res.status(401).json({ error: 'invalid_credentials' });
     }
-    
-    clearLoginFailures(ip);
+
+    // the page asks for the code and sends everything again
+    if (hasTotp(user.id)) {
+      if (!code) return res.status(401).json({ error: 'totp_required' });
+      if (!confirmCode(res, user.id, code)) return undefined;
+    }
+
     // saved again with the stronger setting
     if (needsRehash(user.password_hash)) {
       updateUser(user.id, { password });
     }
-    const ttlMs =
-      rememberDevice === true ? REMEMBER_DEVICE_TTL_MS : SESSION_TTL_MS;
-    const { token } = createSession(user.id, ttlMs);
+    const { token } = createSession(user.id, SESSION_TTL_MS);
     recordUserLogin(user.id);
-    setSessionCookie(res, token, req, ttlMs);
+    setSessionCookie(res, token, req);
     const ownerId = getOwnerId();
     const adminPermissions =
       user.role === 'admin' ? getEffectiveAdminPermissions(user.id) : null;
@@ -187,7 +197,7 @@ function registerAuthRoutes(app, deps) {
       return res.status(403).json({ error: 'csrf_blocked' });
     }
 
-    const { username, password, displayName, rememberDevice } = req.body || {};
+    const { username, password, displayName } = req.body || {};
     const normalizedUsername =
       typeof username === 'string' ? username.trim().toLowerCase() : '';
     if (!normalizedUsername || !password) {
@@ -205,11 +215,9 @@ function registerAuthRoutes(app, deps) {
         displayName,
         role: 'admin'
       });
-      const ttlMs =
-        rememberDevice === true ? REMEMBER_DEVICE_TTL_MS : SESSION_TTL_MS;
-      const { token } = createSession(user.id, ttlMs);
+      const { token } = createSession(user.id, SESSION_TTL_MS);
       recordUserLogin(user.id);
-      setSessionCookie(res, token, req, ttlMs);
+      setSessionCookie(res, token, req);
       const ownerId = getOwnerId();
       const adminPermissions = getEffectiveAdminPermissions(user.id);
       return res.status(201).json({

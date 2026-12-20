@@ -56,9 +56,17 @@ const CREATION_LIMIT_WINDOW_MS = Math.max(
 );
 
 /* -------------------------------------------------------------------------- */
+/* API keys of members                                                        */
+/* -------------------------------------------------------------------------- */
+const MEMBER_KEYS_LIMIT = 25;
+const MEMBER_KEY_REQUESTS_PER_MINUTE = 120;
+
+/* -------------------------------------------------------------------------- */
 /* Activity and cleanup                                                       */
 /* -------------------------------------------------------------------------- */
 const DAY_MS = 24 * 60 * 60 * 1000;
+// older hits per day get deleted, the total stays
+const DAILY_KEEP_DAYS = 365;
 const ACTIVITY_WINDOW_DAYS = 30;
 const INACTIVE_THRESHOLD_DAYS = Math.max(
   1,
@@ -72,18 +80,26 @@ const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LABEL_LIMIT = 80;
 const NOTE_LIMIT = 200;
 const START_VALUE_DIGIT_LIMIT = 18;
-const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+// the dashboard has the same number in js/dashboard/shared/state.js
+const TAG_LIMIT = 20;
+// the browser crops to 256 x 256 first, which always fits
+const AVATAR_MAX_BYTES = 300 * 1024;
 
 /* -------------------------------------------------------------------------- */
 /* Sessions                                                                   */
 /* -------------------------------------------------------------------------- */
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-const REMEMBER_DEVICE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// starts over whenever someone uses Voux
+const SESSION_TTL_MS = 30 * DAY_MS;
 const SESSION_COOKIE = 'voux_session';
+// right or wrong, per visitor. Checking a password is slow on purpose
+const PASSWORD_CHECKS_PER_MINUTE = 10;
 
 module.exports = {
+  // Server
   PORT,
   IS_DEV,
+
+  // Folders
   ROOT_DIR,
   STATIC_DIR,
   HTML_DIR,
@@ -91,19 +107,35 @@ module.exports = {
   UPLOADS_DIR,
   AVATAR_UPLOADS_DIR,
   NOT_FOUND_PAGE,
+
+  // Pagination
   DEFAULT_PAGE_SIZE,
   DEFAULT_USERS_PAGE_SIZE,
+
+  // Counter creation rate limiting
   CREATION_LIMIT_COUNT,
   CREATION_LIMIT_WINDOW_MS,
+
+  // API keys of members
+  MEMBER_KEYS_LIMIT,
+  MEMBER_KEY_REQUESTS_PER_MINUTE,
+
+  // Activity and cleanup
   DAY_MS,
+  DAILY_KEEP_DAYS,
   ACTIVITY_WINDOW_DAYS,
   INACTIVE_THRESHOLD_DAYS,
   WEEKDAY_LABELS,
+
+  // Validation limits
   LABEL_LIMIT,
   NOTE_LIMIT,
   START_VALUE_DIGIT_LIMIT,
+  TAG_LIMIT,
   AVATAR_MAX_BYTES,
+
+  // Sessions
   SESSION_TTL_MS,
-  REMEMBER_DEVICE_TTL_MS,
-  SESSION_COOKIE
+  SESSION_COOKIE,
+  PASSWORD_CHECKS_PER_MINUTE
 };

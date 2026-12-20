@@ -7,6 +7,7 @@
 const registerPublicRoutes = require('./public/config');
 const registerAuthRoutes = require('./auth/session');
 const registerProfileRoutes = require('./auth/profile');
+const registerTotpRoutes = require('./auth/totp');
 const registerUsersRoutes = require('./auth/users');
 const registerCounterReadRoutes = require('./counters/read/list');
 const registerCounterImportExportRoutes = require('./counters/backup/importExport');
@@ -23,6 +24,7 @@ function registerAllRoutes(app, deps) {
   registerPublicRoutes(app, deps);
   registerAuthRoutes(app, deps);
   registerProfileRoutes(app, deps);
+  registerTotpRoutes(app, deps);
   registerUsersRoutes(app, deps);
   registerCounterReadRoutes(app, deps);
   registerCounterImportExportRoutes(app, deps);

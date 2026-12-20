@@ -86,5 +86,19 @@
     }
   }
 
-  applyCachedProfile(readCachedUser());
+  // saved by features/account/totp.js, so "On" doesn't show up late
+  function applyCachedTotp(user) {
+    try {
+      const totp = JSON.parse(localStorage.getItem('voux_totp') || 'null');
+      if (!totp || !user || totp.username !== user.username) return;
+      document.getElementById('profileTotpText').textContent = 'On';
+      document.getElementById('profileTotpOpen').textContent = 'Turn off';
+      document.getElementById('profileTotpView').classList.remove('hidden');
+    } catch {}
+  }
+
+  const cachedUser = readCachedUser();
+  applyCachedProfile(cachedUser);
+  applyCachedTotp(cachedUser);
+  delete document.documentElement.dataset.totp;
 })();

@@ -23,7 +23,15 @@
   <link rel="stylesheet" href="/css/pages/profile.css?v=%APP_VERSION%" />
   <style>
     html.auth-pending body { opacity: 0; visibility: hidden; }
+    html[data-totp] :is(#profileTotpText, #profileTotpView, #profileTotpOpen) { visibility: hidden; }
   </style>
+
+  <script>
+    // it's on: hide "Off" until js/profile/core/bootstrap.js changed it
+    try {
+      if (localStorage.getItem('voux_totp')) document.documentElement.dataset.totp = '';
+    } catch {}
+  </script>
 
   <script>
     try {
@@ -117,6 +125,11 @@
           <div><strong>Password</strong></div>
           <button type="button" class="btn" id="profilePasswordReset" aria-label="Change password">Change</button>
         </div>
+        <div class="ui-row">
+          <div><strong>Authenticator app</strong><p id="profileTotpText">Off</p></div>
+          <button type="button" class="btn btn--icon hidden" id="profileTotpView" aria-label="Backup codes" title="Backup codes"><i class="icon" style="--icon:url('/assets/icons/ui/key-2.svg')" aria-hidden="true"></i></button>
+          <button type="button" class="btn" id="profileTotpOpen" aria-label="Authenticator app">Set up</button>
+        </div>
         <div class="ui-row hidden" id="profileDeleteRow">
           <div><strong>Delete account</strong></div>
           <button type="button" class="btn btn--danger" id="profileDeleteOpen" aria-label="Delete account">Delete</button>
@@ -160,6 +173,53 @@
       <footer class="ui-modal__foot">
         <button type="button" class="btn btn--primary" id="profilePasswordSave">Save</button>
         <button type="button" class="btn" id="profilePasswordCancel">Cancel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Two-factor login, see js/profile/features/account/totp.js -->
+  <div class="modal-overlay" id="profileTotpModal" aria-hidden="true" data-modal-enter="#profileTotpNext" data-modal-escape="#profileTotpCancel">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTotpTitle">
+      <header class="ui-modal__head">
+        <h2 id="profileTotpTitle">Authenticator app</h2>
+        <button type="button" class="btn btn--icon btn--quiet" data-steps="password scan unlock view off" data-close-with="#profileTotpCancel" aria-label="Close"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
+      </header>
+      <div class="ui-modal__body">
+        <p class="ui-muted" data-steps="password">When you log in, Voux also asks for a code from an app on your phone.</p>
+        <div class="ui-totp hidden" data-steps="scan">
+          <img id="profileTotpQr" alt="QR code for your authenticator app" draggable="false" />
+          <div>
+            <p class="ui-muted">Scan this with an app like Google Authenticator, then type the code it shows.</p>
+            <p class="ui-muted">Can't scan it? Put this key in your app:</p>
+            <code id="profileTotpSecret"></code>
+          </div>
+        </div>
+        <p class="ui-muted hidden" data-steps="codes view">Use one of these if you lose your phone. Each code works once.</p>
+        <div class="ui-codes hidden" data-steps="codes view">
+          <div class="ui-codes__top">
+            <span id="profileTotpCount"></span>
+            <button type="button" class="btn btn--icon" id="profileTotpRenew" data-steps="view" aria-label="Make new codes" title="Make new codes"><i class="icon" style="--icon:url('/assets/icons/ui/refresh.svg')" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn--icon" id="profileTotpCopy" aria-label="Copy codes" title="Copy codes"><i class="icon" style="--icon:url('/assets/icons/ui/copy.svg')" aria-hidden="true"></i></button>
+          </div>
+          <div id="profileTotpCodes"></div>
+        </div>
+        <div class="ui-field hidden" data-steps="password unlock off">
+          <span class="ui-title" id="profileTotpPasswordTitle">Current password</span>
+          <div class="password-field ui-input-icon ui-input-icon--end">
+            <input class="ui-input" type="password" id="profileTotpPassword" aria-labelledby="profileTotpPasswordTitle" autocomplete="current-password" placeholder="Enter your current password" />
+            <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
+          </div>
+          <small class="modal__input-error is-hidden" id="profileTotpPasswordError"></small>
+        </div>
+        <div class="ui-field hidden" data-steps="scan unlock off">
+          <span class="ui-title" id="profileTotpCodeTitle">Code</span>
+          <input class="ui-input" type="text" id="profileTotpCode" aria-labelledby="profileTotpCodeTitle" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="123456" />
+          <small class="modal__input-error is-hidden" id="profileTotpCodeError"></small>
+        </div>
+      </div>
+      <footer class="ui-modal__foot">
+        <button type="button" class="btn btn--primary" id="profileTotpNext">Next</button>
+        <button type="button" class="btn" id="profileTotpCancel" data-steps="password scan unlock off">Cancel</button>
       </footer>
     </div>
   </div>

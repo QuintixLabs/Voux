@@ -20,6 +20,7 @@ const { createVisitorKeys, migrateStoredIps } = require('../security/visitors');
 const createTagsApi = require('../tags/tags');
 const createCountersApi = require('../counters');
 const createApiKeysApi = require('../auth/apiKeys');
+const createTotpApi = require('../auth/totp');
 const createUsersApi = require('../auth/users');
 const createSessionsApi = require('../auth/sessions');
 
@@ -51,6 +52,7 @@ const countersApi = createCountersApi(db, { ...helpers, visitorKey }, tagsApi);
 const apiKeysApi = createApiKeysApi(db, helpers, cryptoApi);
 const usersApi = createUsersApi(db, helpers, cryptoApi);
 const sessionsApi = createSessionsApi(db, helpers, cryptoApi, usersApi);
+const totpApi = createTotpApi(db, cryptoApi);
 
 // migrate legacy config.json tags once tags/users tables are available
 try {
@@ -73,6 +75,7 @@ module.exports = {
 
   // Auth APIs
   ...apiKeysApi,
+  ...totpApi,
   ...cryptoApi,
   listUsers: usersApi.listUsers,
   getOwnerUser: usersApi.getOwnerUser,
@@ -85,6 +88,7 @@ module.exports = {
   countAdmins: usersApi.countAdmins,
   createSession: sessionsApi.createSession,
   findSession: sessionsApi.findSession,
+  renewSession: sessionsApi.renewSession,
   deleteSession: sessionsApi.deleteSession,
   deleteUserSessions: sessionsApi.deleteUserSessions,
   recordUserLogin: sessionsApi.recordUserLogin,

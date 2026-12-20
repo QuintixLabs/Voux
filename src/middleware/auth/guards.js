@@ -15,12 +15,21 @@ const {
 } = require('../../db');
 const {
   checkLoginBlock,
-  recordLoginFailure,
-  clearLoginFailures
+  recordLoginFailure
 } = require('../../services/limits/login');
+const createLimiter = require('../../services/limits/creation');
+const {
+  MEMBER_KEY_REQUESTS_PER_MINUTE
+} = require('../../config/app/constants');
 
 // constants
 const SESSION_COOKIE = 'voux_session';
+
+// per member, so more keys don't give more requests
+const memberKeyLimiter = createLimiter({
+  limitCount: MEMBER_KEY_REQUESTS_PER_MINUTE,
+  limitWindowMs: 60 * 1000
+});
 
 /* -------------------------------------------------------------------------- */
 /* Cookie + session helpers                                                   */
@@ -103,6 +112,16 @@ function requireAuthOrKey(req, res, next) {
   if (!auth) {
     return res.status(401).json({ error: 'unauthorized' });
   }
+  if (auth.type === 'key' && auth.key.ownerId) {
+    const { allowed, retryAfterSeconds } = memberKeyLimiter.check(
+      auth.key.ownerId
+    );
+    if (!allowed) {
+      setRetryAfter(res, retryAfterSeconds);
+      return res.status(429).json({ error: 'rate_limited', retryAfterSeconds });
+    }
+    memberKeyLimiter.record(auth.key.ownerId);
+  }
   next();
 }
 
@@ -116,6 +135,9 @@ function hasCounterAccess(auth, counter) {
     return Boolean(counter.owner_id && auth.user?.id === counter.owner_id);
   }
   if (auth.type === 'key') {
+    if (auth.key.ownerId && auth.key.ownerId !== counter.owner_id) {
+      return false;
+    }
     if (auth.key.scope === 'global') {
       return true;
     }
@@ -133,7 +155,7 @@ function rateLimitPayload(seconds) {
   const pretty = retrySeconds === 1 ? '1 second' : `${retrySeconds} seconds`;
   return {
     error: 'login_rate_limited',
-    message: `Too many incorrect passwords. Try again in about ${pretty}.`,
+    message: `Too many tries. Try again in about ${pretty}.`,
     retryAfterSeconds: retrySeconds
   };
 }
@@ -158,7 +180,6 @@ module.exports.authenticateRequest = authenticateRequest;
 // Login/rate-limit helpers
 module.exports.checkLoginBlock = checkLoginBlock;
 module.exports.recordLoginFailure = recordLoginFailure;
-module.exports.clearLoginFailures = clearLoginFailures;
 module.exports.rateLimitPayload = rateLimitPayload;
 module.exports.setRetryAfter = setRetryAfter;
 

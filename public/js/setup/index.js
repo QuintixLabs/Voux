@@ -15,7 +15,6 @@ const displayNameInput = document.getElementById('setupDisplayName');
 const passwordInput = document.getElementById('setupPassword');
 attachPasswordMeter(passwordInput, () => usernameInput?.value);
 const confirmPasswordInput = document.getElementById('setupConfirmPassword');
-const rememberDeviceInput = document.getElementById('setupRememberDevice');
 const submitButton = document.getElementById('setupSubmit');
 const errorEl = document.getElementById('setupError');
 const setupBlockedCard = document.getElementById('setupBlockedCard');
@@ -32,7 +31,6 @@ function setSetupEnabled(enabled) {
   ].forEach((input) => {
     if (input) input.disabled = !enabled;
   });
-  if (rememberDeviceInput) rememberDeviceInput.disabled = !enabled;
   if (submitButton) submitButton.disabled = !enabled;
   if (form) form.classList.toggle('hidden', !enabled);
   if (setupBlockedCard) setupBlockedCard.classList.toggle('hidden', enabled);
@@ -143,7 +141,6 @@ async function handleSubmit(event) {
   const displayName = String(displayNameInput?.value || '').trim();
   const password = String(passwordInput?.value || '');
   const confirmPassword = String(confirmPasswordInput?.value || '');
-  const rememberDevice = rememberDeviceInput?.checked === true;
 
   let first = null;
   const fail = (field, message) => {
@@ -172,8 +169,7 @@ async function handleSubmit(event) {
       body: JSON.stringify({
         username,
         displayName,
-        password,
-        rememberDevice
+        password
       })
     });
 

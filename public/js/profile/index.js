@@ -77,6 +77,7 @@ import { createProfilePasswordFeature } from './features/account/password.js';
 import { createProfileUsernameFeature } from './features/account/username.js';
 import { createProfileDisplayNameFeature } from './features/account/displayName.js';
 import { createProfileDeleteFeature } from './features/account/delete.js';
+import { createProfileTotpFeature } from './features/account/totp.js';
 
 /* -------------------------------------------------------------------------- */
 /* Feature setup                                                              */
@@ -194,6 +195,13 @@ const deleteFeature = createProfileDeleteFeature({
   setInlineError
 });
 
+const totpFeature = createProfileTotpFeature({
+  authFetch: session.authFetch,
+  showToast,
+  normalizeProfileError,
+  setInlineError
+});
+
 /* -------------------------------------------------------------------------- */
 /* Init                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -204,6 +212,7 @@ passwordFeature.bind();
 usernameFeature.bind();
 displayNameFeature.bind();
 deleteFeature.bind();
+totpFeature.bind();
 
 // Initial profile load
 session.loadProfile();

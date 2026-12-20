@@ -9,13 +9,20 @@
 /* -------------------------------------------------------------------------- */
 function createProfileSession(deps) {
   const {
+    // Profile texts
     profileName,
     profileHandle,
     profileUsernameText,
     profileDisplayText,
     profileRoleText,
+
+    // Delete account
     profileDeleteRow,
+
+    // Picture
     setAvatarPreview,
+
+    // Messages
     showToast
   } = deps;
 

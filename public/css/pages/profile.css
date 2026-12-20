@@ -299,3 +299,98 @@
       text-align: left;
     }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Two-factor login                                                           */
+/* -------------------------------------------------------------------------- */
+.ui-totp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ui-totp.hidden,
+.ui-codes.hidden {
+  display: none;
+}
+
+.ui-totp img {
+  flex: none;
+  pointer-events: none;
+  width: 168px;
+  height: 168px;
+  border-radius: 8px;
+}
+
+.ui-totp p + p {
+  margin-top: 8px;
+}
+
+.ui-totp code {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.ui-codes {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-primary);
+}
+
+.ui-codes > div:last-child {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  text-align: center;
+}
+
+.ui-codes__top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 6px 5px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  user-select: none;
+}
+
+.ui-codes__top span {
+  margin-right: auto;
+}
+
+/* the same as the copy button in the guides */
+.app .ui-codes__top .btn {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.app .ui-codes__top .btn:hover {
+  background: var(--bg-secondary);
+}
+
+.app .ui-codes__top .icon {
+  font-size: 14px;
+}
+
+.app .ui-codes__top .btn.copied {
+  color: #34d399;
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .ui-totp {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-totp img {
+    align-self: center;
+  }
+}

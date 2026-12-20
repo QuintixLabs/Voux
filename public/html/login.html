@@ -91,13 +91,20 @@
               <button type="button" class="password-toggle" aria-label="Show password"><i class="icon" style="--icon:url('/assets/icons/ui/eye.svg')" aria-hidden="true"></i></button>
             </div>
           </div>
-          <div class="ui-row ui-rows-card__submit">
+          <!-- only with two-factor login, instead of the two above -->
+          <div class="ui-row hidden" id="loginCodeRow">
             <div>
-              <label class="ui-check">
-                <input type="checkbox" id="loginRememberDevice" />
-                Remember this device for 7 days
-              </label>
+              <span class="ui-title" id="loginCodeTitle">Code</span>
+              <p>From your app, or a backup code.</p>
+              <small id="loginCodeError" class="modal__input-error is-hidden" role="alert"></small>
             </div>
+            <div class="ui-input-icon">
+              <i class="icon" style="--icon:url('/assets/icons/ui/lock.svg')" aria-hidden="true"></i>
+              <input class="ui-input" type="text" id="loginCode" aria-labelledby="loginCodeTitle" inputmode="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="123456" />
+            </div>
+          </div>
+          <div class="ui-row ui-rows-card__submit">
+            <div><span class="ui-muted">Log in to manage your counters.</span></div>
             <button type="submit" class="btn btn--primary">Log in</button>
           </div>
         </div>

@@ -10,8 +10,10 @@
 const form = document.getElementById('admin-form');
 const usernameInput = document.getElementById('loginUsername');
 const passwordInput = document.getElementById('loginPassword');
-const rememberInput = document.getElementById('loginRememberDevice');
 const errorEl = document.getElementById('loginError');
+const codeRow = document.getElementById('loginCodeRow');
+const codeInput = document.getElementById('loginCode');
+const codeErrorEl = document.getElementById('loginCodeError');
 const params = new URLSearchParams(window.location.search);
 
 // Same check as the server: only paths on this site
@@ -21,7 +23,8 @@ function getNextPath() {
     next.startsWith('/') &&
     !next.startsWith('//') &&
     !next.startsWith('/\\') &&
-    !next.startsWith('/login');
+    !next.startsWith('/login') &&
+    ![...next].some((char) => char < ' '); // no line breaks or tabs
   return ok ? next : '/dashboard';
 }
 
@@ -42,6 +45,23 @@ function hideError() {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Second step                                                                */
+/* -------------------------------------------------------------------------- */
+const needsCode = () => !codeRow.classList.contains('hidden');
+
+function showCodeError(message) {
+  codeErrorEl.textContent = message;
+  codeErrorEl.classList.toggle('is-hidden', !message);
+}
+
+function askForCode() {
+  usernameInput.closest('.ui-row').classList.add('hidden');
+  passwordInput.closest('.ui-row').classList.add('hidden');
+  codeRow.classList.remove('hidden');
+  codeInput.focus();
+}
+
+/* -------------------------------------------------------------------------- */
 /* Log in                                                                     */
 /* -------------------------------------------------------------------------- */
 let loggingIn = false;
@@ -55,6 +75,11 @@ async function handleSubmit(event) {
     showError('Enter your username and password.');
     return;
   }
+  const code = codeInput.value.trim();
+  if (needsCode() && !code) {
+    showCodeError('Enter the code.');
+    return;
+  }
 
   loggingIn = true;
   try {
@@ -62,16 +87,21 @@ async function handleSubmit(event) {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username,
-        password,
-        rememberDevice: rememberInput.checked
-      })
+      body: JSON.stringify({ username, password, code })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (data?.error === 'setup_required') {
         window.location.replace('/setup');
+        return;
+      }
+      if (data?.error === 'totp_required') {
+        askForCode();
+        return;
+      }
+      if (needsCode()) {
+        showCodeError(data?.message || 'That code is wrong. Try again.');
+        codeInput.select();
         return;
       }
       showError(
@@ -103,6 +133,7 @@ async function handleSubmit(event) {
 form.addEventListener('submit', handleSubmit);
 usernameInput.addEventListener('input', hideError);
 passwordInput.addEventListener('input', hideError);
+codeInput.addEventListener('input', () => showCodeError(''));
 
 // Sent here because the session ran out while the page was open
 if (params.get('expired') === '1') {
