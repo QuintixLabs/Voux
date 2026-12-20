@@ -108,7 +108,7 @@ function createCounterMetaHelpers(deps) {
     const owner = document.createElement('span');
     owner.className = 'counter-fact counter-fact--owner';
     owner.title = text;
-    owner.innerHTML = `<i class="icon" style="--icon:url('/assets/icons/ui/account-circle-fill.svg')" aria-hidden="true"></i>`;
+    owner.innerHTML = `<i class="icon" style="--icon:url('/assets/icons/ui/user-circle.svg')" aria-hidden="true"></i>`;
     const name = document.createElement('span');
     name.className = 'counter-fact__owner';
     name.textContent = text;
