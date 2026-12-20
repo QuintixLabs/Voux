@@ -4,6 +4,8 @@
   Counter create, hit, update, and delete helpers.
 */
 
+const { DAY_MS, DAILY_KEEP_DAYS } = require('../../../config/app/constants');
+
 function createCounterMutationHelpers(deps) {
   const {
     // IDs + modes
@@ -106,10 +108,7 @@ function createCounter({
   return counter;
 }
 
-// "Every visit" counters only need to remember a visitor until the throttle is
-// over, so older rows are removed once an hour. The newest row of each counter
-// stays, it's the counter's "last hit". "Unique" counters keep theirs, that's
-// how they know who already counted
+// Deletes old visitors of "Every visit" counters once an hour
 const PRUNE_EVERY_MS = 60 * 60 * 1000;
 const PRUNE_KEEP_MS = 2 * 24 * 60 * 60 * 1000;
 const pruneEveryVisitHitsStmt = db.prepare(`
@@ -122,6 +121,7 @@ const pruneEveryVisitHitsStmt = db.prepare(`
       FROM counters c WHERE c.count_mode = 'unlimited'
     )
 `);
+const pruneOldDaysStmt = db.prepare('DELETE FROM counter_daily WHERE day < ?');
 let nextPruneAt = 0;
 
 function pruneEveryVisitHits(now = Date.now()) {
@@ -135,6 +135,7 @@ function recordHit(counterId, ip) {
   if (now >= nextPruneAt) {
     try {
       pruneEveryVisitHits(now);
+      pruneOldDaysStmt.run(now - DAILY_KEEP_DAYS * DAY_MS);
     } catch (error) {
       console.warn('Failed to clean up old hits', error.message);
     }
@@ -172,11 +173,11 @@ const deleteCountersByIds = db.transaction((ids) =>
 );
 
 const replaceTagsByIds = db.transaction((ids, tags, ownerId) => {
-  ids.forEach((id) => tagsApi.replaceCounterTags(id, tags, ownerId));
+  const tagIds = tagsApi.filterTagIds(tags, ownerId);
+  ids.forEach((id) => tagsApi.replaceCounterTags(id, tagIds, ownerId));
 });
 
-// Only adds: the tags a counter already has stay, and one it already has
-// is not added twice
+// Only adds, the tags it already has stay
 const addCounterTagStmt = db.prepare(
   'INSERT OR IGNORE INTO counter_tags (counter_id, tag_id) VALUES (?, ?)'
 );
@@ -184,10 +185,8 @@ const addCounterTagStmt = db.prepare(
 const removeCounterTagStmt = db.prepare(
   'DELETE FROM counter_tags WHERE counter_id = ? AND tag_id = ?'
 );
-const removeTagsByIds = db.transaction((ids, tags) => {
-  const tagIds = (Array.isArray(tags) ? tags : []).filter(
-    (tag) => typeof tag === 'string' && tag
-  );
+const removeTagsByIds = db.transaction((ids, tags, ownerId) => {
+  const tagIds = tagsApi.filterTagIds(tags, ownerId);
   ids.forEach((id) => {
     tagIds.forEach((tagId) => removeCounterTagStmt.run(id, tagId));
   });

@@ -11,6 +11,7 @@ function registerTagsRoutes(app, deps) {
     authenticateRequest,
 
     // Tags
+    TAG_LIMIT,
     listTagCatalog,
     addTagToCatalog,
     updateTagInCatalog,
@@ -48,6 +49,12 @@ function registerTagsRoutes(app, deps) {
 
       if (error.message === 'name_required') {
         return res.status(400).json({ error: 'Tag name required.' });
+      }
+
+      if (error.message === 'tag_limit') {
+        return res.status(400).json({
+          error: `You can only create up to ${TAG_LIMIT} tags. Delete an existing tag first.`
+        });
       }
       
       return res.status(400).json({

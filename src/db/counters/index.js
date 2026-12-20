@@ -165,15 +165,20 @@ function recordDailyHit(counterId, now) {
 });
 
 const {
+  // Counter CRUD
   createCounter,
   recordHit,
   updateCounterValue,
   updateCounterMetadata,
   deleteCounter,
   deleteCountersByIds,
+
+  // Tags
   replaceTagsByIds,
   addTagsByIds,
   removeTagsByIds,
+
+  // Counter mode settings
   setUnlimitedThrottle
 } = createCounterMutationHelpers({
   // IDs + modes
@@ -210,8 +215,11 @@ const { getLastHitTimestamp, countHitsSince, getCounterDailyTrend } =
   });
 
 const {
+  // Inactive cleanup
   deleteInactiveCountersOlderThan,
   deleteInactiveCountersOlderThanForOwner,
+
+  // Bulk delete
   deleteAllCounters,
   deleteCountersByMode,
   deleteCountersByOwner,
@@ -236,13 +244,18 @@ const {
 });
 
 const {
+  // Counter import
   importCounters,
   importCountersForOwner,
+
+  // Daily activity backup
   exportDailyActivity,
   exportDailyActivityFor,
   importDailyActivity,
   importDailyActivityFor,
   seedLastHitsFromDaily,
+
+  // Database backup
   createDatabaseBackup
 } = createCounterBackupHelpers({
   // Time + IDs

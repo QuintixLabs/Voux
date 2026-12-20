@@ -5,6 +5,7 @@
 */
 
 const crypto = require('crypto');
+const { TAG_LIMIT } = require('../../config/app/constants');
 
 function createTagsApi(db, helpers) {
   const { sanitizeTagColor, sanitizeTagCatalog } = helpers;
@@ -73,6 +74,7 @@ function addTagToCatalog({ name, color, ownerId }) {
   ) {
     throw new Error('tag_exists');
   }
+  if (existing.length >= TAG_LIMIT) throw new Error('tag_limit');
   
   const id = createTagId();
   const record = {
@@ -146,20 +148,17 @@ function mergeTagCatalog(entries = [], ownerId) {
   const incoming = sanitizeTagCatalog(entries);
   if (!incoming.length) return;
 
-  const current = new Map(
-    listTagsByOwnerStmt.all(ownerId).map((tag) => [tag.id, tag])
-  );
-  
-  incoming.forEach((tag) => {
-    if (!current.has(tag.id)) {
-      current.set(tag.id, { ...tag, owner_id: ownerId });
-    }
-  });
+  const existing = listTagsByOwnerStmt.all(ownerId);
+  const names = new Set(existing.map((tag) => tag.name.toLowerCase()));
+  let left = TAG_LIMIT - existing.length;
 
   const insertMany = db.transaction((items) => {
     items.forEach((tag) => {
-      if (!tag?.id || !tag?.name) return;
+      const name = tag.name.toLowerCase();
+      if (left <= 0 || names.has(name)) return;
       if (getTagByIdAnyStmt.get(tag.id)) return;
+      names.add(name);
+      left -= 1;
       insertTagStmt.run({
         id: tag.id,
         owner_id: ownerId,
@@ -169,11 +168,11 @@ function mergeTagCatalog(entries = [], ownerId) {
     });
   });
 
-  insertMany(Array.from(current.values()));
+  insertMany(incoming);
 }
 
 function filterTagIds(ids = [], ownerId, limit = 20) {
-  if (!Array.isArray(ids) || !ownerId) return [];
+  if (!Array.isArray(ids) || !ids.length || !ownerId) return [];
   const catalog = listTagsByOwnerStmt.all(ownerId);
   const valid = new Set(catalog.map((tag) => tag.id));
   const normalized = [];
@@ -206,12 +205,13 @@ function replaceCounterTags(counterId, tags = [], ownerId) {
 /* -------------------------------------------------------------------------- */
 /* Counter tag hydration                                                      */
 /* -------------------------------------------------------------------------- */
+const listCounterTagsStmt = db.prepare(
+  'SELECT counter_id, tag_id FROM counter_tags WHERE counter_id IN (SELECT value FROM json_each(?)) ORDER BY rowid'
+);
+
 function fetchTagsForCounters(ids = []) {
   if (!ids.length) return [];
-  const stmt = db.prepare(
-    `SELECT counter_id, tag_id FROM counter_tags WHERE counter_id IN (SELECT value FROM json_each(?)) ORDER BY rowid`
-  );
-  return stmt.all(JSON.stringify(ids));
+  return listCounterTagsStmt.all(JSON.stringify(ids));
 }
 
 function attachTagsToCounters(rows = []) {

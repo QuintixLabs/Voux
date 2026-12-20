@@ -31,7 +31,6 @@ function createCounterBackupHelpers(deps) {
     upsertHitStmt,
 
     // Counter reads
-    getCounter,
     exportCounters,
     exportCountersByIds,
 
@@ -123,11 +122,18 @@ function normalizeImportedCounter(raw, tagOwnerId = null) {
 /* -------------------------------------------------------------------------- */
 /* Counter import                                                             */
 /* -------------------------------------------------------------------------- */
+// Once per ID, the last one counts
+const uniqueById = (counters) => [
+  ...new Map(counters.map((counter) => [counter.id, counter])).values()
+];
+
 function importCounters(data, options = {}) {
   if (!Array.isArray(data)) throw new Error('invalid_backup_format');
-  const normalized = data
-    .map((item) => normalizeImportedCounter(item, options.tagOwnerId || null))
-    .filter(Boolean);
+  const normalized = uniqueById(
+    data
+      .map((item) => normalizeImportedCounter(item, options.tagOwnerId || null))
+      .filter(Boolean)
+  );
 
   if (!normalized.length) throw new Error('no_valid_counters');
   importCountersTx(
@@ -137,6 +143,13 @@ function importCounters(data, options = {}) {
   );
   return normalized.length;
 }
+
+// Deleted counters of someone else, or of nobody
+const findForeignDeletedStmt = db.prepare(`
+  SELECT 1 FROM deleted_counters
+  WHERE id IN (SELECT value FROM json_each(?)) AND owner_id IS NOT ?
+  LIMIT 1
+`);
 
 function importCountersForOwner(data, options = {}, ownerId) {
   if (!ownerId) throw new Error('owner_required');
@@ -150,18 +163,19 @@ function importCountersForOwner(data, options = {}, ownerId) {
   );
   if (hasForeignOwner) throw new Error('backup_not_owned');
 
-  const normalized = normalizedRaw.map((counter) => ({
+  const normalized = uniqueById(normalizedRaw).map((counter) => ({
     ...counter,
     owner_id: ownerId
   }));
   if (!normalized.length) throw new Error('no_valid_counters');
 
-  normalized.forEach((counter) => {
-    const existing = getCounter(counter.id);
-    if (existing && existing.owner_id !== ownerId) {
-      throw new Error('counter_id_taken');
-    }
-  });
+  const ids = normalized.map(({ id }) => id);
+  if (
+    exportCountersByIds(ids).some((counter) => counter.owner_id !== ownerId) ||
+    findForeignDeletedStmt.get(JSON.stringify(ids), ownerId)
+  ) {
+    throw new Error('counter_id_taken');
+  }
 
   importCountersByOwnerTx(normalized, Boolean(options.replace), ownerId);
   return normalized.length;

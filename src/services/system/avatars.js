@@ -4,6 +4,28 @@
   Avatar URL validation, file writes, and safe cleanup helpers.
 */
 
+// the browser makes them 256 x 256. A tiny file can still be a huge picture
+const MAX_SIDE = 1024;
+
+// [width, height] from the start of the file, or null
+function readSize(buffer, ext) {
+  if (ext === 'png') {
+    return buffer.length < 24
+      ? null
+      : [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
+  }
+  let at = 2;
+  while (at + 9 <= buffer.length && buffer[at] === 0xff) {
+    const marker = buffer[at + 1];
+    // C0 to CF hold the size, except these three
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return [buffer.readUInt16BE(at + 7), buffer.readUInt16BE(at + 5)];
+    }
+    at += 2 + buffer.readUInt16BE(at + 2);
+  }
+  return null;
+}
+
 function createAvatarService(deps) {
   const { fs, path, avatarUploadsDir, staticDir, avatarMaxBytes } = deps;
 
@@ -116,6 +138,9 @@ function createAvatarService(deps) {
     if (extracted.ext === 'png' ? !isPng : !isJpg) {
       return { error: 'invalid_avatar' };
     }
+    const size = readSize(buffer, extracted.ext);
+    if (!size || size.includes(0)) return { error: 'invalid_avatar' };
+    if (Math.max(...size) > MAX_SIDE) return { error: 'avatar_too_large' };
     fs.mkdirSync(avatarUploadsDir, { recursive: true });
     safeRemoveAvatarFile(existingUrl);
 

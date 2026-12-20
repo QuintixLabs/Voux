@@ -29,7 +29,6 @@ function registerCounterImportExportRoutes(app, deps) {
     importDailyActivityFor,
     seedLastHitsFromDaily,
     checkNewCounters,
-    getCounter,
 
     // Ownership checks
     isKnownOwner
@@ -172,10 +171,11 @@ function registerCounterImportExportRoutes(app, deps) {
     // replace deletes the old ones first, so then they all count as new
     const ids = new Set(payload.map((entry) => String(entry?.id || '').trim()));
     ids.delete('');
+    const known = new Set(exportCountersByIds([...ids]).map(({ id }) => id));
     const refused = checkNewCounters({
       auth,
       replacing: Boolean(replace),
-      adding: [...ids].filter((id) => replace || !getCounter(id)).length
+      adding: [...ids].filter((id) => replace || !known.has(id)).length
     });
     if (refused) {
       return res
@@ -215,9 +215,11 @@ function registerCounterImportExportRoutes(app, deps) {
       );
       let dailyImported = 0;
       if (dailyPayload.length) {
-        const ids = payload
-          .map((entry) => String(entry?.id || '').trim())
-          .filter(Boolean);
+        // an entry that wasn't imported can have someone else's ID
+        const ids = exportCountersByIds(
+          payload.map((entry) => String(entry?.id || '').trim()),
+          userOwnerId
+        ).map(({ id }) => id);
         dailyImported = importDailyActivityFor(ids, dailyPayload);
         seedLastHitsFromDaily(dailyPayload, { ids });
       }

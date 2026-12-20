@@ -1,7 +1,7 @@
 /*
   src/routes/counters/write/bulk.js
 
-  Actions on many counters at once: delete, tags, delete all and inactive cleanup.
+  Changing many counters at once.
 */
 
 function registerCounterBulkRoutes(app, deps) {
@@ -92,8 +92,7 @@ function registerCounterBulkRoutes(app, deps) {
       (counter) =>
         canChangeCounter(auth, counter) && canEditTags(counter.owner_id)
     );
-    // "add" keeps the tags they already have, "remove" takes only these off,
-    // anything else replaces them
+    // "add" and "remove" keep the other tags, anything else replaces them
     const mode = req.body?.mode;
     const applyTags =
       mode === 'add'
