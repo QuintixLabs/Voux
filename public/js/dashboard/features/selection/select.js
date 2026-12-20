@@ -105,7 +105,8 @@ function createDashboardSelection(deps) {
     const pageSelected = isPageSelected();
     const done =
       state.allPagesSelected ||
-      (pageSelected && (state.totalPages <= 1 || state.selectedIds.size >= total));
+      !state.latestCounters.length ||
+      (pageSelected && state.totalPages <= 1);
     selectAllBtn.classList.toggle('hidden', done);
     selectAllBtn.textContent = pageSelected
       ? `Select all ${total.toLocaleString()}`

@@ -42,10 +42,9 @@ function createDashboardData(deps) {
 
   function applyCounterResponse(data, counters, options = {}) {
     const { silent = false } = options;
-    // Unselects everything, so you can't delete what you don't see
+    // what you selected stays, but "all" means other counters now
     const filters = getFilterParams().toString();
     if (lastFilters !== null && filters !== lastFilters) {
-      state.selectedIds.clear();
       state.allPagesSelected = false;
     }
     lastFilters = filters;

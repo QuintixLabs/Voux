@@ -58,9 +58,22 @@ function createSelectionActions(deps) {
   }
 
   async function handleAddTagsSelected() {
-    const ids = Array.from(state.selectedIds);
-    if (!ids.length) {
+    const selected = Array.from(state.selectedIds);
+    if (!selected.length) {
       await showAlert('Select at least one counter.');
+      return;
+    }
+    // tags belong to one account, so they can't go on counters of others
+    const ids = selected.filter(
+      (id) => state.counterCache.get(id)?.canEditTags !== false
+    );
+    if (!ids.length) {
+      const owner = state.counterCache.get(selected[0]).ownerUsername;
+      const whose =
+        selected.length === 1
+          ? `This counter belongs to ${owner || 'someone else'}.`
+          : 'These counters belong to other people.';
+      await showAlert(`${whose} You can only tag your own counters.`);
       return;
     }
     if (!state.tags.length) {
@@ -98,9 +111,9 @@ function createSelectionActions(deps) {
       if (!result) return;
       const { updated, previous, mode } = result;
       await refreshCounters(state.page);
-      const skipped = ids.length - updated;
+      const skipped = selected.length - updated;
       if (!updated) {
-        showToast(`${countLabel(skipped)} skipped (no permission).`);
+        showToast(`${countLabel(skipped)} skipped, not yours`);
         return;
       }
       const done =
@@ -111,7 +124,7 @@ function createSelectionActions(deps) {
             : `Updated tags for ${countLabel(updated)}`;
       showActionToast(
         done +
-          (skipped ? ` · ${skipped} skipped` : ''),
+          (skipped ? ` · ${skipped.toLocaleString()} skipped, not yours` : ''),
         'Undo',
         () => undoTags(previous)
       );
@@ -230,9 +243,15 @@ function createSelectionActions(deps) {
       await showAlert('Select at least one counter.');
       return;
     }
+    // selected on another page or in another search
+    const onScreen = new Set(state.latestCounters.map(({ id }) => id));
+    const hidden = ids.filter((id) => !onScreen.has(id)).length;
+    const hiddenText = hidden
+      ? ` ${hidden.toLocaleString()} of them ${hidden === 1 ? 'is' : 'are'} not on your screen right now.`
+      : '';
     const options = {
       title: 'Delete selected counters?',
-      message: `This removes ${countLabel(ids.length)} permanently.`,
+      message: `This removes ${countLabel(ids.length)} permanently.${hiddenText}`,
       confirmLabel: 'Delete',
       variant: 'danger'
     };
