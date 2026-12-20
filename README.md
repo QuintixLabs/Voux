@@ -165,14 +165,14 @@ SQLite lives in `data/counters.db`. Back it up occasionally if you care about th
 - `POST /api/counters/export-selected` – body `{ "ids": ["abc123", "def456"] }` returns just those counters plus their daily stats (admin only). Includes the current tag catalog so you can restore the colors elsewhere.
 - `POST /api/counters/bulk-delete` – body `{ "ids": [...] }` removes the specified counters (requires login).
 - `POST /api/counters/bulk-tags` – body `{ "ids": [...], "tags": ["tag_id_here"] }` replaces the tags of those counters (requires login). Add `"mode": "add"` to keep the tags they already have and only add these, or `"mode": "remove"` to take only these off. Returns the old tags in `previous`.
-- `GET /api/api-keys` – list owner API keys (admin only).
-- `POST /api/api-keys` – create a new key (admin only).
-- `DELETE /api/api-keys/:id` – revoke a key (admin only).
+- `GET /api/api-keys` – list your API keys.
+- `POST /api/api-keys` – create a new key. Keys of members only work on their own counters.
+- `DELETE /api/api-keys/:id` – delete a key.
 - `POST /api/counters/purge-inactive` – delete counters that haven't seen hits in X days (admin only).
 - `GET /api/tags` – list tag definitions (admin only). Used by the dashboard to render the tag pickers.
 - `POST /api/tags` – create a new tag with `{ "name": "Articles", "color": "#ff8800" }` (admin only).
 
-Every admin request needs the `X-Voux-Admin: <token>` header. For day-to-day management, just visit `/dashboard`, sign in once, and use the dashboard (it already calls these endpoints under the hood). Owner API keys use the `X-Voux-Key: <token>` header and can only touch the counters you assign to them.
+Every admin request needs the `X-Voux-Admin: <token>` header. For day-to-day management, just visit `/dashboard`, sign in once, and use the dashboard (it already calls these endpoints under the hood). API keys use the `X-Voux-Key: <token>` header. They can list, edit and delete the counters they have access to.
 --->
 
 <h2 id="customization"> 🎨 Styling script embeds </h2>
