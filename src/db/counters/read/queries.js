@@ -34,7 +34,8 @@ function buildCounterQuery({
   idsOnly = false,
   sort = 'newest',
   inactiveBefore = null,
-  ownerId = null
+  ownerId = null,
+  ids = null
 }) {
   let fields = baseSelectFields;
   if (count) fields = 'COUNT(*) as total';
@@ -75,6 +76,12 @@ function buildCounterQuery({
     conditions.push('owner_id = @ownerId');
     params.ownerId = ownerId;
   }
+
+  // a key that only works on some counters
+  if (ids) {
+    conditions.push('id IN (SELECT value FROM json_each(@ids))');
+    params.ids = JSON.stringify(ids);
+  }
   
   if (conditions.length) sql += ` WHERE ${conditions.join(' AND ')}`;
 
@@ -113,7 +120,8 @@ function listCountersPage(
   tags,
   sort,
   inactiveBefore,
-  ownerId
+  ownerId,
+  ids
 ) {
   const { sql, params } = buildCounterQuery({
     search,
@@ -123,20 +131,22 @@ function listCountersPage(
     offset,
     sort,
     inactiveBefore,
-    ownerId
+    ownerId,
+    ids
   });
   const rows = db.prepare(sql).all(params);
   return tagsApi.attachTagsToCounters(rows);
 }
 
-function countCounters(search, mode, tags, inactiveBefore, ownerId) {
+function countCounters(search, mode, tags, inactiveBefore, ownerId, ids) {
   const { sql, params } = buildCounterQuery({
     search,
     mode,
     tags,
     count: true,
     inactiveBefore,
-    ownerId
+    ownerId,
+    ids
   });
   const { total } = db.prepare(sql).get(params);
   const normalized = typeof total === 'bigint' ? Number(total) : total;

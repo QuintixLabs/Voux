@@ -122,4 +122,3 @@ export const adminPermCancel = document.getElementById('adminPermCancel');
 export const adminPermReset = document.getElementById('adminPermReset');
 
 export const backupCard = document.getElementById('backupCard');
-export const backupDesc = backupCard?.querySelector('.settings-desc');

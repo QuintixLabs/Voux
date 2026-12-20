@@ -20,7 +20,6 @@ import {
   // Backup UI
   downloadBackupBtn,
   restoreFileInput,
-  backupDesc,
   autoBackupSection,
   autoBackupPath,
   autoBackupPathValue,
@@ -431,7 +430,6 @@ const sessionManager = createSessionManager({
   // Session-owned UI
   usersPager,
   autoBackupSection,
-  backupDesc,
 
   // Session state
   getActiveUser: () => activeUser,

@@ -12,7 +12,6 @@ function createSessionManager(deps) {
     // Settings shell
     usersPager,
     autoBackupSection,
-    backupDesc,
 
     // Session state
     getActiveUser,
@@ -74,7 +73,7 @@ function createSessionManager(deps) {
       if (getActiveUser().isAdmin) {
         initAdmin();
       } else {
-        initMember();
+        await initMember();
       }
       revealPage();
     } catch {
@@ -138,16 +137,17 @@ function createSessionManager(deps) {
   /* -------------------------------------------------------------------------- */
   /* Member page init                                                           */
   /* -------------------------------------------------------------------------- */
-  function initMember() {
-    deps.initSettingsTabs(['backupCard']);
-    if (backupDesc) {
-      backupDesc.textContent =
-        'Download your counters as JSON or restore them later.';
-    }
+  async function initMember() {
     if (autoBackupSection) {
       autoBackupSection.classList.add('hidden');
     }
     setupBackupControls(false);
+    const keysLoaded = setupApiKeys();
+    // wait for the list on its page, so the card opens at the right height
+    if (window.location.pathname.startsWith('/settings/api-keys')) {
+      await keysLoaded;
+    }
+    deps.initSettingsTabs(['backupCard', 'apiKeysCard']);
     document.body.classList.remove('settings-footer-hidden');
   }
 

@@ -5,7 +5,7 @@
 */
 
 const crypto = require('crypto');
-const DAY_MS = 24 * 60 * 60 * 1000;
+const { DAY_MS, DAILY_KEEP_DAYS } = require('../../config/app/constants');
 
 function normalizeIdList(ids) {
   if (!Array.isArray(ids)) return [];
@@ -64,9 +64,9 @@ function sanitizeTagCatalog(entries = []) {
   const seen = new Set();
   const sanitized = [];
   entries.forEach((entry) => {
-    const id = typeof entry.id === 'string' ? entry.id.trim() : '';
-    const name = typeof entry.name === 'string' ? entry.name.trim() : '';
-    if (!id || !name || seen.has(id)) return;
+    const id = typeof entry?.id === 'string' ? entry.id.trim() : '';
+    const name = typeof entry?.name === 'string' ? entry.name.trim() : '';
+    if (!id || id.length > 64 || !name || seen.has(id)) return;
     sanitized.push({
       id,
       name: name.slice(0, 40),
@@ -116,13 +116,19 @@ function normalizeDailyEntry(raw) {
   const counterId =
     typeof raw.counter_id === 'string' ? raw.counter_id.trim() : '';
   if (!counterId) return null;
-  const day = Number(raw.day);
-  const hits = Number(raw.hits);
-  if (!Number.isFinite(day) || !Number.isFinite(hits) || hits < 0) return null;
+  const rawDay = Number(raw.day);
+  const hits = Math.floor(Number(raw.hits));
+  if (!Number.isFinite(rawDay) || !Number.isSafeInteger(hits) || hits < 0) {
+    return null;
+  }
+  // the closest midnight here, the backup can be from another time zone
+  const day = getDayStartTimestamp(rawDay + DAY_MS / 2);
+  const now = Date.now();
+  if (!(day <= now && day >= now - DAILY_KEEP_DAYS * DAY_MS)) return null;
   return {
     counter_id: counterId.slice(0, 64),
-    day: Math.floor(day),
-    hits: Math.floor(hits)
+    day,
+    hits
   };
 }
 
@@ -144,10 +150,14 @@ function normalizeApiKeyRow(row) {
       allowed = [];
     }
   }
+  const ownerId = row.owner_id || null;
+  // a member's key without a list works on all their counters
+  const limited = row.scope === 'limited' && !(ownerId && !allowed.length);
   return {
     id: row.id,
     name: row.name,
-    scope: row.scope === 'limited' ? 'limited' : 'global',
+    ownerId,
+    scope: limited ? 'limited' : 'global',
     allowedCounters: allowed,
     createdAt: normalizeTimestamp(row.created_at) || 0,
     lastUsedAt: normalizeTimestamp(row.last_used_at),

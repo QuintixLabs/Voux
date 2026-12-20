@@ -73,6 +73,15 @@ function initializeSchema(db) {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS user_totp (
+      user_id TEXT PRIMARY KEY,
+      secret TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      last_step INTEGER NOT NULL DEFAULT 0,
+      backup_codes TEXT NOT NULL DEFAULT '[]',
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS counter_tags (
       counter_id TEXT NOT NULL,
       tag_id TEXT NOT NULL,
@@ -92,6 +101,25 @@ function initializeSchema(db) {
 
     CREATE INDEX IF NOT EXISTS idx_tags_owner ON tags(owner_id);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_tags_owner_name ON tags(owner_id, name);
+
+    -- The ID can still be on someone's website, so nobody else may take it
+    CREATE TABLE IF NOT EXISTS deleted_counters (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT
+    );
+
+    CREATE TRIGGER IF NOT EXISTS remember_deleted_counter
+    AFTER DELETE ON counters
+    BEGIN
+      INSERT OR REPLACE INTO deleted_counters (id, owner_id)
+      VALUES (OLD.id, OLD.owner_id);
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS forget_deleted_counter
+    AFTER INSERT ON counters
+    BEGIN
+      DELETE FROM deleted_counters WHERE id = NEW.id;
+    END;
   `);
 
   const countersTableInfo = db.prepare('PRAGMA table_info(counters)').all();
@@ -102,6 +130,22 @@ function initializeSchema(db) {
     db.exec('ALTER TABLE counters ADD COLUMN owner_id TEXT');
   }
 
+  // whose key it is, empty for keys of the whole instance
+  const apiKeysTableInfo = db.prepare('PRAGMA table_info(api_keys)').all();
+  if (!apiKeysTableInfo.some((col) => col.name === 'owner_id')) {
+    db.exec('ALTER TABLE api_keys ADD COLUMN owner_id TEXT');
+  }
+  // who made it, empty for keys from before 3.0
+  if (!apiKeysTableInfo.some((col) => col.name === 'created_by')) {
+    db.exec('ALTER TABLE api_keys ADD COLUMN created_by TEXT');
+  }
+
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_api_keys_owner ON api_keys(owner_id)'
+  );
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_api_keys_token ON api_keys(token_hash)'
+  );
   db.exec(
     'CREATE INDEX IF NOT EXISTS idx_counters_owner ON counters(owner_id)'
   );

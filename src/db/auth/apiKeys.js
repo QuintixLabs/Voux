@@ -12,15 +12,18 @@ function createApiKeysApi(db, helpers, cryptoApi) {
   /* API key queries                                                            */
   /* -------------------------------------------------------------------------- */
   const insertApiKeyStmt = db.prepare(`
-    INSERT INTO api_keys (id, name, token_hash, scope, allowed_counters, created_at, last_used_at, disabled)
-    VALUES (@id, @name, @token_hash, @scope, @allowed_counters, @created_at, NULL, 0)
+    INSERT INTO api_keys (id, name, token_hash, scope, allowed_counters, created_at, last_used_at, disabled, owner_id, created_by)
+    VALUES (@id, @name, @token_hash, @scope, @allowed_counters, @created_at, NULL, 0, @owner_id, @created_by)
   `);
   const listApiKeysStmt = db.prepare(
-    'SELECT id, name, scope, allowed_counters, created_at, last_used_at, disabled FROM api_keys ORDER BY created_at DESC'
+    'SELECT id, name, scope, allowed_counters, created_at, last_used_at, disabled, owner_id FROM api_keys WHERE owner_id IS NULL OR owner_id = ? ORDER BY created_at DESC'
+  );
+  const listMemberApiKeysStmt = db.prepare(
+    'SELECT id, name, scope, allowed_counters, created_at, last_used_at, disabled, owner_id FROM api_keys WHERE owner_id = ? ORDER BY created_at DESC'
   );
   const deleteApiKeyStmt = db.prepare('DELETE FROM api_keys WHERE id = ?');
   const selectApiKeyByHashStmt = db.prepare(
-    'SELECT id, name, scope, allowed_counters, created_at, last_used_at, disabled FROM api_keys WHERE token_hash = ? AND disabled = 0'
+    'SELECT id, name, scope, allowed_counters, created_at, last_used_at, disabled, owner_id FROM api_keys WHERE token_hash = ? AND disabled = 0'
   );
   const updateApiKeyUsageStmt = db.prepare(
     'UPDATE api_keys SET last_used_at = ? WHERE id = ?'
@@ -29,7 +32,14 @@ function createApiKeysApi(db, helpers, cryptoApi) {
   /* -------------------------------------------------------------------------- */
   /* API key CRUD                                                               */
   /* -------------------------------------------------------------------------- */
-  function createApiKey({ name, scope = 'global', counters = [] }) {
+  // with an owner it's a member's key, which only works on their counters
+  function createApiKey({
+    name,
+    scope = 'global',
+    counters = [],
+    ownerId = null,
+    createdBy = null
+  }) {
     const trimmedName = String(name || '')
       .trim()
       .slice(0, 80);
@@ -55,9 +65,12 @@ function createApiKeysApi(db, helpers, cryptoApi) {
       id: `key_${generateId(10)}`,
       name: trimmedName,
       token_hash: hashToken(token),
-      scope: normalizedScope,
+      // an older Voux doesn't know owners and would give 'global' everything
+      scope: ownerId ? 'limited' : normalizedScope,
       allowed_counters: allowed.length ? JSON.stringify(allowed) : null,
-      created_at: Date.now()
+      created_at: Date.now(),
+      owner_id: ownerId,
+      created_by: createdBy
     };
     insertApiKeyStmt.run(record);
     const key = normalizeApiKeyRow({
@@ -68,8 +81,13 @@ function createApiKeysApi(db, helpers, cryptoApi) {
     return { token, key };
   }
 
-  function listApiKeys() {
-    return listApiKeysStmt.all().map(normalizeApiKeyRow);
+  // keys of the instance, and the ones this admin made as a member
+  function listApiKeys(adminId = null) {
+    return listApiKeysStmt.all(adminId).map(normalizeApiKeyRow);
+  }
+
+  function listMemberApiKeys(userId) {
+    return listMemberApiKeysStmt.all(userId).map(normalizeApiKeyRow);
   }
 
   function deleteApiKey(id) {
@@ -102,6 +120,7 @@ function createApiKeysApi(db, helpers, cryptoApi) {
     // API key CRUD
     createApiKey,
     listApiKeys,
+    listMemberApiKeys,
     deleteApiKey,
 
     // API key lookup + usage

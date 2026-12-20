@@ -16,6 +16,16 @@ function createApiKeysManager(deps) {
 
   function setup() {
     if (!deps.apiKeysCard) return undefined;
+    // a member's key never works on counters of others
+    if (!deps.getActiveUser()?.isAdmin) {
+      document
+        .querySelectorAll(
+          '#apiKeyScope [value="global"], #apiKeyFilter [value="global"]'
+        )
+        .forEach((option) => {
+          option.textContent = 'All your counters';
+        });
+    }
     list.bind();
     creator.bind();
     return list.loadApiKeys();

@@ -36,7 +36,8 @@ function createApiKeyCreator(deps) {
 
   function canCreateGlobalKey() {
     const activeUser = getActiveUser?.();
-    if (!activeUser?.isAdmin) return false;
+    // for a member this is only their own counters
+    if (!activeUser?.isAdmin) return true;
     if (activeUser?.isOwner) return true;
     return activeUser?.adminPermissions?.danger === true;
   }
@@ -151,6 +152,11 @@ function createApiKeyCreator(deps) {
         setApiKeyCountersError(
           'Provide at least one counter ID for limited keys.'
         );
+        apiKeyCountersInput?.focus();
+        return;
+      }
+      if (error.message === 'forbidden_counter_scope') {
+        setApiKeyCountersError('You can only pick your own counters.');
         apiKeyCountersInput?.focus();
         return;
       }

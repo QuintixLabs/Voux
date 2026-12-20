@@ -7,7 +7,7 @@
 function registerApiKeysRoutes(app, deps) {
   const {
     // Auth guards
-    requireAdmin,
+    requireAuth,
     authenticateRequest,
     hasAdminPermission,
     getOwnerId,
@@ -15,6 +15,8 @@ function registerApiKeysRoutes(app, deps) {
 
     // API keys
     listApiKeys,
+    listMemberApiKeys,
+    MEMBER_KEYS_LIMIT,
     createApiKey,
     deleteApiKey
   } = deps;
@@ -22,22 +24,35 @@ function registerApiKeysRoutes(app, deps) {
   /* -------------------------------------------------------------------------- */
   /* API keys                                                                   */
   /* -------------------------------------------------------------------------- */
-  app.get('/api/api-keys', requireAdmin, (req, res) => {
+  app.get('/api/api-keys', requireAuth, (req, res) => {
     const auth = authenticateRequest(req);
     if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
       return res.status(403).json({ error: 'admin_permission_denied' });
     }
-    const keys = listApiKeys();
+    const keys =
+      auth.type === 'admin'
+        ? listApiKeys(auth.user.id)
+        : listMemberApiKeys(auth.user.id);
     return res.json({ keys });
   });
 
-  app.post('/api/api-keys', requireAdmin, (req, res) => {
+  app.post('/api/api-keys', requireAuth, (req, res) => {
     const auth = authenticateRequest(req);
     if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
       return res.status(403).json({ error: 'admin_permission_denied' });
     }
 
-    // only let admins create api limited keys for their counters
+    const isMember = auth.type === 'user';
+    if (
+      isMember &&
+      listMemberApiKeys(auth.user.id).length >= MEMBER_KEYS_LIMIT
+    ) {
+      return res.status(400).json({
+        error: `You can have up to ${MEMBER_KEYS_LIMIT} API keys. Delete one you don't use.`
+      });
+    }
+
+    // without danger access, only limited keys for their own counters
     const ownerId = getOwnerId();
     const requesterIsOwner = Boolean(ownerId && auth?.user?.id === ownerId);
     const { name, scope = 'global', counters } = req.body || {};
@@ -58,12 +73,11 @@ function registerApiKeysRoutes(app, deps) {
               .filter(Boolean)
           : [];
       if (
-        auth?.type === 'admin' &&
         scope === 'limited' &&
-        !requesterIsOwner &&
-        !hasAdminPermission(auth, 'danger')
+        (isMember ||
+          (!requesterIsOwner && !hasAdminPermission(auth, 'danger')))
       ) {
-        const hasForbiddenCounter = allowed.some((counterId) => {
+        const hasForbiddenCounter = [...new Set(allowed)].some((counterId) => {
           const counter = getCounter(counterId);
           return !counter || counter.owner_id !== auth.user?.id;
         });
@@ -72,7 +86,13 @@ function registerApiKeysRoutes(app, deps) {
         }
       }
 
-      const result = createApiKey({ name, scope, counters: allowed });
+      const result = createApiKey({
+        name,
+        scope,
+        counters: [...new Set(allowed)],
+        ownerId: isMember ? auth.user.id : null,
+        createdBy: auth.user.id
+      });
       return res.status(201).json({ key: result.key, token: result.token });
     } catch (error) {
       const message =
@@ -85,27 +105,35 @@ function registerApiKeysRoutes(app, deps) {
     }
   });
 
-  app.delete('/api/api-keys/:id', requireAdmin, (req, res) => {
+  app.delete('/api/api-keys/:id', requireAuth, (req, res) => {
     const auth = authenticateRequest(req);
     if (auth?.type === 'admin' && !hasAdminPermission(auth, 'apiKeys')) {
       return res.status(403).json({ error: 'admin_permission_denied' });
     }
+
+    // the same keys they see in the list
+    const keys =
+      auth.type === 'admin'
+        ? listApiKeys(auth.user.id)
+        : listMemberApiKeys(auth.user.id);
+    const key = keys.find((item) => item.id === req.params.id);
+    if (!key) return res.status(404).json({ error: 'api_key_not_found' });
 
     // without danger access, only their own limited keys
     const ownerId = getOwnerId();
     const requesterIsOwner = Boolean(ownerId && auth?.user?.id === ownerId);
     if (
       auth?.type === 'admin' &&
+      !key.ownerId &&
       !requesterIsOwner &&
       !hasAdminPermission(auth, 'danger')
     ) {
-      const key = listApiKeys().find((item) => item.id === req.params.id);
       const ownsAll =
-        key?.scope === 'limited' &&
+        key.scope === 'limited' &&
         (key.allowedCounters || []).every(
           (counterId) => getCounter(counterId)?.owner_id === auth.user?.id
         );
-      if (key && !ownsAll) {
+      if (!ownsAll) {
         return res.status(403).json({ error: 'danger_permission_required' });
       }
     }

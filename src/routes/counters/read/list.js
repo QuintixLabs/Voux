@@ -8,6 +8,7 @@ function registerCounterReadRoutes(app, deps) {
   const {
     // Auth middleware
     requireAuth,
+    requireAuthOrKey,
     authenticateRequest,
     hasAdminPermission,
 
@@ -40,13 +41,10 @@ function registerCounterReadRoutes(app, deps) {
   // Search, mode, tags, owner and sort from the query string
   function readFilters(req) {
     const auth = authenticateRequest(req);
-    let ownerId = auth?.type === 'user' ? auth.user.id : null;
-    const tagOwnerId =
-      auth?.type === 'user'
-        ? auth.user.id
-        : auth?.type === 'admin'
-          ? auth.user.id
-          : null;
+    const key = auth?.type === 'key' ? auth.key : null;
+    let ownerId = auth?.type === 'user' ? auth.user.id : key?.ownerId || null;
+    const tagOwnerId = key ? key.ownerId : auth?.user?.id || null;
+    const keyCounters = key?.scope === 'limited' ? key.allowedCounters : null;
     if (
       auth?.type === 'admin' &&
       String(req.query.owner || '').toLowerCase() === 'me'
@@ -77,6 +75,7 @@ function registerCounterReadRoutes(app, deps) {
       auth,
       ownerId,
       tagOwnerId,
+      keyCounters,
       modeFilter,
       sort,
       inactiveOnly,
@@ -89,13 +88,14 @@ function registerCounterReadRoutes(app, deps) {
   /* -------------------------------------------------------------------------- */
   /* List Counters                                                              */
   /* -------------------------------------------------------------------------- */
-  app.get('/api/counters', requireAuth, (req, res) => {
+  app.get('/api/counters', requireAuthOrKey, (req, res) => {
     const filters = readFilters(req);
     if (filters.error) return res.status(400).json({ error: filters.error });
     const {
       auth,
       ownerId,
       tagOwnerId,
+      keyCounters,
       modeFilter,
       sort,
       inactiveOnly,
@@ -110,7 +110,14 @@ function registerCounterReadRoutes(app, deps) {
       Math.min(pageSizeRaw || DEFAULT_PAGE_SIZE, 100)
     );
 
-    const totalOverall = countCounters(null, null, null, null, ownerId);
+    const totalOverall = countCounters(
+      null,
+      null,
+      null,
+      null,
+      ownerId,
+      keyCounters
+    );
     const totalMatching =
       searchQuery || modeFilter || tagFilter.length || inactiveOnly
         ? countCounters(
@@ -118,7 +125,8 @@ function registerCounterReadRoutes(app, deps) {
             modeFilter,
             tagFilter,
             inactiveBefore,
-            ownerId
+            ownerId,
+            keyCounters
           )
         : totalOverall;
     const totalPages = Math.max(
@@ -146,7 +154,8 @@ function registerCounterReadRoutes(app, deps) {
       tagFilter,
       sort || 'newest',
       inactiveBefore,
-      ownerId
+      ownerId,
+      keyCounters
     ).map((counter) => {
       const ownerKnown = isKnownOwner(counter.owner_id);
       const isAdmin = auth?.type === 'admin';
@@ -163,9 +172,11 @@ function registerCounterReadRoutes(app, deps) {
       const payload = serializeCounterWithStats(counter, {
         includeNote: true,
         includeTags: canShowTags,
-        includeOwner: true,
+        includeOwner: auth.type !== 'key',
         tagOwnerId: canShowTags ? tagOwnerId : null
       });
+      // a key can't change tags, and may be shared with someone
+      if (auth.type === 'key') return payload;
       return {
         ...payload,
         canEditTags,

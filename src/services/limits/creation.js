@@ -1,7 +1,7 @@
 /*
   src/services/limits/creation.js
 
-  In-memory limiter for POST /api/counters creation bursts.
+  In-memory limiter for creating counters, and for API keys of members.
 */
 
 function createCounterCreationLimiter(options = {}) {

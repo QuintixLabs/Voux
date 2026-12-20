@@ -7,7 +7,7 @@
 const crypto = require('crypto');
 
 function createSessionsApi(db, helpers, cryptoApi, usersApi) {
-  const { generateId } = helpers;
+  const { generateId, DAY_MS } = helpers;
   const { hashToken } = cryptoApi;
 
   /* -------------------------------------------------------------------------- */
@@ -33,6 +33,9 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     'DELETE FROM counter_tags WHERE tag_id IN (SELECT id FROM tags WHERE owner_id = ?)'
   );
   const deleteUserTagsStmt = db.prepare('DELETE FROM tags WHERE owner_id = ?');
+  const deleteUserApiKeysStmt = db.prepare(
+    'DELETE FROM api_keys WHERE owner_id = @id OR created_by = @id'
+  );
 
   /* -------------------------------------------------------------------------- */
   /* User cleanup                                                               */
@@ -44,6 +47,7 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     clearUserCountersStmt.run(id);
     clearUserCounterTagsStmt.run(id);
     deleteUserTagsStmt.run(id);
+    deleteUserApiKeysStmt.run({ id });
     deleteSessionsByUserStmt.run(id);
     return true;
   });
@@ -86,6 +90,17 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     return row;
   }
 
+  // Starts the time over, at most once a day. True when it did
+  const renewSessionStmt = db.prepare(
+    'UPDATE sessions SET expires_at = ? WHERE token_hash = ? AND expires_at < ?'
+  );
+  function renewSession(token, ttlMs) {
+    if (!token) return false;
+    const next = Date.now() + ttlMs;
+    const result = renewSessionStmt.run(next, hashToken(token), next - DAY_MS);
+    return result.changes > 0;
+  }
+
   // Logs a user out everywhere, or everywhere but this browser
   const deleteOtherSessionsStmt = db.prepare(
     'DELETE FROM sessions WHERE user_id = ? AND token_hash != ?'
@@ -114,6 +129,7 @@ function createSessionsApi(db, helpers, cryptoApi, usersApi) {
     // Session CRUD
     createSession,
     findSession,
+    renewSession,
     deleteSession,
     deleteUserSessions,
 

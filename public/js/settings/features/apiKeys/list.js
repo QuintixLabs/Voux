@@ -4,6 +4,8 @@
   The API keys list: search, filter, pages and deleting a key.
 */
 
+import { attachSearchClear } from '../../../utils/forms/searchClear.js';
+
 function createApiKeysList(deps) {
   const {
     // API key state
@@ -28,6 +30,9 @@ function createApiKeysList(deps) {
     showAlert,
     normalizeAuthMessage,
     modalConfirm,
+
+    // Session state
+    getActiveUser,
 
     // Formatting
     formatTimestamp,
@@ -130,7 +135,9 @@ function createApiKeysList(deps) {
       const detail = document.createElement('p');
       const access = limited
         ? `${allowedCount} counter${allowedCount === 1 ? '' : 's'}`
-        : 'Full access';
+        : getActiveUser()?.isAdmin && !key.ownerId
+          ? 'Full access'
+          : 'All your counters';
       const lastUsed = key.lastUsedAt
         ? `last used ${formatTimestamp(key.lastUsedAt, { includeYear: true })}`
         : 'never used';
@@ -250,6 +257,7 @@ function createApiKeysList(deps) {
   }
 
   function bind() {
+    attachSearchClear(apiKeySearchInput);
     apiKeySearchInput?.addEventListener('input', () => {
       apiKeyPager.page = 1;
       renderApiKeys();

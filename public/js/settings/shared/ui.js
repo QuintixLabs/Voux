@@ -75,10 +75,15 @@ function modalConfirmWithInput(options) {
 }
 
 export {
+  // Messages
   showToast,
   showAlert,
   normalizeAuthMessage,
+
+  // Session
   assertSession,
+
+  // Questions
   modalConfirm,
   modalConfirmWithInput
 };

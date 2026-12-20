@@ -45,6 +45,10 @@ function createUsersApi(db, helpers, cryptoApi) {
   const updateUserLoginStmt = db.prepare(
     'UPDATE users SET last_login_at = ? WHERE id = ?'
   );
+  // the ones for the whole instance, a member can't have those
+  const deleteAdminKeysStmt = db.prepare(
+    'DELETE FROM api_keys WHERE created_by = ? AND owner_id IS NULL'
+  );
   const deleteUserStmt = db.prepare('DELETE FROM users WHERE id = ?');
   const countUsersStmt = db.prepare('SELECT COUNT(*) as total FROM users');
   const countAdminsStmt = db.prepare(
@@ -153,6 +157,9 @@ function createUsersApi(db, helpers, cryptoApi) {
       updated_at: Date.now()
     };
     updateUserStmt.run(payload);
+    if (existing.role === 'admin' && payload.role !== 'admin') {
+      deleteAdminKeysStmt.run(id);
+    }
     return getUserById(id);
   }
 
