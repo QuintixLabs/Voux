@@ -16,6 +16,10 @@ function registerUsersRoutes(app, deps) {
     // User ownership
     getOwnerId,
 
+    // Admin permissions
+    getConfig,
+    updateConfig,
+
     // User reads
     listUsers,
     getUserById,
@@ -30,8 +34,17 @@ function registerUsersRoutes(app, deps) {
     resolveAvatarUrl,
 
     // Sessions
-    deleteUserSessions
+    deleteUserSessions,
+    hasTotp
   } = deps;
+
+  // A new admin starts with the defaults, not with what they had before
+  function resetPermissions(userId) {
+    const overrides = { ...getConfig().adminPermissionOverrides };
+    if (!Object.hasOwn(overrides, userId)) return;
+    delete overrides[userId];
+    updateConfig({ adminPermissionOverrides: overrides });
+  }
 
   /* -------------------------------------------------------------------------- */
   /* List Users                                                                 */
@@ -45,7 +58,8 @@ function registerUsersRoutes(app, deps) {
     const ownerId = getOwnerId();
     const users = listUsers().map((user) => ({
       ...user,
-      isOwner: ownerId ? user.id === ownerId : false
+      isOwner: ownerId ? user.id === ownerId : false,
+      hasTotp: hasTotp(user.id)
     }));
     return res.json({ users });
   });
@@ -179,6 +193,7 @@ function registerUsersRoutes(app, deps) {
       if (!updated) {
         return res.status(404).json({ error: 'user_not_found' });
       }
+      if (updated.role !== target.role) resetPermissions(target.id);
       // logs them out everywhere
       if (password) deleteUserSessions(target.id);
       return res.json({ user: updated });
@@ -228,6 +243,7 @@ function registerUsersRoutes(app, deps) {
     if (!removed) {
       return res.status(404).json({ error: 'user_not_found' });
     }
+    resetPermissions(target.id);
     // removes their picture file
     resolveAvatarUrl(target.id, '', target.avatarUrl);
     return res.json({ ok: true });

@@ -4,6 +4,9 @@
   The users list: search, filter, pages and each row.
 */
 
+import { attachSearchClear } from '../../../utils/forms/searchClear.js';
+import { createAvatars } from '../../../utils/ui/avatars.js';
+
 function createUsersList(deps) {
   const {
     usersPager,
@@ -21,6 +24,8 @@ function createUsersList(deps) {
     // filled in by index.js
     userActions
   } = deps;
+
+  const getAvatar = createAvatars();
 
   async function loadUsers(silent = false) {
     if (!usersList) return;
@@ -108,9 +113,8 @@ function createUsersList(deps) {
       usersPagination.classList.toggle('hidden', totalPages <= 1);
     }
     
-    // search and paging are only useful with more than one page
+    // paging is only useful with more than one page
     const paged = usersPager.list.length > usersPager.pageSize;
-    document.getElementById('usersToolbar')?.classList.toggle('hidden', !paged);
     document.getElementById('usersFooter')?.classList.toggle('hidden', !paged);
     if (usersPrevBtn) usersPrevBtn.disabled = page <= 1;
     if (usersNextBtn) usersNextBtn.disabled = page >= totalPages;
@@ -133,16 +137,7 @@ function createUsersList(deps) {
       row.className = 'ui-item ui-item--user';
       const name = user.displayName || user.username || '?';
 
-      const avatar = document.createElement('span');
-      avatar.className = 'ui-avatar';
-      if (user.avatarUrl) {
-        const img = document.createElement('img');
-        img.src = user.avatarUrl;
-        img.alt = '';
-        avatar.appendChild(img);
-      } else {
-        avatar.textContent = name.trim().charAt(0).toUpperCase() || '?';
-      }
+      const avatar = getAvatar(user.id, name, user.avatarUrl);
 
       const text = document.createElement('div');
       text.className = 'ui-item__text';
@@ -202,6 +197,13 @@ function createUsersList(deps) {
             )
           );
         }
+        if (user.hasTotp) {
+          actions.append(
+            buildAction('Turn off the authenticator app', "url('/assets/icons/ui/shield-check.svg')", () =>
+              userActions.handleUserTotpOff(user)
+            )
+          );
+        }
         actions.append(
           buildAction('Edit', "url('/assets/icons/ui/pencil.svg')", () =>
             userActions.openUserEditor(user)
@@ -236,6 +238,7 @@ function createUsersList(deps) {
   }
 
   function bind() {
+    attachSearchClear(usersSearchInput);
     usersFilterSelect?.addEventListener('change', () => {
       usersPager.filter = usersFilterSelect.value || 'all';
       usersPager.page = 1;

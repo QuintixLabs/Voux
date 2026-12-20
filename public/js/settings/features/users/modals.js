@@ -8,6 +8,7 @@ import { attachPasswordMeter } from '../../../utils/forms/passwordMeter.js';
 
 function createUserModals(deps) {
   const {
+    // Add user
     userForm,
     userCreateOpen,
     userNameInput,
@@ -17,18 +18,26 @@ function createUserModals(deps) {
     userNameError,
     userCreateModal,
     userCreateCancel,
+
+    // Edit user
     userEditModal,
     userEditUsername,
     userEditDisplay,
     userEditPassword,
     userEditSave,
     userEditCancel,
+
+    // Requests
     authFetch,
     assertSession,
+
+    // Messages
     showToast,
     showAlert,
     normalizeAuthMessage,
     modalConfirm,
+
+    // Users
     getActiveUser,
     loadUsers
   } = deps;
@@ -236,6 +245,32 @@ function createUserModals(deps) {
     }
   }
 
+  // for someone who lost their phone
+  async function handleUserTotpOff(user) {
+    const name = user.displayName || user.username;
+    const confirmed = await modalConfirm({
+      title: 'Turn off the authenticator app?',
+      message: `${name} can log in with just their password again.`,
+      confirmLabel: 'Turn off',
+      variant: 'danger'
+    });
+    if (!confirmed) return;
+    try {
+      const res = await authFetch(`/api/users/${user.id}/totp`, {
+        method: 'DELETE'
+      });
+      await assertSession(res);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to turn it off');
+      }
+      showToast(`Authenticator app is off for ${name}`);
+      loadUsers(true);
+    } catch (error) {
+      await showAlert(normalizeAuthMessage(error, 'Failed to turn it off'));
+    }
+  }
+
   async function handleUserDelete(user) {
     if (!user?.id) return;
     const confirmed = await modalConfirm({
@@ -286,10 +321,16 @@ function createUserModals(deps) {
   }
 
   return {
+    // Roles
     syncCreateRoleOptions,
     handleUserRoleChange,
+
+    // User actions
     openUserEditor,
+    handleUserTotpOff,
     handleUserDelete,
+
+    // Events
     bind
   };
 }

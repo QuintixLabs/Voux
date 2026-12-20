@@ -180,8 +180,10 @@ function createAdminPermissionsManager(deps) {
     document.body.classList.add('modal-open');
   }
 
-  function openAdminPermissions(user) {
+  async function openAdminPermissions(user) {
     if (!adminPermModal || !adminPermGrid) return;
+    // changing someone's role resets theirs
+    await loadAdminPermissions();
     adminPermMode = 'user';
     activeAdminPermUser = user;
     const label = user.displayName

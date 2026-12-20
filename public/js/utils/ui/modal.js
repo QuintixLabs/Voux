@@ -23,10 +23,16 @@
   let openFrame = null;
   let pageWasLocked = false;
   let globalKeysInstalled = false;
+  let usedMouse = false;
 
   /* ------------------------------------------------------------------------ */
   /* Global key handling                                                      */
   /* ------------------------------------------------------------------------ */
+  // No border around the button after Esc when you use a mouse
+  function dropMouseFocus() {
+    if (usedMouse) document.activeElement?.blur();
+  }
+
   function handleGlobalModalKeys(event) {
     if (event.defaultPrevented) return;
     const openOverlays = document.querySelectorAll(
@@ -45,6 +51,7 @@
       if (activeOverlay === overlay) {
         if (dismissible) {
           closeModal(false);
+          dropMouseFocus();
         }
         return;
       }
@@ -54,6 +61,7 @@
         ? activeOverlay.querySelector(escapeSelector)
         : null;
       escapeTarget?.click();
+      dropMouseFocus();
       return;
     }
 
@@ -105,6 +113,8 @@
         pressedIn?.isConnected &&
         !pressedIn.contains(event.target);
       if (event.isTrusted) pressedIn = null;
+      // Enter and Space on a button are clicks too, with a detail of 0
+      if (event.isTrusted) usedMouse = event.detail > 0;
       if (dragged) event.stopImmediatePropagation();
     },
     true

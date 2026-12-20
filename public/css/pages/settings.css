@@ -52,8 +52,7 @@
 /* -------------------------------------------------------------------------- */
 /* Fields                                                                     */
 /* -------------------------------------------------------------------------- */
-/* Time field: our clock in Chrome and Firefox instead of each browser's own.
-   The button has the field's background, so it also covers Firefox's icon */
+/* Time field: the same clock icon in every browser */
 .app .ui-time .ui-input::-webkit-calendar-picker-indicator {
   display: none;
 }
@@ -302,8 +301,14 @@
   width: 108px;
 }
 
+/* someone has a fourth icon: more room in every row, so the menus line up */
+.app #usersList:has(.ui-item__actions > :nth-child(4)) .ui-item__actions {
+  width: 144px;
+}
+
 .app .ui-empty {
   padding: 40px;
+  overflow-wrap: anywhere;
   color: var(--muted);
   text-align: center;
 }
@@ -345,7 +350,8 @@
       padding-left: 44px;
     }
 
-  .app .ui-item__controls .ui-item__actions {
+  .app .ui-item__controls .ui-item__actions,
+    .app #usersList:has(.ui-item__actions > :nth-child(4)) .ui-item__actions {
       width: auto;
     }
 

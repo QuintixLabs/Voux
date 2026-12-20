@@ -259,9 +259,10 @@
       <div class="ui-card__body">
         <!-- search and paging only show up once there is more than one page -->
         <div class="ui-toolbar hidden" id="apiKeysToolbar">
-          <div class="ui-input-icon ui-toolbar__search">
+          <div class="ui-input-icon ui-input-icon--end ui-toolbar__search">
             <i class="icon" style="--icon:url('/assets/icons/ui/search.svg')" aria-hidden="true"></i>
-            <input class="ui-input" type="search" id="apiKeySearch" placeholder="Search API keys" aria-label="Search API keys" />
+            <input class="ui-input" type="text" id="apiKeySearch" placeholder="Search API keys" aria-label="Search API keys" autocomplete="off" spellcheck="false" />
+            <button type="button" class="hidden" aria-label="Clear search"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
           </div>
           <select class="ui-input" id="apiKeyFilter" aria-label="Filter API keys">
             <option value="all">All keys</option>
@@ -292,10 +293,11 @@
         <button type="button" class="btn btn--primary" id="userCreateOpen"><i class="icon" style="--icon:url('/assets/icons/ui/add.svg')" aria-hidden="true"></i> Add user</button>
       </header>
       <div class="ui-card__body">
-        <div class="ui-toolbar hidden" id="usersToolbar">
-          <div class="ui-input-icon ui-toolbar__search">
+        <div class="ui-toolbar" id="usersToolbar">
+          <div class="ui-input-icon ui-input-icon--end ui-toolbar__search">
             <i class="icon" style="--icon:url('/assets/icons/ui/search.svg')" aria-hidden="true"></i>
-            <input class="ui-input" type="search" id="usersSearch" placeholder="Search users" aria-label="Search users" />
+            <input class="ui-input" type="text" id="usersSearch" placeholder="Search users" aria-label="Search users" autocomplete="off" spellcheck="false" />
+            <button type="button" class="hidden" aria-label="Clear search"><i class="icon" style="--icon:url('/assets/icons/ui/close.svg')" aria-hidden="true"></i></button>
           </div>
           <select class="ui-input" id="usersFilter" aria-label="Filter users">
             <option value="all">All users</option>

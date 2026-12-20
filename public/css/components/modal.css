@@ -19,6 +19,7 @@
   pointer-events: none;
   transition: opacity 0.2s ease;
   z-index: 200;
+  perspective: 800px;
 }
 
 .modal-overlay--open {
@@ -39,12 +40,14 @@ body.modal-open {
   padding: 1.5rem;
   max-height: 90vh;
   overflow: auto;
-  transform: translateY(10px) scale(0.98);
+  /* the tiny tilt stops the text from shaking in Firefox */
+  transform: translateY(10px) scale(0.98) rotateX(0.05deg);
   transition: transform 0.2s ease;
+  will-change: transform;
 }
 
 .modal-overlay--open .modal {
-  transform: translateY(0) scale(1);
+  transform: translateY(0) scale(1) rotateX(0deg);
 }
 
 .modal__title {
@@ -186,8 +189,7 @@ body.modal-open {
   background: var(--bg-secondary);
 }
 
-/* As wide as the window with or without a scrollbar, so a modal doesn't jump
-   sideways when the scrollbar comes back while it closes */
+/* So a popup doesn't jump when the scrollbar comes back */
 .app .modal-overlay {
   right: auto;
   width: 100vw;
