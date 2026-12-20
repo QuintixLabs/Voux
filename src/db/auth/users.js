@@ -4,9 +4,9 @@
   User read/write helpers for auth and profile data.
 */
 
-// up to 40 characters, no spaces or hidden characters
+// up to 32 characters, no spaces or hidden characters
 function isValidUsername(name) {
-  return name.length <= 40 && !/[\s\p{C}]/u.test(name);
+  return name.length <= 32 && !/[\s\p{C}]/u.test(name);
 }
 
 function createUsersApi(db, helpers, cryptoApi) {

@@ -30,7 +30,7 @@
       return "Password can't be the same as the username.";
     }
     if (message === 'invalid_username') {
-      return 'Usernames can be up to 40 characters, with no spaces.';
+      return 'Usernames can be up to 32 characters, with no spaces.';
     }
     if (message === 'cannot_change_own_role') {
       return "You can't change your own role.";
