@@ -45,9 +45,9 @@ function createSecurityHeadersMiddleware() {
         "frame-ancestors 'none'",
         "object-src 'none'",
         "img-src 'self' data:",
-        "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+        "font-src 'self' data:",
+        "style-src 'self' 'unsafe-inline'",
+        "script-src 'self' 'unsafe-inline'",
         "connect-src 'self' https://api.github.com"
       ].join('; ')
     );

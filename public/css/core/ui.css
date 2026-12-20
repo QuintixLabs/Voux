@@ -1,9 +1,7 @@
 /*
   public/css/core/ui.css
 
-  Shared by every page: colors, the top bar, buttons and dropdowns.
-  Order on every page: core/theme, core/base, core/ui, core/layout,
-  components/*, then the page.
+  Colors, the top bar, buttons and dropdowns.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -51,8 +49,7 @@ html[data-theme]:not([data-theme='default']) .app {
   margin-left: -8px;
 }
 
-/* Logos can't be dragged, selected or opened as an image. The nav link still
-   works, the click goes to the link around it */
+/* Logos can't be dragged or selected */
 .app :is(.brand, .ui-round) img {
   -webkit-user-drag: none;
   user-select: none;
@@ -129,8 +126,7 @@ html[data-theme]:not([data-theme='default']) .app {
 /* -------------------------------------------------------------------------- */
 /* Buttons                                                                    */
 /* -------------------------------------------------------------------------- */
-/* Controls can't be selected like text. Field titles, counter IDs, names, embed
-   code and what you type still can */
+/* Buttons and menus can't be selected like text */
 .app
   :is(
     button,
@@ -369,8 +365,7 @@ html[data-theme]:not([data-theme='default']) .app {
   cursor: default;
 }
 
-/* Clicks go to the button itself. Opening the list draws these again, and then
-   the menu around it would think the click came from outside */
+/* Clicks go to the button itself */
 .ui-select > span {
   grid-area: 1 / 1;
   pointer-events: none;
@@ -467,9 +462,7 @@ html[data-theme]:not([data-theme='default']) .app {
 /* -------------------------------------------------------------------------- */
 /* Icons that show up later                                                   */
 /* -------------------------------------------------------------------------- */
-/* Menus, popups and icons that change when you click. A browser only gets an
-   icon ready once it's on the page, so they are all here from the start, in the
-   color of the page. Otherwise they can blink the first time */
+/* Loads these icons early, so they don't blink the first time */
 .app::after {
   content: '';
   position: fixed;
@@ -494,6 +487,7 @@ html[data-theme]:not([data-theme='default']) .app {
     url('/assets/icons/ui/close.svg') center / contain no-repeat,
     url('/assets/icons/ui/add.svg') center / contain no-repeat,
     url('/assets/icons/ui/restart.svg') center / contain no-repeat,
+    url('/assets/icons/ui/refresh.svg') center / contain no-repeat,
     url('/assets/icons/ui/price-tag.svg') center / contain no-repeat,
     url('/assets/icons/ui/arrow-down.svg') center / contain no-repeat,
     url('/assets/icons/ui/user.svg') center / contain no-repeat,

@@ -5,6 +5,72 @@
 */
 
 /* -------------------------------------------------------------------------- */
+/* Code boxes in the guides                                                   */
+/* -------------------------------------------------------------------------- */
+.code-snippet {
+  position: relative;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.code-snippet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.code-snippet__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: default;
+  user-select: none;
+}
+
+.code-snippet__lang .icon {
+  color: var(--text-tertiary);
+}
+
+.code-snippet pre {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-primary);
+  border: none;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.95rem;
+}
+
+.counter-widget__label,
+.counter-widget__value {
+  font-size: inherit;
+  word-break: break-word;
+}
+
+.counter-widget__label {
+  opacity: 0.65;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.counter-widget__value {
+  font-weight: 700;
+  color: var(--text-primary);
+  flex: 0 0 auto;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Inputs + selects + textarea + autofill                                     */
 /* -------------------------------------------------------------------------- */
 body.config-pending .config-guard {

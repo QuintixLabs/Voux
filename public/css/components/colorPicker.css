@@ -1,0 +1,155 @@
+/*
+  public/css/components/colorPicker.css
+
+  The color picker for tags.
+*/
+
+.pickr {
+  width: 100%;
+}
+
+.app .pcr-app[data-theme] {
+  width: 240px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  box-shadow: none;
+  font-family: inherit;
+}
+
+/* Old color on the left, new one on the right */
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview {
+  height: 16px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* Pickr's checkerboard, it showed as white pixels in the corners */
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette .pcr-palette::before,
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview::before {
+  display: none;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-preview > * {
+  border-radius: 0;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette {
+  height: 110px;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-palette .pcr-palette {
+  border-radius: 0;
+}
+
+/* A frame rounds the corners, with border-radius the white layer leaks out */
+.app .pcr-app .pcr-color-palette::after {
+  position: absolute;
+  inset: -4px;
+  border: 5px solid var(--bg-secondary);
+  border-radius: 11px;
+  content: '';
+  pointer-events: none;
+}
+
+.app .pcr-app .pcr-color-palette .pcr-picker {
+  z-index: 1;
+}
+
+.app .pcr-app[data-theme] .pcr-selection .pcr-color-chooser {
+  height: 8px;
+  margin-top: 14px;
+}
+
+/* The dark line keeps the handle visible on white */
+.app .pcr-app .pcr-selection .pcr-picker {
+  outline: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+.app .pcr-app .pcr-swatches:empty {
+  display: none;
+}
+
+.app .pcr-app .pcr-interaction {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.app .pcr-app .pcr-interaction input {
+  flex: none;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.app .pcr-app .pcr-interaction input:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-tertiary);
+  filter: none;
+}
+
+.app .pcr-app .pcr-interaction input[hidden] {
+  display: none;
+}
+
+.app .pcr-app .pcr-interaction input.pcr-save {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.app .pcr-app .pcr-interaction input.pcr-save:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.app .pcr-app .pcr-interaction input.pcr-result {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  background: var(--bg-primary);
+  font-weight: 400;
+}
+
+.app .pcr-app .pcr-interaction input.pcr-result:focus {
+  border-color: var(--accent);
+}
+
+.app .pcr-app :is(input, button, .pcr-palette, .pcr-slider):focus {
+  box-shadow: none;
+}
+
+.app .pcr-app .pcr-interaction input:focus {
+  box-shadow: none;
+}
+
+.app .pcr-app :is(input[type='button'], button, .pcr-slider):focus-visible,
+.app .pcr-app .pcr-color-palette:has(.pcr-palette:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Short screens: always at the bottom, so it can't go off the screen */
+@media (max-height: 640px) {
+  .app .pcr-app[data-theme] {
+      top: auto !important;
+      right: 0;
+      bottom: 12px;
+      left: 0 !important;
+      margin: 0 auto;
+    }
+}

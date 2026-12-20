@@ -1,7 +1,7 @@
 /*
   public/css/pages/dashboard.css
 
-  The dashboard: counter list, filters, tags, selection and the color picker.
+  The dashboard.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -364,12 +364,8 @@ body[data-page="dashboard"].dashboard-initializing [data-footer-root] {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Pickr overrides                                                            */
+/* Tag color                                                                  */
 /* -------------------------------------------------------------------------- */
-.pickr {
-  width: 100%;
-}
-
 .tag-dialog__color-value {
   font-family: var(--font-code);
   font-size: 0.9rem;
@@ -705,9 +701,7 @@ body[data-page="dashboard"].dashboard-initializing [data-footer-root] {
   opacity: 1;
 }
 
-/* Phones: when the name and number don't fit side by side, the number moves
-   to its own line, so a long name isn't squeezed to one letter. The checkbox
-   stays in its corner, so the name and ID never move */
+/* Phones: a long name gets its own line */
 @media (max-width: 600px) {
   .app .counter-top {
     position: relative;

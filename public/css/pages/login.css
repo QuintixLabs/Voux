@@ -5,6 +5,25 @@
 */
 
 /* -------------------------------------------------------------------------- */
+/* Form                                                                       */
+/* -------------------------------------------------------------------------- */
+.admin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.admin-form input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-form button {
+  flex: none;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Setup                                                                      */
 /* -------------------------------------------------------------------------- */
 /* Hidden until we know if setup is allowed from here */
@@ -20,6 +39,16 @@
 .app .ui-rows-card .ui-row > .ui-input-icon {
   flex: none;
   width: 260px;
+}
+
+/* the only field then, so no line above it */
+.app .ui-card__body > #loginCodeRow {
+  border-top: 0;
+}
+
+/* a button without text next to it */
+.app .ui-rows-card__submit > .btn:only-child {
+  margin-left: auto;
 }
 
 .app .ui-rows-card .modal__input-error {
@@ -48,5 +77,10 @@
 
   .app .ui-rows-card .ui-rows-card__submit {
       gap: 14px;
+    }
+
+  /* the button only goes below the text when both don't fit */
+  .app .ui-rows-card .ui-rows-card__submit > div:first-child {
+      flex-basis: auto;
     }
 }

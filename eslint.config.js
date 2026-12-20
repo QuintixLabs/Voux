@@ -13,7 +13,8 @@ module.exports = [
       'node_modules/**',
       'data/**',
       'dist/**',
-      'docs/**'
+      'docs/**',
+      'public/js/vendor/**'
     ]
   },
   js.configs.recommended,

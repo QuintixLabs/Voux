@@ -2,6 +2,7 @@
 node_modules/
 /data/
 dist/
+public/js/vendor/
 .env
 .env.*
 package-lock.json

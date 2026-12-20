@@ -1,7 +1,7 @@
 /*
   public/css/core/base.css
 
-  Resets, fonts, icons, scrollbars and plain form fields. Every page loads it first.
+  Basic styles for every page.
 */
 
 /* -------------------------------------------------------------------------- */
@@ -37,8 +37,7 @@
   box-sizing: border-box;
 }
 
-/* no double-tap zoom when tapping fast, pinch zoom still works, and no
-   colored box over what you tap on phones */
+/* no double-tap zoom and no colored box on phones */
 html {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -376,101 +375,6 @@ input:-webkit-autofill:active {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Code Snippets (Top menu where it shows the languages like HTML, CSS in guides etc) */
-/* -------------------------------------------------------------------------- */
-.code-snippet {
-  position: relative;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.code-snippet__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.45rem 0.7rem;
-  border-bottom: 1px solid var(--border-primary);
-}
-
-.code-snippet__lang {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  font-weight: 500;
-  cursor: default;
-  user-select: none;
-}
-
-.code-snippet__lang .icon {
-  font-size: 0.82rem;
-  color: var(--text-tertiary);
-}
-
-.code-snippet pre {
-  margin: 0;
-  padding: 0.75rem 0.9rem;
-  background: var(--bg-primary);
-  border: none;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 0.95rem;
-}
-
-.counter-widget__label,
-.counter-widget__value {
-  font-size: inherit;
-  word-break: break-word;
-}
-
-.counter-widget__label {
-  opacity: 0.65;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.counter-widget__value {
-  font-weight: 700;
-  color: var(--text-primary);
-  flex: 0 0 auto;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Copy Button                                                                */
-/* -------------------------------------------------------------------------- */
-.code-snippet .copy-button {
-  position: static;
-  background: transparent;
-  border: 1px solid var(--border-primary);
-  color: var(--text-secondary);
-  padding: 0.3rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.code-snippet .copy-button .icon {
-  font-size: 0.8rem;
-}
-
-.code-snippet .copy-button.copied {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.5);
-  color: #34d399;
-}
-
-/* -------------------------------------------------------------------------- */
 /* Embed Code aka Generate Counter                                            */
 /* -------------------------------------------------------------------------- */
 .code-inline {
@@ -481,25 +385,6 @@ input:-webkit-autofill:active {
   font-family: var(--font-code);
   font-size: 0.8125rem;
   color: var(--text-primary);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Login                                                                      */
-/* -------------------------------------------------------------------------- */
-.admin-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.admin-form input {
-  flex: 1;
-  min-width: 220px;
-}
-
-.admin-form button {
-  flex: none;
 }
 
 /* -------------------------------------------------------------------------- */
