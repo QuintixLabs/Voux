@@ -61,7 +61,11 @@ function createSettingsTabsManager(deps) {
 
   function initSettingsTabs(allowedIds = []) {
     if (!settingsTabs || !backLink) return;
-    allowedTargets = new Set(allowedIds);
+    // a plugin's own sections, it only puts them in the page for who may open them
+    const extra = settingsTabButtons
+      .filter((link) => link.hasAttribute('data-extra'))
+      .map((link) => link.dataset.target);
+    allowedTargets = new Set([...allowedIds, ...extra]);
     settingsTabButtons.forEach((link) => {
       link.classList.toggle('hidden', !allowedTargets.has(link.dataset.target));
     });
