@@ -555,10 +555,14 @@ html:not([data-height]) body[data-page="dashboard"].dashboard-initializing [data
   width: 20px;
   height: 20px;
   padding: 0;
+  /* a plain button: Firefox briefly drew its own button, with a line under it, when the hover color faded in */
+  appearance: none;
+  border: 0;
   border-radius: 4px;
-  background: none;
+  background: transparent;
   color: inherit;
   opacity: 0.7;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .app .ui-chip button:hover {
