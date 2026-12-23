@@ -62,7 +62,7 @@ function buildTagChip(tag, { checked, onChange, onEdit, onDelete }) {
 
 function buildChipButton(label, icon, onClick) {
   const icons = {
-    'edit-2': "url('/assets/icons/ui/edit-2.svg')",
+    'edit-2': "url('/assets/icons/ui/pencil.svg')",
     close: "url('/assets/icons/ui/close.svg')"
   };
   const button = document.createElement('button');
